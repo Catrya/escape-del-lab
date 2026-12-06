@@ -259,6 +259,13 @@ async function main() {
   await shot('21-meson-central');
   await key('KeyE');
   assert.match(await text('modal-body'), /indicador universal/);
+  // La explicación larga está plegada: se abre con «Leer más»
+  assert.equal(await evaluate(`document.querySelector('#modal-body details.more').open`), false);
+  assert.equal(await evaluate(`document.querySelector('#modal-body details.more > p').checkVisibility()`), false);
+  await shot('07a-nota-corta');
+  await evaluate(`document.querySelector('#modal-body details.more summary').click()`);
+  assert.equal(await evaluate(`document.querySelector('#modal-body details.more > p').checkVisibility()`), true);
+  await shot('07b-nota-leer-mas');
   await key('Escape');
   await walkTo(5.2, 2.9);
   assert.equal(await lookAt(5.2, 4, -0.6), 'muestras');
@@ -307,7 +314,8 @@ async function main() {
   assert.equal(await lookAt(6.35, 7.6, -0.6), 'nota-sal');
   await shot('27-meson-norte');
   await key('KeyE');
-  assert.match(await text('modal-body'), /sulfúrico → sulfato/);
+  assert.match(await text('modal-body'), /clorhídrico → cloruro/);
+  await shot('26a-nota-sal-corta');
   await key('Escape');
   assert.equal(await lookAt(7, 7.6, -0.6), 'cobre');
   await key('KeyE');

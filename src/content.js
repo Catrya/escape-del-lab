@@ -47,10 +47,15 @@ export const TABLE_HTML = `
   <p class="hand">«Sólido» quiere decir que aparece algo que enturbia el líquido y acaba en el fondo.</p>`;
 
 // Explicación que acompaña a la misión 4.
+// "more" envuelve lo que queda detrás de «Leer más»: a la vista va solo lo necesario para actuar.
+const more = (html) => `<details class="more"><summary>Leer más</summary>${html}</details>`;
+
 export const IONS_EXPLAINED = `
-  <p>Cuando una sustancia se disuelve en agua, se separa en partes sueltas llamadas <b>iones</b>, que quedan libres en el líquido. Al mezclar dos disoluciones, los iones de una se encuentran con los de la otra y pueden combinarse. Si reaccionan, aparece una sustancia nueva, y eso se ve: un sólido, un color, burbujas.</p>
-  <p><b>Ejemplo:</b> el nitrato de plata (AgNO₃) y el cloruro de sodio (NaCl) son dos líquidos transparentes. Al mezclarlos, la plata (Ag⁺) de uno y el cloruro (Cl⁻) del otro se juntan y forman cloruro de plata (AgCl), un sólido blanco.</p>
-  <p class="equation">AgNO₃ + NaCl → AgCl + NaNO₃</p>`;
+  <p>Al mezclar dos líquidos, lo que llevan disuelto puede combinarse y formar una sustancia nueva, y eso se ve: un sólido, un color, burbujas.</p>
+  ${more(`
+    <p>Cuando una sustancia se disuelve en agua, se separa en partes sueltas llamadas <b>iones</b>, que quedan libres en el líquido. Al mezclar dos disoluciones, los iones de una se encuentran con los de la otra y, si reaccionan, aparece la sustancia nueva.</p>
+    <p><b>Ejemplo:</b> el nitrato de plata (AgNO₃) y el cloruro de sodio (NaCl) son dos líquidos transparentes. Al mezclarlos, la plata (Ag⁺) de uno y el cloruro (Cl⁻) del otro se juntan y forman cloruro de plata (AgCl), un sólido blanco.</p>
+    <p class="equation">AgNO₃ + NaCl → AgCl + NaNO₃</p>`)}`;
 
 // --- Cuaderno de investigación ---------------------------------------------
 // tag = sección bajo la que aparece en el cuaderno.
@@ -101,19 +106,21 @@ cerradura de aleación de aluminio</div>
     tag: 'Documentos',
     title: 'Nota sobre las cinco muestras',
     html: `
-      <p class="hand">Las cinco muestras ya llevan unas gotas de <b>indicador universal</b>: un tinte que cambia de color según lo ácido o lo básico que sea un líquido. Eso se mide con el <b>pH</b>, una escala que va de 0 a 14.</p>
-      <p class="hand">Rojo, naranja o amarillo: es ácido (pH bajo).<br>Verde: es neutro, cerca de pH 7, como el agua.<br>Azul o violeta: es básico (pH alto).</p>
-      <p class="hand">Un ácido y una base se contrarrestan. Si la muestra es ácida, añade base; si es básica, añade ácido. Los dos frascos están muy diluidos, así que cada gota cambia el color solo un poco.</p>
-      <p class="hand">Deja las cinco en verde. El armario de los ácidos no se abre hasta entonces.</p>`,
+      <p class="hand">Las cinco muestras llevan un tinte que cambia de color: <b>rojo, naranja o amarillo</b> es ácido; <b>verde</b> es neutro; <b>azul o violeta</b> es básico.</p>
+      <p class="hand">Deja las cinco en verde: a la que sea ácida añádele base, y a la básica, ácido. El armario de los ácidos no se abre hasta entonces.</p>
+      ${more(`
+        <p class="hand">El tinte se llama <b>indicador universal</b>. Lo ácido o lo básico que es un líquido se mide con el <b>pH</b>, una escala que va de 0 a 14: por debajo de 7 es ácido, 7 es neutro (como el agua) y por encima es básico.</p>
+        <p class="hand">Un ácido y una base se contrarrestan. Los dos frascos están muy diluidos, así que cada gota cambia el color solo un poco.</p>`)}`,
   },
   'nota-sal': {
     tag: 'Documentos',
     title: 'Nota sobre la sal azul',
     html: `
-      <p class="hand">Para identificar las muestras de la sala de análisis hace falta <b>sulfato de cobre(II), CuSO₄</b>. Aquí no queda, pero se puede preparar.</p>
-      <p class="hand">El sólido azul pálido del frasco es hidróxido de cobre(II), Cu(OH)₂. Es una base. Si le añades un ácido, los dos se neutralizan: se forma agua y una <b>sal</b>.</p>
-      <p class="hand">Qué sal sale depende del ácido, y el nombre lo delata:<br>clorhídrico → cloruro · sulfúrico → sulfato<br>nítrico → nitrato · fosfórico → fosfato</p>
-      <p class="hand">El sulfato de cobre se obtiene con ácido sulfúrico:<br>Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O</p>`,
+      <p class="hand">Para identificar las muestras de la sala de análisis hace falta <b>sulfato de cobre(II), CuSO₄</b>. Se prepara añadiendo un ácido al sólido azul pálido del frasco, que es hidróxido de cobre(II), Cu(OH)₂.</p>
+      <p class="hand">Cada ácido da una sal distinta, y el nombre lo delata:<br>clorhídrico → cloruro · nítrico → nitrato · fosfórico → fosfato</p>
+      ${more(`
+        <p class="hand">El hidróxido de cobre(II) es una base. Cuando una base y un ácido se juntan, se neutralizan: se forma agua y una <b>sal</b>.</p>
+        <p class="hand">El sulfato de cobre se obtiene con ácido sulfúrico:<br>Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O</p>`)}`,
   },
   sulfato: {
     tag: 'Reacciones',

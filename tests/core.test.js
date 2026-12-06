@@ -684,3 +684,27 @@ test('secretos: son tres, con sus textos exactos, y no forman parte del juego', 
   // Ninguna pista ni objetivo los menciona
   assert.doesNotMatch(JSON.stringify(STEPS.map((s) => [s.objective, s.hints])), /119|gato|n\.º 47/i);
 });
+
+// --- Explicaciones cortas con «Leer más» -------------------------------------------
+
+test('las notas largas muestran lo imprescindible y dejan el resto en «Leer más»', () => {
+  const visible = (html) => html.replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const hidden = (html) => (html.match(/<details[\s\S]*?<\/details>/g) || []).join(' ');
+
+  const ph = NOTES.indicador.html;
+  assert.match(visible(ph), /rojo, naranja o amarillo es ácido; verde es neutro; azul o violeta es básico/);
+  assert.match(visible(ph), /Deja las cinco en verde/);
+  assert.match(hidden(ph), /Leer más[\s\S]*indicador universal[\s\S]*pH[\s\S]*0 a 14/);
+
+  const sal = NOTES['nota-sal'].html;
+  assert.match(visible(sal), /sulfato de cobre\(II\), CuSO₄/);
+  assert.match(visible(sal), /clorhídrico → cloruro/);
+  assert.doesNotMatch(visible(sal), /sulfúrico|H₂SO₄/, 'la parte visible no dice qué ácido es');
+  assert.match(hidden(sal), /Cu\(OH\)₂ \+ H₂SO₄ → CuSO₄ \+ 2H₂O/);
+
+  assert.doesNotMatch(visible(IONS_EXPLAINED), /iones|AgNO₃/);
+  assert.match(hidden(IONS_EXPLAINED), /iones[\s\S]*Ejemplo/);
+
+  // A la vista quedan como mucho unas tres líneas
+  for (const html of [ph, sal, IONS_EXPLAINED]) assert.ok(visible(html).length < 330, `${visible(html).length} caracteres`);
+});
