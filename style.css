@@ -375,6 +375,50 @@ table.ref td:first-child { width: 55%; }
   background: #13261c;
 }
 
+/* Misión 3: la sal azul */
+.reaction { display: grid; grid-template-columns: 9rem 1fr; gap: 1.2rem; align-items: center; margin: 0.4rem 0 1rem; }
+.beaker {
+  position: relative;
+  width: 8rem;
+  height: 9rem;
+  margin: 0 auto;
+  border: 3px solid rgba(220, 240, 245, 0.55);
+  border-top: 0;
+  border-radius: 0 0 1rem 1rem;
+  background: rgba(220, 240, 245, 0.06);
+  overflow: hidden;
+}
+.beaker .liquid {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
+  background: rgba(190, 225, 240, 0.22);
+  transition: background-color 1.4s, height 1.6s;
+}
+.beaker .solid {
+  position: absolute; left: 12%; right: 12%; bottom: 0; height: 20%;
+  border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  background: #9fd0ea;
+  transition: opacity 1.4s, background-color 1.4s;
+}
+.beaker .crystals {
+  position: absolute; left: 10%; right: 10%; bottom: 4%; height: 22%;
+  opacity: 0;
+  transition: opacity 1.2s;
+  background:
+    conic-gradient(from 45deg at 20% 60%, #1f6fd6 25%, #4f9cf0 0 50%, #1859b4 0 75%, #3d86e0 0) 0 0 / 34% 100% no-repeat,
+    conic-gradient(from 20deg at 50% 50%, #2a7be0 25%, #6fb1f5 0 50%, #1c62c4 0 75%, #3d86e0 0) 50% 0 / 30% 90% no-repeat,
+    conic-gradient(from 70deg at 50% 50%, #1f6fd6 25%, #5aa3f2 0 50%, #1859b4 0 75%, #3d86e0 0) 100% 0 / 32% 100% no-repeat;
+  clip-path: polygon(0 100%, 8% 35%, 17% 5%, 27% 40%, 34% 100%, 38% 100%, 44% 30%, 52% 0, 60% 35%, 64% 100%, 68% 100%, 76% 40%, 85% 8%, 94% 45%, 100% 100%);
+}
+.beaker.dry .liquid { height: 0; }
+.beaker.dry .crystals { opacity: 1; }
+.acids { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.acids button { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; text-align: left; }
+.acids button b { font-size: 1.15rem; }
+.acids button span { color: var(--muted); font-size: 0.88rem; }
+.acids button:disabled { opacity: 0.45; cursor: default; border-color: var(--panel-edge); }
+.acids button[aria-pressed='true'] { opacity: 1; border-color: var(--accent); background: #1d2c35; }
+#cu-result { min-height: 6.5rem; }
+
 /* Misión 2: cinco soluciones */
 .ph-scale { margin: 0.2rem 0 1rem; }
 .ph-gradient {
@@ -416,6 +460,8 @@ button.quiet { color: var(--muted); margin-left: auto; }
 
 @media (max-width: 640px) {
   .sample .word { display: none; }
+  .reaction { grid-template-columns: 1fr; }
+  .beaker { width: 6.5rem; height: 6.5rem; }
   .flask { width: 2.1rem; height: 3rem; }
   button.quiet { margin-left: 0; }
   .notebook { grid-template-columns: 1fr; }

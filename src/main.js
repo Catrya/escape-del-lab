@@ -6,7 +6,7 @@ import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES } from './content.js';
 import {
   SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep,
-  PH_START, phColor, addDrop, resetSample,
+  PH_START, phColor, addDrop, resetSample, reactCopper,
   blocked, moveCircle, pickTarget,
 } from './core.js';
 
@@ -77,6 +77,7 @@ function refresh() {
   for (const item of INTERACTABLES) world.setPresent(item.id, isPresent(state, item.id));
   world.setSampleColors((state.ph || PH_START).map(phColor));
   world.setAcidCabinetOpen(Boolean(state.flags.mision2));
+  world.setCopperBench({ acids: Boolean(state.flags.acidos), crystals: Boolean(state.flags.mision3) });
 }
 
 function afterChange(newNotes) {
@@ -105,6 +106,11 @@ function use() {
       getPh: () => state.ph,
       onDrop: (i, kind) => { const finished = addDrop(state, i, kind); afterChange([]); return finished; },
       onReset: (i) => { resetSample(state, i); afterChange([]); },
+    }));
+  }
+  if (result.panel === 'cobre') {
+    openWindow(() => ui.openCopper({
+      onReact: (acidId) => { const reaction = reactCopper(state, acidId); afterChange(reaction.newNotes); return reaction; },
     }));
   }
   afterChange(result.newNotes);

@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INTERACTABLES, FURNITURE, START, buildColliders, roomAt } from '../src/lab.js';
-import { NOTES, STEPS, MIX_SIGNALS } from '../src/content.js';
+import { NOTES, STEPS, MIX_SIGNALS, ACIDS } from '../src/content.js';
 import {
   freshState, loadSave, interact, finishHeating, isPresent, currentStep,
-  PH_START, PH_STEP, isNeutral, phColor, phColorName, addDrop, resetSample,
+  PH_START, PH_STEP, isNeutral, phColor, phColorName, addDrop, resetSample, reactCopper,
   blocked, moveCircle, pickTarget, REACH, PLAYER_RADIUS,
 } from '../src/core.js';
 
@@ -79,7 +79,7 @@ test('no se puede usar un objeto a través de una pared', () => {
 test('los objetos están sobre su mueble y los identificadores no se repiten', () => {
   const ids = INTERACTABLES.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length);
-  const onTop = { papel: 'escritorio', 'nota-limon': 'escritorio', placa: 'meson-norte', muestras: 'meson-central', 'nota-ph': 'meson-central', cobre: 'meson-norte', 'frascos-ae': 'meson-analisis', terminal: 'mesa-terminal' };
+  const onTop = { papel: 'escritorio', 'nota-limon': 'escritorio', placa: 'meson-norte', muestras: 'meson-central', 'nota-ph': 'meson-central', 'nota-sal': 'meson-norte', cobre: 'meson-norte', 'frascos-ae': 'meson-analisis', terminal: 'mesa-terminal' };
   for (const [id, furnitureId] of Object.entries(onTop)) {
     const item = INTERACTABLES.find((i) => i.id === id);
     const f = FURNITURE.find((x) => x.id === furnitureId);
@@ -213,7 +213,7 @@ test('misión 2 completa guiándose solo por el color; abre el armario de ácido
   assert.ok(drops >= 10 && drops <= 40, `gotas: ${drops}`);
   assert.equal(s.flags.mision2, true);
   assert.ok(s.ph.every(isNeutral));
-  assert.match(interact(s, 'armario-acidos').line, /abierto/);
+  assert.match(interact(s, 'armario-acidos').line, /se abre/);
   assert.equal(interact(s, 'muestras').panel, undefined, 'ya no se pueden estropear');
   const before = [...s.ph];
   addDrop(s, 0, 'acido');
@@ -242,4 +242,79 @@ test('misión 2: el progreso a medias se guarda', () => {
   interact(s, 'muestras');
   addDrop(s, 3, 'base');
   assert.deepEqual(loadSave(JSON.stringify(s)).ph, s.ph);
+});
+
+// --- Misión 3 -------------------------------------------------------------------
+
+/** Partida con las misiones 1 y 2 hechas. */
+function afterMission2() {
+  const s = freshState();
+  interact(s, 'puerta');
+  interact(s, 'inventario');
+  interact(s, 'papel');
+  finishHeating(s);
+  interact(s, 'muestras');
+  neutralizeByColor(s);
+  return s;
+}
+
+test('misión 3: los ácidos son los cuatro acordados y solo el sulfúrico da la sal buscada', () => {
+  assert.deepEqual(ACIDS.map((a) => a.id).sort(), ['H2SO4', 'H3PO4', 'HCl', 'HNO3']);
+  assert.deepEqual(ACIDS.filter((a) => a.correct).map((a) => a.id), ['H2SO4']);
+  const byId = Object.fromEntries(ACIDS.map((a) => [a.id, a]));
+  // Química real: todos reaccionan; cada ácido da su sal
+  assert.match(byId.HCl.result, /cloruro de cobre\(II\), CuCl₂/);
+  assert.match(byId.HNO3.result, /nitrato de cobre\(II\), Cu\(NO₃\)₂/);
+  assert.match(byId.H3PO4.result, /fosfato de cobre\(II\), Cu₃\(PO₄\)₂/);
+  assert.match(byId.H2SO4.result, /sulfato de cobre\(II\), CuSO₄/);
+  assert.equal(byId.H3PO4.outcome, 'solido', 'el fosfato de cobre no se disuelve');
+  for (const id of ['HCl', 'HNO3', 'H2SO4']) assert.equal(byId[id].outcome, 'disuelve');
+  for (const a of ACIDS) assert.doesNotMatch(a.result, /no pasa nada|no reacciona/i);
+  assert.match(NOTES['nota-sal'].html, /Cu\(OH\)₂ \+ H₂SO₄ → CuSO₄ \+ 2H₂O/);
+  assert.match(NOTES.sulfato.html, /agua sobrante/);
+});
+
+test('misión 3: no se puede empezar sin los ácidos, y el armario los entrega tras la misión 2', () => {
+  const locked = freshState();
+  assert.match(interact(locked, 'cobre').line, /sigue cerrado/);
+  assert.match(interact(locked, 'armario-acidos').line, /cerrado/);
+  assert.throws(() => reactCopper(locked, 'H2SO4'));
+
+  const s = afterMission2();
+  assert.match(currentStep(s).objective, /armario/);
+  assert.match(interact(s, 'cobre').line, /primero voy por los ácidos/);
+  assert.match(interact(s, 'armario-acidos').line, /se abre/);
+  assert.equal(s.flags.acidos, true);
+  assert.match(interact(s, 'armario-acidos').line, /vacío/);
+  assert.match(currentStep(s).objective, /nota/);
+  const open = interact(s, 'cobre');
+  assert.equal(open.panel, 'cobre');
+  assert.deepEqual(open.newNotes, ['nota-sal'], 'la explicación llega aunque no se lea la nota');
+  assert.match(currentStep(s).objective, /ácido correcto/);
+  assert.match(currentStep(s).hint, /sulfúrico, H₂SO₄/);
+});
+
+test('misión 3 completa: equivocarse no cuesta nada y el sulfúrico da los cristales', () => {
+  const s = afterMission2();
+  interact(s, 'armario-acidos');
+  interact(s, 'cobre');
+  for (const wrong of ['HCl', 'HNO3', 'H3PO4']) {
+    const r = reactCopper(s, wrong);
+    assert.equal(r.correct, false);
+    assert.equal(s.flags.mision3, undefined);
+    assert.equal(interact(s, 'cobre').panel, 'cobre', 'se puede repetir');
+  }
+  assert.throws(() => reactCopper(s, 'H2O'));
+  assert.match(interact(s, 'terminal').line, /No tengo sulfato/);
+  const r = reactCopper(s, 'H2SO4');
+  assert.equal(r.correct, true);
+  assert.deepEqual(r.newNotes, ['sulfato']);
+  assert.equal(s.flags.mision3, true);
+  assert.deepEqual(s.inventory, ['sulfato-cobre']);
+  assert.deepEqual(reactCopper(s, 'H2SO4').newNotes, [], 'no se duplica');
+  assert.deepEqual(s.inventory, ['sulfato-cobre']);
+  assert.match(interact(s, 'cobre').line, /cristales azules/);
+  assert.match(interact(s, 'terminal').line, /Ya lo tengo/, 'el sulfato sirve en la sala de análisis');
+  assert.match(currentStep(s).objective, /sulfato de cobre/);
+  assert.deepEqual(loadSave(JSON.stringify(s)).inventory, ['sulfato-cobre']);
 });

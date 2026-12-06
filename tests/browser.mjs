@@ -245,14 +245,52 @@ async function main() {
   assert.equal(await lookAt(0.62, 3.15), 'armario-acidos');
   await shot('26-armario-abierto');
   await key('KeyE');
-  assert.match(await text('subtitle'), /abierto/);
+  assert.match(await text('subtitle'), /se abre/);
+  assert.match(await text('mission'), /Misión 3/);
+
+  // --- Misión 3
+  await walkTo(2.6, 5.2); await walkTo(6.6, 6.8);
+  assert.equal(await evaluate(`__game.world.objects.get('cobre').group.userData.acids.visible`), true, 'los ácidos están en el mesón');
+  assert.equal(await lookAt(6.35, 7.6, -0.6), 'nota-sal');
+  await shot('27-meson-norte');
+  await key('KeyE');
+  assert.match(await text('modal-body'), /sulfúrico → sulfato/);
+  await key('Escape');
+  assert.equal(await lookAt(7, 7.6, -0.6), 'cobre');
+  await key('KeyE');
+  assert.match(await text('modal-title'), /Hidróxido de cobre/);
+  await shot('28-cobre-inicio');
+  // Un ácido equivocado: hay reacción, se explica y se repite sin castigo
+  await click('[data-acid="HCl"]');
+  assert.match(await text('cu-result'), /cloruro de cobre/);
+  await delay(1600);
+  await shot('29-cobre-clorhidrico');
+  await click('#cu-retry');
+  await click('[data-acid="H3PO4"]');
+  assert.match(await text('cu-result'), /fosfato de cobre/);
+  await delay(1600);
+  await shot('30-cobre-fosforico');
+  await click('#cu-retry');
+  assert.equal(await evaluate('!!__game.state.flags.mision3'), false);
+  await click('[data-acid="H2SO4"]');
+  assert.match(await text('cu-result'), /sulfato de cobre\(II\), CuSO₄/);
+  await delay(1500);
+  await shot('31-cobre-sulfurico');
+  await delay(2600);
+  assert.match(await text('cu-result'), /Has conseguido sulfato de cobre/);
+  await shot('32-cristales');
+  assert.equal(await evaluate('__game.state.flags.mision3 && __game.state.inventory.includes("sulfato-cobre")'), true);
+  await click('#cu-done');
+  assert.equal(await evaluate(`__game.world.objects.get('cobre').group.userData.crystals.visible`), true);
+  await shot('33-cristales-meson');
   assert.match(await text('mission'), /Fin de esta parte/);
-  await walkTo(2.6, 5.2); await walkTo(2.6, 6.8);
+  await walkTo(2.6, 6.8);
 
   // --- Cuaderno y pista
   await key('KeyC');
   assert.match(await text('modal-tag'), /Cuaderno/);
-  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 6);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 8);
+  assert.match(await text('modal-body'), /Llevas contigo: cristales de sulfato de cobre/);
   await shot('15-cuaderno');
   await evaluate(`document.querySelector('[data-note="galio"]').click()`);
   assert.match(await text('modal-title'), /Galio y aluminio/);
@@ -267,7 +305,7 @@ async function main() {
   await load();
   assert.equal(await hidden('continue'), false);
   await evaluate(`document.getElementById('continue').click()`);
-  assert.equal(await evaluate('__game.state.flags.mision2 && __game.state.notes.length'), 6);
+  assert.equal(await evaluate('__game.state.flags.mision3 && __game.state.notes.length'), 8);
   assert.ok(await evaluate('Math.hypot(__game.pos[0] - 2.6, __game.pos[1] - 6.8) < 0.3'), 'conserva la posición');
 
   // --- Móvil: controles táctiles con eventos reales
@@ -314,6 +352,14 @@ async function main() {
   await tap('#ph-base');
   assert.equal(await evaluate('__game.state.ph[3]'), 3.5, 'una gota con el dedo');
   await shot('19a-movil-muestras');
+  await evaluate(`document.getElementById('modal-close').click()`);
+  await evaluate(`(() => { const s = __game.state; s.flags.mision2 = true; s.flags.acidos = true; __game.setPose(7, 6.8, 0, -0.6); })()`);
+  await tap('#use-btn');
+  assert.match(await text('modal-title'), /Hidróxido de cobre/);
+  await tap('[data-acid="HNO3"]');
+  assert.match(await text('cu-result'), /nitrato de cobre/);
+  await delay(1600);
+  await shot('19b-movil-cobre');
   await evaluate(`document.getElementById('modal-close').click()`);
   await evaluate(`document.getElementById('btn-notebook').click()`);
   await shot('19-movil-cuaderno');

@@ -97,6 +97,24 @@ pestillo de aleación de aluminio</div>
       <p class="hand">Un ácido y una base se contrarrestan. Si la muestra es ácida, añade base; si es básica, añade ácido. Los dos frascos están muy diluidos, así que cada gota cambia el color solo un poco.</p>
       <p class="hand">Deja las cinco en verde. El armario de los ácidos no se abre hasta entonces.</p>`,
   },
+  'nota-sal': {
+    tag: 'Documentos',
+    title: 'Nota sobre la sal azul',
+    html: `
+      <p class="hand">Para identificar las muestras de la sala de análisis hace falta <b>sulfato de cobre(II), CuSO₄</b>. Aquí no queda, pero se puede preparar.</p>
+      <p class="hand">El sólido azul pálido del frasco es hidróxido de cobre(II), Cu(OH)₂. Es una base. Si le añades un ácido, los dos se neutralizan: se forma agua y una <b>sal</b>.</p>
+      <p class="hand">Qué sal sale depende del ácido, y el nombre lo delata:<br>clorhídrico → cloruro · sulfúrico → sulfato<br>nítrico → nitrato · fosfórico → fosfato</p>
+      <p class="hand">El sulfato de cobre se obtiene con ácido sulfúrico:<br>Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O</p>`,
+  },
+  sulfato: {
+    tag: 'Reacciones',
+    title: 'Cómo obtuve el sulfato de cobre',
+    html: `
+      <p><b>Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O</b></p>
+      <p>Hidróxido de cobre(II) (una base) más ácido sulfúrico dan sulfato de cobre(II) (una sal) y agua. Una base y un ácido que se neutralizan siempre dan una sal y agua.</p>
+      <p>El sólido azul pálido se deshizo y quedó un líquido azul. Al evaporarse el agua sobrante, la sal apareció en forma de cristales azules. Esos cristales todavía guardan algo de agua dentro (CuSO₄·5H₂O).</p>
+      <p class="thought">Tengo sulfato de cobre: el reactivo de prueba que pide el terminal de la sala de análisis.</p>`,
+  },
   tabla: {
     tag: 'Tablas de referencia',
     title: 'Tabla de referencia (mensaje oculto)',
@@ -114,11 +132,14 @@ export const LINES = {
   placaHecha: 'La placa ya está fría. El mensaje que reveló está en el cuaderno.',
   muestrasHechas: 'Las cinco muestras están en verde. No hace falta tocarlas más.',
   armarioAcidos: 'Armario de ácidos, cerrado. Un letrero en la puerta: «Se desbloquea al neutralizar las cinco muestras del mesón central».',
-  armarioAbierto: 'El armario está abierto: ácido clorhídrico, sulfúrico, nítrico y fosfórico. (Misión 3: en construcción.)',
-  cobre: 'Un frasco con un sólido azul pálido: hidróxido de cobre(II), Cu(OH)₂. Para trabajar con él necesito los ácidos del armario amarillo.',
-  cobreConAcidos: 'Hidróxido de cobre(II), Cu(OH)₂, y ya tengo acceso a los ácidos. (Misión 3: en construcción.)',
+  armarioAbierto: 'El armario se abre. Saco los cuatro frascos: ácido clorhídrico, sulfúrico, nítrico y fosfórico, y los dejo en el mesón norte, junto al sólido azul.',
+  armarioVacio: 'El armario de ácidos está abierto y vacío: los cuatro frascos ya están en el mesón norte.',
+  cobre: 'Un frasco con un sólido azul pálido: hidróxido de cobre(II), Cu(OH)₂. Para trabajar con él necesito los ácidos del armario amarillo, que sigue cerrado.',
+  cobreSinAcidos: 'Hidróxido de cobre(II), Cu(OH)₂. El armario amarillo ya está abierto: primero voy por los ácidos.',
+  cobreHecho: 'Ya tengo los cristales azules de sulfato de cobre. Aquí no queda nada por hacer.',
   frascosAE: 'Cinco frascos con líquidos transparentes, rotulados A, B, C, D y E. A simple vista son idénticos.',
   terminal: 'En pantalla: «Identifique las muestras A–E. Reactivo de prueba requerido: sulfato de cobre(II)». No tengo sulfato de cobre; quizá pueda prepararlo en el laboratorio principal.',
+  terminalConSulfato: 'En pantalla: «Identifique las muestras A–E. Reactivo de prueba requerido: sulfato de cobre(II)». Ya lo tengo. (Misión 4: en construcción.)',
   vitrina: 'Dentro hay un frasco con un metal plateado, rotulado «Ga». La vitrina pide un código de cuatro cifras. Un rótulo: «El código se emite en el terminal de la sala de análisis».',
 };
 
@@ -133,6 +154,35 @@ export const MISSION_1_DONE = `
 export const MISSION_2_DONE = `
   <p>¡Cinco de cinco! Todas las muestras están en verde, cerca de pH 7: ya no son ni ácidas ni básicas. Conseguimos neutralizarlas.</p>
   <p>Algo acaba de hacer clic en el armario amarillo de los ácidos. Ahora sí, podemos continuar.</p>`;
+
+// --- Misión 3 ----------------------------------------------------------------
+// Los cuatro ácidos reaccionan de verdad con el Cu(OH)₂; solo uno da la sal buscada.
+// outcome: 'disuelve' (el sólido desaparece) o 'solido' (queda otro sólido).
+
+export const ACIDS = [
+  {
+    id: 'HCl', formula: 'HCl', name: 'Ácido clorhídrico', outcome: 'disuelve', liquid: '#3cb3a4',
+    result: 'El sólido se deshace y queda un líquido azul verdoso. Hubo reacción, pero la sal que se formó es <b>cloruro de cobre(II), CuCl₂</b>: el ácido clorhídrico da cloruros. No es la que buscamos.',
+  },
+  {
+    id: 'H2SO4', formula: 'H₂SO₄', name: 'Ácido sulfúrico', outcome: 'disuelve', liquid: '#2f8fd8', correct: true,
+    result: 'El sólido azul pálido se deshace y el líquido queda de un azul limpio. Es <b>sulfato de cobre(II), CuSO₄</b>, disuelto en agua.',
+  },
+  {
+    id: 'HNO3', formula: 'HNO₃', name: 'Ácido nítrico', outcome: 'disuelve', liquid: '#3a94dc',
+    result: 'El sólido se deshace y el líquido queda azul. Se parece mucho a lo que queremos, pero es <b>nitrato de cobre(II), Cu(NO₃)₂</b>: el ácido nítrico da nitratos. El color solo no basta para saber qué sal es.',
+  },
+  {
+    id: 'H3PO4', formula: 'H₃PO₄', name: 'Ácido fosfórico', outcome: 'solido', solid: '#63b9ae',
+    result: 'El sólido no desaparece: se transforma en otro, azul verdoso, que se queda en el fondo. Es <b>fosfato de cobre(II), Cu₃(PO₄)₂</b>, que no se disuelve en agua. No nos sirve.',
+  },
+];
+
+export const CRYSTALLIZING = 'Dejas la disolución azul en un plato, cerca del calor de la placa. El agua sobrante se va evaporando…';
+
+export const MISSION_3_DONE = `
+  <p>¡Muy bien! Has conseguido sulfato de cobre. Al evaporarse el agua sobrante, la sal quedó en forma de cristales azules.</p>
+  <p>Ahora tenemos una sustancia que nos servirá para identificar otros compuestos.</p>`;
 
 // --- Objetivos y pistas ------------------------------------------------------
 // Cada paso: cuándo aplica, qué se muestra como objetivo y la pista completa.
@@ -181,9 +231,27 @@ export const STEPS = [
     hint: 'Usa las cinco muestras del mesón central y elige un frasco. Si está rojo, naranja o amarillo es ácido: añade gotas de base hasta que se ponga verde. Si está azul o violeta es básico: añade gotas de ácido. El que ya está verde no se toca. Si te pasas, añade unas gotas del contrario o pulsa «Reiniciar esta muestra».',
   },
   {
+    when: (s) => !s.flags.mision3 && !s.flags.acidos,
+    mission: 'Misión 3 · La sal azul',
+    objective: 'El armario amarillo de los ácidos se desbloqueó. Ve a buscarlos.',
+    hint: 'El armario amarillo con el rótulo ÁCIDOS está contra la pared oeste del laboratorio principal, entre el escritorio y la puerta de salida. Su luz ahora es verde. Úsalo para sacar los cuatro frascos.',
+  },
+  {
+    when: (s) => !s.flags.mision3 && !s.notes.includes('nota-sal'),
+    mission: 'Misión 3 · La sal azul',
+    objective: 'En el mesón norte hay un frasco con un sólido azul y una nota. Lee la nota.',
+    hint: 'El mesón norte es el largo, pegado a la pared del fondo. Hacia la derecha están el frasco de hidróxido de cobre y, a su lado, una nota que explica qué sal necesitas y cómo se prepara.',
+  },
+  {
+    when: (s) => !s.flags.mision3,
+    mission: 'Misión 3 · La sal azul',
+    objective: 'Prepara sulfato de cobre: añade el ácido correcto al hidróxido de cobre.',
+    hint: 'Usa el frasco de hidróxido de cobre del mesón norte y elige el ácido sulfúrico, H₂SO₄. El nombre lo dice: el ácido sulfúrico da sulfatos. Si pruebas otro ácido no pasa nada: pulsa «Probar con otra porción» y vuelve a elegir.',
+  },
+  {
     when: () => true,
     mission: 'Fin de esta parte',
-    objective: 'El armario de ácidos está abierto. Puedes seguir explorando; la misión 3 está en construcción.',
-    hint: 'Por ahora no hay nada más que resolver. El siguiente paso será preparar sulfato de cobre con el hidróxido de cobre del mesón norte y uno de los ácidos del armario.',
+    objective: 'Tienes sulfato de cobre. Puedes seguir explorando; la misión 4 está en construcción.',
+    hint: 'Por ahora no hay nada más que resolver. El siguiente paso será identificar los cinco frascos de la sala de análisis usando el sulfato de cobre y la tabla de referencia.',
   },
 ];

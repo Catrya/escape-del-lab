@@ -1,10 +1,13 @@
 // Interfaz HTML sobre el 3D: objetivo, avisos, documentos, cuaderno, pista y experimentos.
-import { NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE } from './content.js';
+import {
+  NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE,
+  ACIDS, CRYSTALLIZING, MISSION_3_DONE,
+} from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
 
 const $ = (id) => document.getElementById(id);
 
-const ITEM_NAMES = { papel: 'un papel en blanco' };
+const ITEM_NAMES = { papel: 'un papel en blanco', 'sulfato-cobre': 'cristales de sulfato de cobre' };
 
 export class UI {
   /** onClose se llama cada vez que se cierra la ventana, para devolver el control al jugador. */
@@ -280,5 +283,68 @@ export class UI {
 
     render();
     status.textContent = describe(getPh()[selected]);
+  }
+
+  // --- Misión 3: la sal azul ----------------------------------------------------
+
+  /** onReact(acidId) aplica la reacción y devuelve { acid, correct }. */
+  openCopper({ onReact }) {
+    const CRYSTAL_DELAY = 2600; // milisegundos entre la disolución y los cristales
+    const body = this.showModal('Misión 3 · La sal azul', 'Hidróxido de cobre', `
+      <p>En el vaso hay agua con un poco de hidróxido de cobre(II): un sólido azul pálido que no se disuelve. ¿Qué ácido le añades?</p>
+      <div class="reaction">
+        <div class="beaker"><div class="liquid"></div><div class="solid"></div><div class="crystals"></div></div>
+        <div class="acids">
+          ${ACIDS.map((acid) => `<button data-acid="${acid.id}"><b>${acid.formula}</b><span>${acid.name}</span></button>`).join('')}
+        </div>
+      </div>
+      <div id="cu-result" role="status"></div>`);
+
+    const beaker = body.querySelector('.beaker');
+    const liquid = body.querySelector('.liquid');
+    const solid = body.querySelector('.solid');
+    const result = body.querySelector('#cu-result');
+    const buttons = [...body.querySelectorAll('[data-acid]')];
+    let timer = 0;
+
+    const reset = () => {
+      beaker.className = 'beaker';
+      liquid.style.background = '';
+      solid.style.background = '';
+      solid.style.opacity = '';
+      result.innerHTML = '';
+      buttons.forEach((button) => { button.disabled = false; button.removeAttribute('aria-pressed'); });
+    };
+
+    const react = (button) => {
+      const { acid, correct } = onReact(button.dataset.acid);
+      buttons.forEach((b) => { b.disabled = true; });
+      button.setAttribute('aria-pressed', 'true');
+      if (acid.outcome === 'disuelve') {
+        solid.style.opacity = 0;
+        liquid.style.background = acid.liquid;
+      } else {
+        solid.style.background = acid.solid;
+      }
+
+      if (!correct) {
+        result.innerHTML = `<p>${acid.result}</p><div class="panel-actions"><button id="cu-retry" class="primary">Probar con otra porción</button></div>`;
+        body.querySelector('#cu-retry').addEventListener('click', reset);
+        return;
+      }
+      result.innerHTML = `<p>${acid.result}</p><p class="saved">${CRYSTALLIZING}</p>`;
+      timer = setTimeout(() => {
+        beaker.classList.add('dry');
+        result.innerHTML = `
+          <div class="success">${MISSION_3_DONE}
+            <div class="panel-actions"><button id="cu-done" class="primary">Seguir</button></div>
+          </div>`;
+        body.querySelector('#cu-done').addEventListener('click', () => this.closeModal());
+        result.scrollIntoView({ block: 'nearest' });
+      }, CRYSTAL_DELAY);
+    };
+
+    buttons.forEach((button) => button.addEventListener('click', () => react(button)));
+    this.cleanup = () => clearTimeout(timer);
   }
 }

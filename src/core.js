@@ -1,6 +1,6 @@
 // Reglas del juego. Sin Three.js ni DOM: se puede probar con `node --test`.
 import { START } from './lab.js';
-import { NOTES, LINES, STEPS } from './content.js';
+import { NOTES, LINES, STEPS, ACIDS } from './content.js';
 
 export const SAVE_KEY = 'escape-del-lab-v1';
 export const PLAYER_RADIUS = 0.22;
@@ -77,13 +77,25 @@ export function interact(s, id) {
       return done({ panel: 'muestras' });
 
     case 'armario-acidos':
-      return done({ line: s.flags.mision2 ? LINES.armarioAbierto : LINES.armarioAcidos });
+      if (!s.flags.mision2) return done({ line: LINES.armarioAcidos });
+      if (s.flags.acidos) return done({ line: LINES.armarioVacio });
+      s.flags.acidos = true; // los ácidos pasan al mesón norte
+      return done({ line: LINES.armarioAbierto });
+
+    case 'nota-sal':
+      addNote(s, 'nota-sal', newNotes);
+      return done({ note: 'nota-sal' });
+
     case 'cobre':
-      return done({ line: s.flags.mision2 ? LINES.cobreConAcidos : LINES.cobre });
+      if (s.flags.mision3) return done({ line: LINES.cobreHecho });
+      if (!s.flags.mision2) return done({ line: LINES.cobre });
+      if (!s.flags.acidos) return done({ line: LINES.cobreSinAcidos });
+      addNote(s, 'nota-sal', newNotes);
+      return done({ panel: 'cobre' });
     case 'frascos-ae':
       return done({ line: LINES.frascosAE });
     case 'terminal':
-      return done({ line: LINES.terminal });
+      return done({ line: s.inventory.includes('sulfato-cobre') ? LINES.terminalConSulfato : LINES.terminal });
     case 'vitrina':
       s.flags.vitrinaVista = true;
       return done({ line: LINES.vitrina });
@@ -161,6 +173,26 @@ export function addDrop(s, i, kind) {
 /** Devuelve una muestra a como estaba al principio. */
 export function resetSample(s, i) {
   if (!s.flags.mision2) s.ph[i] = PH_START[i];
+}
+
+// ---------------------------------------------------------------------------
+// Misión 3: la sal azul.
+
+/**
+ * Añade un ácido al hidróxido de cobre. Probar uno equivocado no cuesta nada:
+ * se repite con otra porción. Devuelve { acid, correct, newNotes }.
+ */
+export function reactCopper(s, acidId) {
+  const acid = ACIDS.find((a) => a.id === acidId);
+  if (!acid) throw new Error(`Ácido desconocido: ${acidId}`);
+  if (!s.flags.acidos) throw new Error('Los ácidos siguen en el armario');
+  const newNotes = [];
+  if (acid.correct && !s.flags.mision3) {
+    s.flags.mision3 = true;
+    s.inventory.push('sulfato-cobre');
+    addNote(s, 'sulfato', newNotes);
+  }
+  return { acid, correct: Boolean(acid.correct), newNotes };
 }
 
 /** ¿Sigue este objeto en el mundo? (los recogidos desaparecen) */

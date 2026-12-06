@@ -280,6 +280,34 @@ const PROP_BUILDERS = {
     const tag = sign('Cu(OH)₂', { w: 0.1, h: 0.04, bg: '#f4f4ee', fg: '#1b1b1b' });
     tag.position.set(0, 0.075, 0.062);
     group.add(tag);
+
+    // Los cuatro ácidos, que llegan del armario en la misión 3
+    const acids = new THREE.Group();
+    ['HCl', 'H₂SO₄', 'HNO₃', 'H₃PO₄'].forEach((formula, i) => {
+      const bottle = flask(0xf4f4f0, { opacity: 0.5, scale: 1.2 });
+      bottle.position.set(0.3 + i * 0.15, 0, -0.04);
+      const label = sign(formula, { w: 0.075, h: 0.04, bg: '#f6d24a', fg: '#1b1b1b' });
+      label.position.set(0.3 + i * 0.15, 0.07, 0.01);
+      acids.add(bottle, label);
+    });
+    acids.visible = false;
+
+    // Los cristales de sulfato de cobre, al terminar la misión 3
+    const crystals = new THREE.Group();
+    crystals.add(cylinder(0.09, 0.012, MAT.white, -0.22, 0.006, 0.05, 20));
+    const blue = lambert(0x1f6fd6, { emissive: 0x0a2a66 });
+    const random = seededRandom(77);
+    for (let i = 0; i < 9; i++) {
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.012 + random() * 0.012), blue);
+      crystal.position.set(-0.22 + (random() - 0.5) * 0.1, 0.02, 0.05 + (random() - 0.5) * 0.1);
+      crystal.rotation.set(random() * 3, random() * 3, random() * 3);
+      crystals.add(crystal);
+    }
+    crystals.visible = false;
+
+    group.add(acids, crystals);
+    group.userData.acids = acids;
+    group.userData.crystals = crystals;
   },
 
   'frascos-ae'(group) {
@@ -447,6 +475,13 @@ export class World {
 
   setAcidCabinetOpen(open) {
     this.furniture.get('armario-acidos').userData.led.color.set(open ? 0x38d26a : 0xe0392b);
+  }
+
+  /** Misión 3: ácidos sobre el mesón y, al final, los cristales azules. */
+  setCopperBench({ acids, crystals }) {
+    const data = this.objects.get('cobre').group.userData;
+    data.acids.visible = acids;
+    data.crystals.visible = crystals;
   }
 
   setTarget(id) {
