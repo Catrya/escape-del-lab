@@ -2,7 +2,7 @@
 import {
   NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE,
   ACIDS, CRYSTALLIZING, MISSION_3_DONE, MISSION_4_DONE, IONS_EXPLAINED,
-  VITRINA_TEXT, VITRINA_OPEN, EXIT_INTRO, EXIT_STEPS, MISSION_5_DONE,
+  VITRINA_TEXT, VITRINA_OPEN, EXIT_INTRO, EXIT_STEPS, MISSION_5_DONE, VITRINA_PICK, VIALS, VIAL_TAKEN,
 } from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, candidatesHtml, resultsHtml, explanationHtml } from './analysis.js';
@@ -431,7 +431,7 @@ export class UI {
       result.innerHTML = `
         <div class="success">${MISSION_4_DONE}
           ${explanationHtml()}
-          <p class="code-line">El terminal emite el código de la vitrina del galio: <b>${VITRINA_CODE}</b></p>
+          <p class="code-line">El terminal emite el código de la vitrina de reactivos especiales: <b>${VITRINA_CODE}</b></p>
           <p>Ya está apuntado en el cuaderno.</p>
           <div class="panel-actions"><button id="an-done" class="primary">Seguir</button></div>
         </div>`;
@@ -445,26 +445,68 @@ export class UI {
   // --- Misión 5: la vitrina y la salida --------------------------------------------
 
   /** onCode(código) devuelve { ok }. Fallar no cuesta nada. */
-  openVitrina({ onCode }) {
+  /**
+   * Vitrina de reactivos especiales: primero el código y después elegir el frasco.
+   * isOpen(): si ya se abrió antes. onCode(code) → { ok }. onPick(symbol) → { ok, line }.
+   */
+  openVitrina({ isOpen, onCode, onPick }) {
     const LENGTH = VITRINA_CODE.length;
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Borrar', '0'];
-    const body = this.showModal('Almacén', 'Vitrina del galio', `
-      <p>${VITRINA_TEXT}</p>
+    const body = this.showModal('Almacén', 'Vitrina de reactivos especiales', `
+      <p id="vt-intro">${VITRINA_TEXT}</p>
       <div class="keypad">
         <div class="code-display" id="vt-display" aria-live="polite"></div>
         <div class="keys">
           ${keys.map((key) => `<button data-key="${key}"${key === 'Borrar' ? ' class="quiet"' : ''}>${key}</button>`).join('')}
         </div>
       </div>
+      <div id="vt-shelf"></div>
       <div id="vt-result" role="status"></div>`);
 
     const display = body.querySelector('#vt-display');
+    const shelf = body.querySelector('#vt-shelf');
     const result = body.querySelector('#vt-result');
     let typed = '';
     let open = false;
 
     const render = () => {
       display.innerHTML = Array.from({ length: LENGTH }, (_, i) => `<span>${typed[i] ?? '·'}</span>`).join('');
+    };
+
+    /** El estante con los seis frascos, cada uno solo con su símbolo. */
+    const showShelf = (justOpened) => {
+      open = true;
+      body.querySelector('.keypad').remove();
+      body.querySelector('#vt-intro').innerHTML = justOpened ? VITRINA_OPEN.replace(/<\/?p>/g, '') : 'La vitrina está abierta.';
+      shelf.innerHTML = `
+        <p><b>${VITRINA_PICK}</b></p>
+        <div class="vial-shelf">
+          ${VIALS.map((vial) => `
+            <button class="vial" data-vial="${vial.symbol}" aria-label="Frasco ${vial.symbol}">
+              <span class="vial-glass"><i style="height:${vial.level}%;background:${vial.fill}"></i></span>
+              <b class="vial-tag">${vial.symbol}</b>
+            </button>`).join('')}
+        </div>`;
+      for (const button of shelf.querySelectorAll('[data-vial]')) {
+        button.addEventListener('click', () => {
+          const pick = onPick(button.dataset.vial);
+          for (const other of shelf.querySelectorAll('.vial')) other.classList.remove('wrong');
+          if (!pick.ok) {
+            button.classList.add('wrong');
+            result.innerHTML = `<p class="thought">${pick.line}</p>`;
+            return;
+          }
+          button.classList.add('taken');
+          for (const other of shelf.querySelectorAll('.vial')) other.disabled = true;
+          result.innerHTML = `
+            <div class="success">${VIAL_TAKEN}
+              ${NOTES['ficha-galio'].html}
+              <p class="saved">Guardado en el cuaderno: «${NOTES['ficha-galio'].title}».</p>
+              <div class="panel-actions"><button id="vt-done" class="primary">Seguir</button></div>
+            </div>`;
+          body.querySelector('#vt-done').addEventListener('click', () => this.closeModal());
+        });
+      }
     };
 
     const press = (key) => {
@@ -480,16 +522,7 @@ export class UI {
         render();
         return;
       }
-      open = true;
-      body.querySelector('.keys').remove();
-      display.classList.add('ok');
-      result.innerHTML = `
-        <div class="success">${VITRINA_OPEN}
-          ${NOTES['ficha-galio'].html}
-          <p class="saved">Guardado en el cuaderno: «${NOTES['ficha-galio'].title}».</p>
-          <div class="panel-actions"><button id="vt-done" class="primary">Seguir</button></div>
-        </div>`;
-      body.querySelector('#vt-done').addEventListener('click', () => this.closeModal());
+      showShelf(true);
     };
 
     for (const button of body.querySelectorAll('[data-key]')) {
@@ -503,6 +536,7 @@ export class UI {
     window.addEventListener('keydown', onKey);
     this.cleanup = () => window.removeEventListener('keydown', onKey);
     render();
+    if (isOpen()) showShelf(false);
   }
 
   /**

@@ -143,7 +143,7 @@ cerradura de aleación de aluminio</div>
     title: 'Frascos identificados y código de la vitrina',
     html: `
       ${explanationHtml()}
-      <p class="code-line">Código de la vitrina del galio: <b>${VITRINA_CODE}</b></p>
+      <p class="code-line">Código de la vitrina de reactivos especiales: <b>${VITRINA_CODE}</b></p>
       <p class="thought">Con ese código puedo abrir la vitrina del almacén.</p>`,
   },
   'ficha-galio': {
@@ -184,7 +184,7 @@ export const LINES = {
   terminal: 'En pantalla: «Identifique las muestras A–E. Reactivo de prueba requerido: sulfato de cobre(II)». No tengo sulfato de cobre; quizá pueda prepararlo en el laboratorio principal.',
   terminalSinTabla: 'Tengo el sulfato de cobre, pero sin una referencia no sabré interpretar lo que salga. Me falta revelar el papel en blanco del escritorio.',
   terminalHecho: `Identificación completa. En pantalla sigue el código de la vitrina: ${VITRINA_CODE}.`,
-  vitrinaVacia: 'La vitrina está abierta y vacía. El galio (Ga) ya salió de aquí.',
+  vitrinaVacia: 'La vitrina sigue abierta. El frasco de galio (Ga) ya lo tengo; los demás, mejor ni tocarlos.',
   puertaAbierta: 'La puerta está abierta. La cerradura de aluminio (Al) quedó partida en dos.',
 };
 
@@ -236,10 +236,28 @@ export const MISSION_4_DONE = `
 
 // --- Misión 5 ----------------------------------------------------------------
 
-export const VITRINA_TEXT = 'Dentro hay un frasco con un metal plateado, rotulado «Ga». La vitrina pide un código de cuatro cifras. Un rótulo dice: «El código se emite en el terminal de la sala de análisis».';
+export const VITRINA_TEXT = 'Una vitrina de reactivos especiales: dentro hay seis frascos pequeños, cada uno rotulado con un símbolo. Pide un código de cuatro cifras. Un rótulo dice: «El código se emite en el terminal de la sala de análisis».';
 
-export const VITRINA_OPEN = `
-  <p>La cerradura hace clic y el cristal se desliza. Tomas el frasco de galio (Ga) y la ficha técnica que había debajo.</p>`;
+export const VITRINA_OPEN = '<p>La cerradura hace clic y el cristal se desliza. Los seis frascos quedan a tu alcance.</p>';
+export const VITRINA_PICK = 'Coge el frasco que necesitas.';
+
+// Los frascos de la vitrina, en el orden en que están en el estante. Solo llevan el símbolo.
+// fill y level son el aspecto real de cada elemento; wrong es lo que piensa el protagonista si coge ese.
+export const VIALS = [
+  { symbol: 'Na', name: 'sodio', hex: 0xc9b56a, level: 70, fill: 'radial-gradient(ellipse at 50% 72%, #c4c8ca 0 30%, transparent 32%), #d9c780',
+    wrong: 'Eso es sodio (Na): un metal blando que se guarda en aceite porque reacciona con el agua. No es el que busco.' },
+  { symbol: 'Br', name: 'bromo', hex: 0x6e1a12, level: 55, fill: '#6e1a12',
+    wrong: 'Eso es bromo (Br): un líquido rojo oscuro que suelta vapores irritantes. Mejor lo dejo donde está.' },
+  { symbol: 'Hg', name: 'mercurio', hex: 0xcfd6da, level: 30, fill: 'linear-gradient(#eef1f2, #98a1a6)',
+    wrong: 'Eso es mercurio (Hg): plateado y líquido, pero tóxico. No es el que busco.' },
+  { symbol: 'Ga', name: 'galio', hex: 0xd5dde2, level: 40, fill: 'linear-gradient(135deg, #f1f4f5, #aab3b8)' },
+  { symbol: 'S', name: 'azufre', hex: 0xe3c62f, level: 50, fill: '#e3c62f',
+    wrong: 'Eso es azufre (S): un polvo amarillo. No es el que busco.' },
+  { symbol: 'I', name: 'yodo', hex: 0x3a3344, level: 35, fill: '#3a3344',
+    wrong: 'Eso es yodo (I): cristales gris oscuro que sueltan un vapor violeta. No es el que busco.' },
+];
+export const VIAL_TARGET = 'Ga';
+export const VIAL_TAKEN = '<p>Tomas el frasco rotulado «Ga» y la ficha técnica que había debajo.</p>';
 
 export const EXIT_INTRO = `
   <p>La cerradura de la puerta es de aleación de aluminio (Al). Llevas un frasco de galio (Ga).</p>`;
@@ -341,7 +359,13 @@ export const STEPS = [
     when: (s) => !s.flags.vitrinaAbierta,
     mission: 'Misión 5 · El último experimento',
     objective: 'El terminal emitió el código de la vitrina (está en tu cuaderno). Ve al almacén y ábrela.',
-    hint: `El almacén está al este del laboratorio principal, por el paso con el rótulo ALMACÉN. La vitrina del galio está en la pared del fondo. Úsala y marca el código ${VITRINA_CODE}.`,
+    hint: `El almacén está al este del laboratorio principal, por el paso con el rótulo ALMACÉN. La vitrina de reactivos especiales está en la pared del fondo. Úsala y marca el código ${VITRINA_CODE}.`,
+  },
+  {
+    when: (s) => !s.flags.galioTomado,
+    mission: 'Misión 5 · El último experimento',
+    objective: 'La vitrina está abierta. Coge el frasco de galio.',
+    hint: 'Usa la vitrina del almacén y elige el frasco rotulado «Ga», que es el símbolo del galio. Si coges otro no pasa nada: lo devuelves y eliges de nuevo.',
   },
   {
     when: (s) => !s.flags.escapado,

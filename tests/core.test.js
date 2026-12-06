@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INTERACTABLES, FURNITURE, START, buildColliders, roomAt } from '../src/lab.js';
 import {
-  NOTES, STEPS, MIX_SIGNALS, ION_COLORS, TABLE_HTML, IONS_EXPLAINED, ACIDS, VITRINA_TEXT, EXIT_STEPS, MISSION_5_DONE,
+  NOTES, STEPS, MIX_SIGNALS, ION_COLORS, TABLE_HTML, IONS_EXPLAINED, ACIDS, VITRINA_TEXT, EXIT_STEPS, MISSION_5_DONE, VIALS,
 } from '../src/content.js';
 import {
   FLASKS, SUBSTANCES, ANSWER, VITRINA_CODE, OBSERVATIONS, TESTS, REAGENT, observe, testResults, countRight, consistentAssignments,
@@ -11,7 +11,7 @@ import {
 import {
   freshState, loadSave, interact, finishHeating, isPresent, currentStep,
   PH_START, PH_STEP, isNeutral, phColor, phColorName, addDrop, resetSample, reactCopper,
-  runTests, assignFlask, checkFlasks, tryCode, breakLock,
+  runTests, assignFlask, checkFlasks, tryCode, takeVial, breakLock,
   blocked, moveCircle, pickTarget, REACH, PLAYER_RADIUS,
 } from '../src/core.js';
 
@@ -457,21 +457,56 @@ function afterMission4() {
 
 test('misión 5: la vitrina dice dónde conseguir el código y solo se abre con 2976', () => {
   assert.match(VITRINA_TEXT, /terminal de la sala de análisis/);
+  assert.doesNotMatch(VITRINA_TEXT, /Ga|galio/i, 'la vitrina no dice cuál es el frasco');
   const s = afterMission4();
   assert.match(currentStep(s).objective, /almacén/);
   assert.equal(interact(s, 'vitrina').panel, 'vitrina');
+  assert.equal(takeVial(s, 'Ga').ok, false, 'cerrada no se coge nada');
   for (const wrong of ['0000', '2977', '297', '', '29760']) {
     assert.equal(tryCode(s, wrong).ok, false, wrong);
     assert.equal(s.flags.vitrinaAbierta, undefined);
   }
-  assert.equal(s.inventory.includes('galio'), false);
-  const attempt = tryCode(s, '2976');
-  assert.equal(attempt.ok, true);
-  assert.deepEqual(attempt.newNotes, ['ficha-galio']);
-  assert.ok(s.inventory.includes('galio'));
+  assert.equal(tryCode(s, '2976').ok, true);
   assert.equal(tryCode(s, '2976').ok, false, 'no se repite');
+  assert.equal(s.inventory.includes('galio'), false, 'abrir no da el galio: hay que elegirlo');
+  assert.equal(s.notes.includes('ficha-galio'), false);
+  assert.match(currentStep(s).objective, /Coge el frasco de galio/);
+  assert.equal(interact(s, 'vitrina').panel, 'vitrina', 'se puede cerrar y volver');
+});
+
+test('misión 5: seis frascos con solo el símbolo; hay que coger el Ga', () => {
+  assert.deepEqual(VIALS.map((v) => v.symbol).sort(), ['Br', 'Ga', 'Hg', 'I', 'Na', 'S']);
+  assert.notEqual(VIALS[0].symbol, 'Ga');
+  const names = { Na: 'sodio', Br: 'bromo', Hg: 'mercurio', Ga: 'galio', S: 'azufre', I: 'yodo' };
+  for (const vial of VIALS) assert.equal(vial.name, names[vial.symbol]);
+
+  const s = afterMission4();
+  tryCode(s, '2976');
+  for (const vial of VIALS.filter((v) => v.symbol !== 'Ga')) {
+    const pick = takeVial(s, vial.symbol);
+    assert.equal(pick.ok, false);
+    // La frase dice qué es, con su símbolo al lado, y no deja nada en el inventario
+    assert.match(pick.line, new RegExp(`${vial.name} \\(${vial.symbol}\\)`));
+    assert.equal(s.inventory.includes('galio'), false);
+    assert.equal(s.flags.galioTomado, undefined);
+  }
+  assert.equal(takeVial(s, 'Xx').ok, false);
+  const pick = takeVial(s, 'Ga');
+  assert.equal(pick.ok, true);
+  assert.deepEqual(pick.newNotes, ['ficha-galio']);
+  assert.ok(s.inventory.includes('galio'));
+  assert.equal(takeVial(s, 'Ga').ok, false, 'no se coge dos veces');
   assert.equal(s.inventory.filter((x) => x === 'galio').length, 1);
-  assert.match(interact(s, 'vitrina').line, /vacía/);
+  assert.match(interact(s, 'vitrina').line, /ya lo tengo/);
+  assert.match(currentStep(s).objective, /puerta de salida/);
+});
+
+test('una partida guardada con la vitrina ya abierta conserva el galio', () => {
+  const old = afterMission4();
+  old.flags.vitrinaAbierta = true;
+  old.inventory.push('galio');
+  const s = loadSave(JSON.stringify(old));
+  assert.equal(s.flags.galioTomado, true);
   assert.match(currentStep(s).objective, /puerta de salida/);
 });
 
@@ -492,6 +527,7 @@ test('misión 5: sin galio la puerta solo informa; con galio se usa, se espera y
 
   const s = afterMission4();
   tryCode(s, '2976');
+  takeVial(s, 'Ga');
   assert.equal(interact(s, 'puerta').panel, 'salida');
   // La narración: fundir a 29,76 °C, aplicar, esperar y quebrarse (no disolverse)
   const story = EXIT_STEPS.map((x) => x.text).join(' ');
@@ -519,6 +555,7 @@ test('misión 5: sin galio la puerta solo informa; con galio se usa, se espera y
 test('partida completa de principio a fin, en el orden previsto', () => {
   const s = afterMission4();
   tryCode(s, '2976');
+  takeVial(s, 'Ga');
   breakLock(s);
   for (const flag of ['mision1', 'mision2', 'mision3', 'mision4', 'mision5', 'escapado']) assert.equal(s.flags[flag], true, flag);
   assert.equal(new Set(s.notes).size, s.notes.length, 'ninguna entrada repetida en el cuaderno');

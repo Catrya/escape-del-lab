@@ -1,6 +1,6 @@
 // Reglas del juego. Sin Three.js ni DOM: se puede probar con `node --test`.
 import { START } from './lab.js';
-import { NOTES, LINES, STEPS, ACIDS } from './content.js';
+import { NOTES, LINES, STEPS, ACIDS, VIALS, VIAL_TARGET } from './content.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, countRight } from './analysis.js';
 
 export const SAVE_KEY = 'escape-del-lab-v1';
@@ -16,7 +16,10 @@ export function loadSave(raw) {
   try {
     const s = JSON.parse(raw);
     if (!s || s.version !== 1 || !Array.isArray(s.notes) || !Array.isArray(s.inventory)) return null;
-    return { ...freshState(), ...s, flags: { ...s.flags } };
+    const state = { ...freshState(), ...s, flags: { ...s.flags } };
+    // Partidas anteriores: abrir la vitrina ya daba el galio
+    if (state.flags.vitrinaAbierta && state.flags.galioTomado === undefined) state.flags.galioTomado = true;
+    return state;
   } catch {
     return null;
   }
@@ -105,7 +108,7 @@ export function interact(s, id) {
       addNote(s, 'muestras-ae', newNotes);
       return done({ panel: 'terminal' });
     case 'vitrina':
-      if (s.flags.vitrinaAbierta) return done({ line: LINES.vitrinaVacia });
+      if (s.flags.galioTomado) return done({ line: LINES.vitrinaVacia });
       s.flags.vitrinaVista = true;
       return done({ panel: 'vitrina' });
 
@@ -241,11 +244,23 @@ export function checkFlasks(s) {
 // ---------------------------------------------------------------------------
 // Misión 5: el último experimento.
 
-/** Marca un código en la vitrina. Fallar no cuesta nada. Devuelve { ok, newNotes }. */
+/** Marca un código en la vitrina. Fallar no cuesta nada. Devuelve { ok }. */
 export function tryCode(s, code) {
-  const newNotes = [];
-  if (s.flags.vitrinaAbierta || String(code) !== VITRINA_CODE) return { ok: false, newNotes };
+  if (s.flags.vitrinaAbierta || String(code) !== VITRINA_CODE) return { ok: false };
   s.flags.vitrinaAbierta = true;
+  return { ok: true };
+}
+
+/**
+ * Coge un frasco de la vitrina abierta. Solo el galio se queda en el inventario;
+ * cualquier otro se devuelve sin consecuencias. Devuelve { ok, line, newNotes }.
+ */
+export function takeVial(s, symbol) {
+  const newNotes = [];
+  const vial = VIALS.find((v) => v.symbol === symbol);
+  if (!s.flags.vitrinaAbierta || s.flags.galioTomado || !vial) return { ok: false, newNotes };
+  if (symbol !== VIAL_TARGET) return { ok: false, line: vial.wrong, newNotes };
+  s.flags.galioTomado = true;
   s.inventory.push('galio');
   addNote(s, 'ficha-galio', newNotes);
   return { ok: true, newNotes };

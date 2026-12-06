@@ -6,7 +6,7 @@ import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES, ENDING } from './content.js';
 import {
   SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep,
-  PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks, tryCode, breakLock,
+  PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks, tryCode, takeVial, breakLock,
   blocked, moveCircle, pickTarget,
 } from './core.js';
 
@@ -77,7 +77,7 @@ function refresh() {
   for (const item of INTERACTABLES) world.setPresent(item.id, isPresent(state, item.id));
   world.setSampleColors((state.ph || PH_START).map(phColor));
   world.setAcidCabinetOpen(Boolean(state.flags.mision2));
-  world.setVitrinaOpen(Boolean(state.flags.vitrinaAbierta));
+  world.setGalliumTaken(Boolean(state.flags.galioTomado));
   world.setExitOpen(Boolean(state.flags.escapado));
   world.setCopperBench({ acids: Boolean(state.flags.acidos), crystals: Boolean(state.flags.mision3) });
 }
@@ -125,7 +125,9 @@ function use() {
   }
   if (result.panel === 'vitrina') {
     openWindow(() => ui.openVitrina({
-      onCode: (code) => { const attempt = tryCode(state, code); afterChange(attempt.newNotes); return attempt; },
+      isOpen: () => Boolean(state.flags.vitrinaAbierta),
+      onCode: (code) => { const attempt = tryCode(state, code); afterChange([]); return attempt; },
+      onPick: (symbol) => { const pick = takeVial(state, symbol); afterChange(pick.newNotes); return pick; },
     }));
   }
   if (result.panel === 'salida') {

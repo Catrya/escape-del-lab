@@ -628,7 +628,7 @@ export function buildDecor(kit) {
   at(sign(['SOLO PERSONAL', 'AUTORIZADO'], { w: 0.7, h: 0.3, bg: '#f7f8f5', fg: '#26313a' }), ALMACEN.west + 0.006, 0.8, 1.7, 'east');
   at(outlet(), ALMACEN.west, 0.8, 0.35, 'east');
 
-  // La vitrina del galio: fondo iluminado, luminaria, rótulo y cinta en el suelo
+  // La vitrina de reactivos especiales: fondo iluminado, luminaria, rótulo y cinta en el suelo
   at(box(0.94, 0.92, 0.008, M.glow, 0, 0, 0.004), ALMACEN.east, 2, 1.425, 'west');
   at(box(0.3, 0.02, 0.9, M.glow, 0, 0, 0), 13.6, 2, CEILING - 0.05);
   at(box(0.36, 0.05, 0.96, MAT.darkMetal, 0, 0, 0), 13.6, 2, CEILING - 0.02);

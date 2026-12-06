@@ -354,13 +354,16 @@ async function main() {
     await delay(120);
     await shot(name);
   }
+  await evaluate('__game.setPose(12.75, 2, -Math.PI / 2, -0.45)');
+  await delay(120);
+  await shot('64-vitrina-frascos');
   await evaluate('__game.setPose(11.5, 6, 0)');
 
   // --- Misión 5
   await walkTo(11.5, 6); await walkTo(9.4, 6); await walkTo(9.4, 2); await walkTo(11, 2); await walkTo(12.6, 2);
   assert.equal(await lookAt(13.33, 2), 'vitrina');
   await key('KeyE');
-  assert.match(await text('modal-title'), /Vitrina del galio/);
+  assert.match(await text('modal-title'), /Vitrina de reactivos especiales/);
   // Tecleando en el teclado de la computadora, con un fallo y una corrección
   const type = (k) => evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', code: 'Digit${k}' }))`);
   await type('2'); await type('9'); await type('8');
@@ -368,12 +371,31 @@ async function main() {
   await type('7');
   await shot('38-vitrina-codigo');
   await type('6');
-  assert.equal(await evaluate('__game.state.flags.vitrinaAbierta && __game.state.inventory.includes("galio")'), true);
-  assert.match(await text('vt-result'), /29,76 °C/);
+  assert.equal(await evaluate('__game.state.flags.vitrinaAbierta && !__game.state.inventory.includes("galio")'), true, 'abrir no da el galio');
+  assert.equal(await evaluate(`document.querySelectorAll('.vial').length`), 6);
+  assert.equal(await evaluate(`[...document.querySelectorAll('.vial')].map((v) => v.textContent.trim()).join(' ')`), 'Na Br Hg Ga S I', 'solo el símbolo');
+  assert.match(await text('objective'), /Coge el frasco de galio/);
   await delay(300);
   await shot('39-vitrina-abierta');
+  // Coger otro no pasa nada; se puede cerrar y volver, y el estante sigue abierto
+  await click('[data-vial="Hg"]');
+  assert.match(await text('vt-result'), /mercurio \(Hg\)/);
+  assert.equal(await evaluate('__game.state.inventory.includes("galio")'), false);
+  await shot('39b-vitrina-otro');
+  await key('Escape');
+  await key('KeyE');
+  assert.equal(await evaluate(`document.querySelectorAll('.vial').length`), 6, 'al volver sigue abierta');
+  await click('[data-vial="Ga"]');
+  assert.equal(await evaluate('__game.state.inventory.includes("galio") && __game.state.flags.galioTomado'), true);
+  assert.match(await text('vt-result'), /29,76 °C/);
+  await delay(300);
+  await shot('39c-vitrina-galio');
   await click('#vt-done');
   assert.equal(await evaluate(`__game.world.furniture.get('vitrina').userData.sample.visible`), false, 'el frasco ya no está en la vitrina');
+  await evaluate('__game.setPose(12.75, 2, -Math.PI / 2, -0.45)');
+  await delay(120);
+  await shot('65-vitrina-sin-galio');
+  await evaluate('__game.setPose(12.6, 2, -Math.PI / 2)');
   assert.match(await text('objective'), /puerta de salida/);
   await walkTo(11, 2); await walkTo(9.4, 2); await walkTo(5.6, 1.2);
   assert.equal(await lookAt(5.95, 0.12), 'puerta');
@@ -517,7 +539,11 @@ async function main() {
   await evaluate('__game.setPose(12.6, 2, -Math.PI / 2)');
   await tap('#use-btn');
   for (const digit of '2976') await tap(`[data-key="${digit}"]`);
-  assert.equal(await evaluate('__game.state.inventory.includes("galio")'), true, 'código marcado con el dedo');
+  assert.equal(await evaluate('!!__game.state.flags.vitrinaAbierta'), true, 'código marcado con el dedo');
+  assert.equal(await evaluate(`new Set([...document.querySelectorAll('.vial')].map((v) => Math.round(v.getBoundingClientRect().top))).size`), 1, 'los seis frascos en una fila');
+  await shot('19e0-movil-estante');
+  await tap('[data-vial="Ga"]');
+  assert.equal(await evaluate('__game.state.inventory.includes("galio")'), true, 'frasco elegido con el dedo');
   await shot('19e-movil-vitrina');
   await evaluate(`document.getElementById('vt-done').click()`);
   await evaluate('__game.setPose(5.6, 1.2, Math.atan2(-(5.95 - 5.6), 0.12 - 1.2))');

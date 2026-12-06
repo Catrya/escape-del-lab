@@ -5,6 +5,7 @@ import {
   WALL_HEIGHT, WALL_THICKNESS, DOOR_HEIGHT, wallBox,
 } from './lab.js';
 import { buildDecor, mergeStatic } from './decor.js';
+import { VIALS, VIAL_TARGET } from './content.js';
 
 /** Convierte coordenadas del plano (x, y, altura) a las de Three.js (y hacia arriba). */
 export const to3 = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
@@ -228,16 +229,22 @@ const FURNITURE_BUILDERS = {
       group.add(box(0.03, h - base, 0.03, MAT.metal, sx * (w / 2 - 0.015), base + (h - base) / 2, sz * (d / 2 - 0.015)));
     }
     group.add(box(w, 0.03, d, MAT.metal, 0, h - 0.015, 0));
-    // La muestra de galio, a la vista pero fuera de alcance
-    group.add(cylinder(0.09, 0.05, MAT.white, 0, base + 0.025, 0));
-    const sample = new THREE.Group();
-    sample.add(cylinder(0.03, 0.045, MAT.silver, 0, base + 0.075, 0));
-    sample.add(cylinder(0.038, 0.11, MAT.glass, 0, base + 0.105, 0));
-    const tag = sign('Ga', { w: 0.12, h: 0.07, bg: '#f4f4ee', fg: '#1b1b1b' });
-    tag.position.set(0, base + 0.04, d / 2 - 0.04);
-    sample.add(tag);
-    group.add(sample);
-    group.userData.sample = sample;
+    // Los seis frascos, cada uno con su símbolo; el del galio se puede retirar
+    group.add(box(w - 0.12, 0.03, 0.22, MAT.white, 0, base + 0.015, 0));
+    VIALS.forEach((vial, i) => {
+      const item = new THREE.Group();
+      item.position.set(-0.35 + i * 0.14, base + 0.03, 0);
+      const fill = 0.012 + vial.level * 0.0007;
+      item.add(cylinder(0.025, fill, vial.symbol === VIAL_TARGET ? MAT.silver : lambert(vial.hex), 0, fill / 2, 0, 12));
+      item.add(cylinder(0.031, 0.085, MAT.glass, 0, 0.0425, 0, 12));
+      item.add(cylinder(0.02, 0.016, MAT.darkMetal, 0, 0.093, 0, 12));
+      const tag = sign(vial.symbol, { w: 0.07, h: 0.045, bg: '#f4f4ee', fg: '#1b1b1b' });
+      tag.position.set(0, -0.004, 0.112);
+      tag.rotation.x = -0.5;
+      item.add(tag);
+      group.add(item);
+      if (vial.symbol === VIAL_TARGET) group.userData.sample = item;
+    });
     // Teclado del código
     const keypad = sign(['1 2 3', '4 5 6', '7 8 9'], { w: 0.14, h: 0.16, bg: '#11181c', fg: '#7ee0a3', mono: true });
     keypad.position.set(w / 2 - 0.16, base - 0.14, d / 2 + 0.012);
@@ -541,9 +548,9 @@ export class World {
     data.crystals.visible = crystals;
   }
 
-  /** Misión 5: la vitrina abierta ya no tiene el frasco de galio. */
-  setVitrinaOpen(open) {
-    this.furniture.get('vitrina').userData.sample.visible = !open;
+  /** Misión 5: al coger el galio, su frasco desaparece de la vitrina; los demás se quedan. */
+  setGalliumTaken(taken) {
+    this.furniture.get('vitrina').userData.sample.visible = !taken;
   }
 
   /** Final: la hoja de la puerta gira hacia fuera y entra la luz. */
