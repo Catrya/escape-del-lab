@@ -342,6 +342,20 @@ async function main() {
   await key('KeyE');
   assert.match(await text('subtitle'), /2976/);
 
+  // --- Ambientación: se ve, pero no cambia nada del juego
+  assert.ok(await evaluate('__game.world.decor.children.length') > 10, 'hay decoración');
+  for (const [name, x, y, yaw] of [
+    ['50-lab-sur', 2.6, 3, Math.PI], ['51-lab-oeste', 3, 5.6, Math.PI / 2], ['52-lab-norte', 4.6, 5.6, 0], ['53-lab-este', 7.6, 4.4, -Math.PI / 2],
+    ['54-lab-fregadero', 2.1, 6.6, 0.35], ['55-lab-general', 0.6, 0.6, -0.9],
+    ['56-analisis-norte', 12, 5.6, 0], ['57-analisis-sur', 11.6, 6.6, Math.PI], ['58-analisis-mesa', 12.2, 6, -Math.PI / 2], ['59-analisis-oeste', 12.4, 5.4, Math.PI / 2],
+    ['60-almacen-vitrina', 11.4, 2, -Math.PI / 2], ['61-almacen-sur', 12, 2.6, Math.PI], ['62-almacen-oeste', 12.6, 2.4, Math.PI / 2], ['63-almacen-norte', 12.2, 1.4, 0],
+  ]) {
+    await evaluate(`__game.setPose(${x}, ${y}, ${yaw})`);
+    await delay(120);
+    await shot(name);
+  }
+  await evaluate('__game.setPose(11.5, 6, 0)');
+
   // --- Misión 5
   await walkTo(11.5, 6); await walkTo(9.4, 6); await walkTo(9.4, 2); await walkTo(11, 2); await walkTo(12.6, 2);
   assert.equal(await lookAt(13.33, 2), 'vitrina');

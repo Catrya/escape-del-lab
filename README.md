@@ -7,6 +7,10 @@ El título es provisional.
 **Estado:** el juego se puede jugar completo, de la escena inicial al escape,
 con las cinco misiones.
 
+La ambientación (tabla periódica, pizarra, material de vidrio, señales de
+seguridad, etc.) está en `src/decor.js`. Solo se ve: no añade colisiones ni
+objetos que se usen, así que se puede cambiar sin tocar el plano de `src/lab.js`.
+
 ## Jugar
 
 ```sh

@@ -4,6 +4,7 @@ import {
   WALLS, DOORWAYS, EXIT_DOOR, FURNITURE, INTERACTABLES,
   WALL_HEIGHT, WALL_THICKNESS, DOOR_HEIGHT, wallBox,
 } from './lab.js';
+import { buildDecor, mergeStatic } from './decor.js';
 
 /** Convierte coordenadas del plano (x, y, altura) a las de Three.js (y hacia arriba). */
 export const to3 = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
@@ -136,7 +137,8 @@ function flask(liquidColor, { opacity = 0.9, scale = 1 } = {}) {
 // Cada constructor recibe ancho (w), fondo (d) y altura (h) y dibuja la pieza
 // centrada en el origen, con el frente hacia +Z.
 
-const BOTTLE_COLORS = [0x7a4a22, 0xf0f0ea, 0x2f6f8f, 0x9fb7c2, 0x4b7d4f, 0xb5892e, 0x5b3d6e];
+const BOTTLE_MATS = [0x7a4a22, 0xf0f0ea, 0x2f6f8f, 0x9fb7c2, 0x4b7d4f, 0xb5892e, 0x5b3d6e].map((color) => lambert(color));
+const BOX_MATS = [0xd9dcd8, 0xb9a98c, 0xcfd5d8].map((color) => lambert(color));
 
 const FURNITURE_BUILDERS = {
   bench(group, w, d, h) {
@@ -173,18 +175,49 @@ const FURNITURE_BUILDERS = {
 
   shelf(group, w, d, h, item) {
     const random = seededRandom(item.id.length * 7919 + Math.round(w * 100));
+    const pick = (list) => list[Math.floor(random() * list.length)];
     group.add(box(w, h, 0.02, MAT.shelf, 0, h / 2, -d / 2 + 0.01));
     for (const sx of [-1, 1]) group.add(box(0.03, h, d, MAT.shelf, sx * (w / 2 - 0.015), h / 2, 0));
     for (let level = 0; level < 5; level++) {
       const y = 0.12 + level * ((h - 0.16) / 4);
       group.add(box(w - 0.06, 0.025, d - 0.02, MAT.shelf, 0, y, 0.01));
       if (level === 4) continue;
-      for (let x = -w / 2 + 0.16; x < w / 2 - 0.12; x += 0.14 + random() * 0.22) {
-        const height = 0.12 + random() * 0.16;
-        const color = BOTTLE_COLORS[Math.floor(random() * BOTTLE_COLORS.length)];
-        group.add(cylinder(0.035 + random() * 0.02, height, lambert(color), x, y + 0.0125 + height / 2, 0.02, 10));
+      const top = y + 0.0125;
+      // Etiquetas en el canto de la balda
+      for (let x = -w / 2 + 0.3; x < w / 2 - 0.2; x += 0.62) group.add(box(0.1, 0.02, 0.003, MAT.paper, x, y, d / 2 + 0.002));
+      // Recipientes variados: botellas, tarros, cajas y frascos pequeños
+      for (let x = -w / 2 + 0.16; x < w / 2 - 0.14;) {
+        const kind = random();
+        let width;
+        if (kind < 0.4) { // botella con tapón y etiqueta
+          const radius = 0.035 + random() * 0.02;
+          const height = 0.13 + random() * 0.15;
+          group.add(cylinder(radius, height, pick(BOTTLE_MATS), x, top + height / 2, 0.02, 10));
+          group.add(cylinder(radius * 0.5, 0.03, MAT.darkMetal, x, top + height + 0.015, 0.02, 8));
+          group.add(box(radius * 1.3, height * 0.4, 0.004, MAT.paper, x, top + height * 0.45, 0.02 + radius));
+          width = radius * 2;
+        } else if (kind < 0.6) { // tarro ancho con tapa
+          const radius = 0.055 + random() * 0.015;
+          const height = 0.09 + random() * 0.05;
+          group.add(cylinder(radius, height, pick(BOTTLE_MATS), x, top + height / 2, 0.02, 12));
+          group.add(cylinder(radius + 0.004, 0.02, MAT.white, x, top + height + 0.01, 0.02, 12));
+          width = radius * 2;
+        } else if (kind < 0.8) { // caja
+          width = 0.1 + random() * 0.08;
+          const height = 0.1 + random() * 0.12;
+          group.add(box(width, height, 0.16, pick(BOX_MATS), x, top + height / 2, 0.02));
+          group.add(box(width * 0.6, 0.03, 0.004, MAT.paper, x, top + height * 0.6, 0.102));
+        } else { // dos frascos pequeños
+          for (const dx of [-0.03, 0.03]) {
+            group.add(cylinder(0.022, 0.1, pick(BOTTLE_MATS), x + dx, top + 0.05, 0.03, 8));
+            group.add(cylinder(0.014, 0.02, MAT.white, x + dx, top + 0.11, 0.03, 8));
+          }
+          width = 0.1;
+        }
+        x += width + 0.07 + random() * 0.14;
       }
     }
+    mergeStatic(group); // nada de esto cambia: se dibuja como una sola pieza por material
   },
 
   vitrina(group, w, d, h) {
@@ -363,6 +396,9 @@ export class World {
     this.buildShell();
     this.buildFurniture();
     this.buildObjects();
+    // Ambientación: solo se ve, no cambia por dónde se camina ni lo que se puede usar
+    this.decor = buildDecor({ box, cylinder, sign, canvasTexture, lambert, MAT, to3, FACE_ANGLE });
+    this.scene.add(this.decor);
     this.resize();
   }
 

@@ -525,3 +525,12 @@ test('partida completa de principio a fin, en el orden previsto', () => {
   for (const id of ['puerta', 'galio', 'inventario', 'tabla', 'indicador', 'sulfato', 'muestras-ae', 'pruebas', 'codigo', 'ficha-galio']) assert.ok(s.notes.includes(id), id);
   assert.deepEqual(s.inventory, ['sulfato-cobre']);
 });
+
+// --- Ambientación -----------------------------------------------------------------
+
+test('la decoración no añade colisiones ni objetos: el plano sigue siendo el mismo', async () => {
+  const lab = await import('../src/lab.js');
+  assert.equal(lab.buildColliders().length, lab.WALLS.length + 1 + lab.FURNITURE.length);
+  assert.equal(lab.FURNITURE.length, 10);
+  assert.equal(lab.INTERACTABLES.length, 13);
+});
