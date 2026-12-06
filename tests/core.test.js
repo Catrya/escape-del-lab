@@ -661,3 +661,26 @@ test('sonidos: lo bloqueado, lo que se recoge y el armario dicen qué suena', ()
   assert.equal(interact(m2, 'armario-acidos').sound, 'cabinet');
   assert.equal(interact(m2, 'armario-acidos').sound, undefined, 'vacío ya no suena');
 });
+
+// --- Secretos -----------------------------------------------------------------------
+
+test('secretos: son tres, con sus textos exactos, y no forman parte del juego', async () => {
+  const { SECRETS, STICKY_119 } = await import('../src/eggs.js');
+  const lab = await import('../src/lab.js');
+  assert.deepEqual(SECRETS.map((s) => s.text), [
+    'Experimento n.º 47. Otra vez falló. Voy a probar de nuevo hasta que salga.',
+    'El elemento 119 todavía no tiene un nombre oficial reconocido. Quizás algún día alguien encuentre la forma de incorporarlo a esta tabla.',
+    'Estado del gato: no disponible hasta que alguien abra la caja.',
+  ]);
+  assert.equal(STICKY_119, '¿Alguien ha visto el elemento 119?');
+  // No están entre los objetos que se usan (los que llevan punto de luz y aviso) ni añaden colisiones
+  for (const secret of SECRETS) assert.equal(lab.INTERACTABLES.some((item) => item.id === secret.id), false);
+  assert.equal(lab.INTERACTABLES.length, 14);
+  assert.equal(lab.buildColliders().length, lab.WALLS.length + 1 + lab.FURNITURE.length);
+  // Todos en el laboratorio principal, y el vaso sobre el mesón central
+  for (const secret of SECRETS) assert.equal(lab.roomAt(secret.x, secret.y).id, 'lab');
+  const [x1, y1, x2, y2] = lab.FURNITURE.find((f) => f.id === 'meson-central').rect;
+  assert.ok(SECRETS[0].x > x1 && SECRETS[0].x < x2 && SECRETS[0].y > y1 && SECRETS[0].y < y2);
+  // Ninguna pista ni objetivo los menciona
+  assert.doesNotMatch(JSON.stringify(STEPS.map((s) => [s.objective, s.hints])), /119|gato|n\.º 47/i);
+});

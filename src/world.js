@@ -6,6 +6,7 @@ import {
 } from './lab.js';
 import { buildDecor, mergeStatic } from './decor.js';
 import { VIALS, VIAL_TARGET } from './content.js';
+import { SECRETS, SECRET_REACH, STICKY_119 } from './eggs.js';
 
 /** Convierte coordenadas del plano (x, y, altura) a las de Three.js (y hacia arriba). */
 export const to3 = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
@@ -406,6 +407,7 @@ export class World {
     // Ambientación: solo se ve, no cambia por dónde se camina ni lo que se puede usar
     this.decor = buildDecor({ box, cylinder, sign, canvasTexture, lambert, MAT, to3, FACE_ANGLE });
     this.scene.add(this.decor);
+    this.buildSecrets();
     this.resize();
   }
 
@@ -522,6 +524,118 @@ export class World {
       this.scene.add(marker);
       this.objects.set(item.id, { group, marker, baseY, phase: item.x * 1.7 + item.y });
     }
+  }
+
+  /**
+   * Los tres secretos: se ven como un objeto más y no llevan ninguna señal.
+   * Cada uno tiene una caja invisible que solo sirve para saber si se le hizo clic.
+   */
+  buildSecrets() {
+    const place = (object, secret, face) => {
+      object.position.copy(to3(secret.x, secret.y, secret.z));
+      if (face) object.rotation.y = FACE_ANGLE[face];
+      this.scene.add(object);
+      return object;
+    };
+    const unseen = new THREE.MeshBasicMaterial({ visible: false });
+    this.secretTargets = [];
+    const target = (parent, id, w, h, d, x = 0, y = 0, z = 0) => {
+      const hit = box(w, h, d, unseen, x, y, z);
+      hit.userData.secret = id;
+      parent.add(hit);
+      this.secretTargets.push(hit);
+    };
+    const [experiment, element, cat] = SECRETS;
+
+    // 1. Un vaso olvidado, con un resto seco en el fondo, y su nota al lado
+    const forgotten = new THREE.Group();
+    forgotten.add(cylinder(0.036, 0.012, lambert(0x5b4a34), 0, 0.007, 0));
+    forgotten.add(cylinder(0.04, 0.1, MAT.glass, 0, 0.05, 0));
+    const scrap = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), new THREE.MeshBasicMaterial({
+      map: canvasTexture(128, 128, (g) => {
+        g.fillStyle = '#eadf9a';
+        g.fillRect(0, 0, 128, 128);
+        g.fillStyle = '#2b3a67';
+        g.font = '30px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.textAlign = 'center';
+        g.fillText('n.º 47', 64, 56);
+        g.font = '24px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.fillText('otra vez…', 64, 96);
+      }),
+    }));
+    scrap.rotation.set(-Math.PI / 2, 0, 0.3);
+    scrap.position.set(0.13, 0.003, 0.02);
+    forgotten.add(scrap);
+    target(forgotten, experiment.id, 0.3, 0.14, 0.16, 0.06, 0.07, 0.01);
+    place(forgotten, experiment);
+
+    // 2. Nota adhesiva en el hueco vacío de la tabla periódica
+    const sticky = new THREE.Group();
+    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshBasicMaterial({
+      map: canvasTexture(256, 256, (g) => {
+        g.fillStyle = '#f2dc6b';
+        g.fillRect(0, 0, 256, 256);
+        g.fillStyle = 'rgba(0,0,0,0.08)';
+        g.fillRect(0, 0, 256, 30);
+        g.fillStyle = '#2b3a67';
+        g.textAlign = 'center';
+        g.font = '34px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        const words = STICKY_119.split(' ');
+        [words.slice(0, 2), words.slice(2, 4), words.slice(4, 5), words.slice(5)].forEach((line, i) => g.fillText(line.join(' '), 128, 86 + i * 44));
+      }),
+    }));
+    note.rotation.z = -0.06;
+    note.position.z = 0.026;
+    sticky.add(note);
+    target(sticky, element.id, 0.2, 0.2, 0.03, 0, 0, 0.03);
+    place(sticky, element, 'north');
+
+    // 3. El gato en la caja, dibujado en la pizarra con el mismo fondo blanco
+    const drawing = new THREE.Group();
+    const sketch = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2625), new THREE.MeshBasicMaterial({
+      map: canvasTexture(320, 280, (g) => {
+        g.fillStyle = '#fbfcfa';
+        g.fillRect(0, 0, 320, 280);
+        g.strokeStyle = '#23272b';
+        g.lineWidth = 5;
+        g.lineJoin = 'round';
+        g.lineCap = 'round';
+        // la caja, con las solapas abiertas
+        g.strokeRect(70, 130, 180, 110);
+        g.beginPath(); g.moveTo(70, 130); g.lineTo(38, 100); g.moveTo(250, 130); g.lineTo(282, 100); g.stroke();
+        // el gato asomado: cabeza, orejas, ojos y bigotes
+        g.beginPath(); g.arc(160, 108, 44, Math.PI, 0); g.stroke();
+        g.beginPath(); g.moveTo(120, 92); g.lineTo(124, 50); g.lineTo(150, 68); g.moveTo(200, 92); g.lineTo(196, 50); g.lineTo(170, 68); g.stroke();
+        g.fillStyle = '#23272b';
+        g.beginPath(); g.arc(144, 102, 5, 0, Math.PI * 2); g.arc(176, 102, 5, 0, Math.PI * 2); g.fill();
+        g.lineWidth = 3;
+        g.beginPath(); g.moveTo(132, 116); g.lineTo(104, 112); g.moveTo(132, 122); g.lineTo(106, 128); g.moveTo(188, 116); g.lineTo(216, 112); g.moveTo(188, 122); g.lineTo(214, 128); g.stroke();
+        g.fillStyle = '#1f3f8a';
+        g.textAlign = 'center';
+        g.font = '30px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.fillText('¿ ? ?', 160, 196);
+        g.font = '22px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.fillText('no abrir', 160, 266);
+      }),
+    }));
+    sketch.position.z = 0.0245;
+    drawing.add(sketch);
+    target(drawing, cat.id, 0.3, 0.26, 0.03, 0, 0, 0.03);
+    place(drawing, cat, 'east');
+  }
+
+  /**
+   * Devuelve el secreto que hay justo en ese punto de la pantalla, o null.
+   * x, y van de −1 a 1 (0, 0 es el centro, donde está la mira).
+   */
+  pickSecret(x = 0, y = 0) {
+    this.raycaster ??= new THREE.Raycaster();
+    this.raycaster.far = SECRET_REACH;
+    this.raycaster.setFromCamera(new THREE.Vector2(x, y), this.camera);
+    this.camera.updateMatrixWorld();
+    this.scene.updateMatrixWorld();
+    const hit = this.raycaster.intersectObjects(this.secretTargets, false)[0];
+    return hit ? hit.object.userData.secret : null;
   }
 
   /** Muestra u oculta un objeto (por ejemplo, al recogerlo). */

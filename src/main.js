@@ -5,10 +5,11 @@ import { Input } from './input.js';
 import { Music } from './audio.js';
 import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES, ENDING } from './content.js';
+import { SECRETS } from './eggs.js';
 import {
   SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep, hintLevel, moreHint,
   PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks, tryCode, takeVial, breakLock,
-  blocked, moveCircle, pickTarget,
+  blocked, moveCircle, pickTarget, clearLine,
 } from './core.js';
 
 const $ = (id) => document.getElementById(id);
@@ -159,6 +160,20 @@ function showEnding() {
   updateCaptureHint();
 }
 
+/**
+ * Secretos: un clic (o un toque) justo sobre uno de ellos muestra su texto.
+ * No pasan por «usar» ni tienen aviso: quien no los busque no se entera de que existen.
+ */
+function clickSecret(x, y) {
+  if (!playing || ui.isOpen || !$('ending').hidden) return;
+  const secret = SECRETS.find((item) => item.id === world.pickSecret(x, y));
+  if (!secret) return;
+  // Nada de verlos a través de una pared
+  const near = [pos[0] + (secret.x - pos[0]) * 0.85, pos[1] + (secret.y - pos[1]) * 0.85];
+  if (!clearLine(pos, near, walls)) return;
+  ui.showLine(secret.text);
+}
+
 function toggleMusic() {
   $('btn-music').setAttribute('aria-pressed', String(music.toggle()));
 }
@@ -272,6 +287,16 @@ function setup() {
   $('use-btn').addEventListener('click', use);
   $('capture').addEventListener('click', () => input.lockPointer());
 
+  // Clic sobre el mundo: con el ratón capturado cuenta el centro (la mira); si no, donde se pulsó.
+  let pressed = null;
+  canvas.addEventListener('pointerdown', (event) => { pressed = [event.clientX, event.clientY]; });
+  canvas.addEventListener('click', (event) => {
+    if (input.pointerLocked) { clickSecret(0, 0); return; }
+    // Arrastrar para mirar no cuenta como clic
+    if (pressed && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) > 10) return;
+    clickSecret((event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2);
+  });
+
   window.addEventListener('keydown', (event) => {
     if (!playing || event.repeat) return;
     if (event.code === 'KeyM') { toggleMusic(); return; }
@@ -292,7 +317,7 @@ function setup() {
   // Con ?test=1 se exponen los controles para las pruebas automáticas.
   if (new URLSearchParams(location.search).has('test')) {
     window.__game = {
-      world, ui, input, music, begin, use, step, save, refresh,
+      world, ui, input, music, begin, clickSecret, use, step, save, refresh,
       get state() { return state; },
       get target() { return target; },
       get pos() { return pos; },

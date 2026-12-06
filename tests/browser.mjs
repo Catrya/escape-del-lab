@@ -384,6 +384,52 @@ async function main() {
   await key('KeyE');
   assert.match(await text('subtitle'), /2976/);
 
+  // --- Secretos: responden a un clic mirándolos, sin ninguna señal antes
+  const center = () => evaluate('__game.clickSecret(0, 0)');
+  // Tras apuntar se espera a que la cámara se dibuje en su nueva posición, como en una partida real
+  const aim = async (x, y, tx, ty, tz) => { await evaluate(`__game.setPose(${x}, ${y}, Math.atan2(-(${tx} - ${x}), ${ty} - ${y}), Math.atan2(${tz} - 1.6, Math.hypot(${tx} - ${x}, ${ty} - ${y})))`); await delay(120); };
+  const markers = await evaluate('__game.world.scene.children.filter((c) => c.isSprite).length');
+  assert.equal(markers, 14, 'los puntos de luz son solo los de los objetos del juego');
+  await evaluate(`document.getElementById('subtitle').hidden = true`);
+
+  await aim(3.2, 2.9, 3.74, 3.56, 0.95);
+  // Si hay aviso en pantalla es el de un objeto del juego cercano, nunca el del secreto
+  assert.doesNotMatch(await text('prompt'), /47|vaso|experimento/i, 'el vaso olvidado no muestra aviso');
+  assert.ok(!['experimento-47', 'elemento-119', 'gato'].includes(await evaluate('__game.target?.id')));
+  assert.equal(await hidden('subtitle'), true, 'nada antes del clic');
+  await shot('70-secreto-vaso');
+  await center();
+  assert.equal(await text('subtitle'), 'Experimento n.º 47. Otra vez falló. Voy a probar de nuevo hasta que salga.');
+  assert.equal(await evaluate('__game.ui.isOpen'), false);
+  await shot('70b-secreto-vaso-texto');
+
+  await aim(2.52, 1.7, 2.52, 0.1, 2.19);
+  await shot('71-secreto-119');
+  await center();
+  assert.equal(await text('subtitle'), 'El elemento 119 todavía no tiene un nombre oficial reconocido. Quizás algún día alguien encuentre la forma de incorporarlo a esta tabla.');
+  // La tabla periódica sigue siendo lo que se usa con E desde ahí
+  assert.equal(await evaluate('__game.target?.id'), 'tabla-periodica');
+
+  await aim(1.9, 6.59, 0.1, 6.59, 2.015);
+  await shot('72-secreto-gato');
+  await center();
+  assert.equal(await text('subtitle'), 'Estado del gato: no disponible hasta que alguien abra la caja.');
+
+  // Un clic en cualquier otro sitio no hace nada; tampoco desde lejos ni a través de una pared
+  await evaluate(`document.getElementById('subtitle').hidden = true`);
+  for (const [where, ...pose] of [['a un lado del dibujo', 1.9, 6.59, 0.1, 5.2, 2.015], ['desde lejos', 8.5, 6.59, 0.1, 6.59, 2.015], ['a través de una pared', 12, 2, 3.74, 3.56, 0.95]]) {
+    await aim(...pose);
+    await center();
+    assert.equal(await hidden('subtitle'), true, `${where}: ${await text('subtitle')} / ${await evaluate('__game.world.pickSecret(0, 0)')}`);
+  }
+  // Con el ratón sin capturar (o con el dedo) cuenta el punto donde se pulsa
+  await aim(1.9, 6.59, 0.1, 6.59, 2.015);
+  await evaluate('__game.clickSecret(0.9, 0.9)');
+  assert.equal(await hidden('subtitle'), true);
+  await evaluate(`(() => { const c = document.getElementById('world'); const o = { clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true }; c.dispatchEvent(new PointerEvent('pointerdown', o)); c.dispatchEvent(new MouseEvent('click', o)); })()`);
+  assert.match(await text('subtitle'), /Estado del gato/);
+  await evaluate(`document.getElementById('subtitle').hidden = true`);
+
   // --- Tabla periódica: se abre desde la pared y muestra los datos del elemento que se toca
   await evaluate('__game.setPose(2.25, 1.6, Math.PI)');
   assert.equal(await evaluate('__game.target?.id'), 'tabla-periodica');
