@@ -5,6 +5,7 @@ import {
   VITRINA_TEXT, VITRINA_OPEN, EXIT_INTRO, EXIT_STEPS, MISSION_5_DONE, VITRINA_PICK, VIALS, VIAL_TAKEN,
 } from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
+import { ELEMENTS, CATEGORIES, periodicCells } from './elements.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, candidatesHtml, resultsHtml, explanationHtml } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
@@ -445,6 +446,43 @@ export class UI {
   // --- Misión 5: la vitrina y la salida --------------------------------------------
 
   /** onCode(código) devuelve { ok }. Fallar no cuesta nada. */
+  /** La tabla periódica de la pared, en pantalla: se toca un elemento y se ven sus datos. */
+  openPeriodicTable() {
+    const cells = periodicCells().map((cell) => {
+      const element = ELEMENTS[cell.number - 1];
+      const row = cell.row >= 7 ? cell.row + 2 : cell.row + 1; // una fila vacía antes de las dos de abajo
+      return `<button class="element" data-number="${cell.number}" aria-label="${element.name}"
+        style="grid-column:${cell.col};grid-row:${row};background:${CATEGORIES[element.category].color}">
+        <small>${cell.number}</small><b>${cell.symbol}</b></button>`;
+    }).join('');
+    const body = this.showModal('Laboratorio principal', 'Tabla periódica de los elementos', `
+      <div id="pt-detail" class="element-card" role="status"></div>
+      <div class="periodic-scroll"><div class="periodic">${cells}</div></div>
+      <ul class="periodic-legend">
+        ${Object.values(CATEGORIES).map((c) => `<li><i style="background:${c.color}"></i>${c.name}</li>`).join('')}
+      </ul>`, { wide: true });
+
+    const detail = body.querySelector('#pt-detail');
+    const show = (number) => {
+      const element = ELEMENTS[number - 1];
+      for (const button of body.querySelectorAll('.element')) button.classList.toggle('selected', Number(button.dataset.number) === number);
+      detail.innerHTML = `
+        <div class="element-big" style="background:${CATEGORIES[element.category].color}"><small>${element.number}</small><b>${element.symbol}</b></div>
+        <dl>
+          <div><dt>Nombre</dt><dd><b>${element.name}</b></dd></div>
+          <div><dt>Símbolo</dt><dd>${element.symbol}</dd></div>
+          <div><dt>Número atómico</dt><dd>${element.number}</dd></div>
+          <div><dt>Masa atómica</dt><dd>${element.mass}</dd></div>
+          <div><dt>Tipo</dt><dd>${CATEGORIES[element.category].name}</dd></div>
+          <div><dt>A temperatura ambiente</dt><dd>${element.state}</dd></div>
+        </dl>`;
+    };
+    for (const button of body.querySelectorAll('.element')) {
+      button.addEventListener('click', () => show(Number(button.dataset.number)));
+    }
+    detail.innerHTML = '<p class="pt-empty">Toca un elemento para ver sus datos.</p>';
+  }
+
   /**
    * Vitrina de reactivos especiales: primero el código y después elegir el frasco.
    * isOpen(): si ya se abrió antes. onCode(code) → { ok }. onPick(symbol) → { ok, line }.

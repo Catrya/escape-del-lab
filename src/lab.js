@@ -58,6 +58,7 @@ export const FURNITURE = [
 export const INTERACTABLES = [
   { id: 'puerta', face: 'north', prop: 'pantalla', room: 'lab', x: 5.95, y: 0.12, z: 1.35, label: 'Pantalla de la puerta', verb: 'Examinar' },
   { id: 'inventario', face: 'west', prop: 'portapapeles', room: 'lab', x: 9.88, y: 4, z: 1.45, label: 'Inventario de reactivos', verb: 'Leer' },
+  { id: 'tabla-periodica', prop: null, room: 'lab', x: 2.25, y: 0.12, z: 1.55, label: 'Tabla periódica', verb: 'Consultar' },
   { id: 'papel', prop: 'papel', room: 'lab', x: 0.8, y: 5.65, z: 0.77, label: 'Papel en blanco', verb: 'Recoger' },
   { id: 'nota-limon', prop: 'nota', room: 'lab', x: 1.35, y: 5.7, z: 0.77, label: 'Nota manuscrita', verb: 'Leer' },
   { id: 'placa', prop: 'placa', room: 'lab', x: 2.6, y: 7.6, z: 0.9, label: 'Placa calefactora', verb: 'Usar' },

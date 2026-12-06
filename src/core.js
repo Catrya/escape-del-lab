@@ -112,6 +112,9 @@ export function interact(s, id) {
       s.flags.vitrinaVista = true;
       return done({ panel: 'vitrina' });
 
+    case 'tabla-periodica':
+      return done({ panel: 'tabla-periodica' }); // solo para consultar: no cambia nada
+
     default:
       throw new Error(`Objeto desconocido: ${id}`);
   }

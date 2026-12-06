@@ -569,5 +569,43 @@ test('la decoración no añade colisiones ni objetos: el plano sigue siendo el m
   const lab = await import('../src/lab.js');
   assert.equal(lab.buildColliders().length, lab.WALLS.length + 1 + lab.FURNITURE.length);
   assert.equal(lab.FURNITURE.length, 10);
-  assert.equal(lab.INTERACTABLES.length, 13);
+  assert.equal(lab.INTERACTABLES.length, 14); // los 13 de las misiones y la tabla periódica, que solo se consulta
+});
+
+// --- Tabla periódica ----------------------------------------------------------------
+
+test('tabla periódica: 118 elementos, cada casilla en su sitio y datos correctos', async () => {
+  const { ELEMENTS, CATEGORIES, periodicCells } = await import('../src/elements.js');
+  assert.equal(ELEMENTS.length, 118);
+  assert.equal(new Set(ELEMENTS.map((e) => e.symbol)).size, 118);
+  assert.equal(new Set(ELEMENTS.map((e) => e.name)).size, 118);
+  for (const e of ELEMENTS) assert.ok(CATEGORIES[e.category] && e.name && e.mass && e.state, e.symbol);
+
+  // La disposición y los datos coinciden: mismo símbolo para cada número, sin casillas repetidas
+  const cells = periodicCells();
+  assert.equal(cells.length, 118);
+  for (const cell of cells) assert.equal(ELEMENTS[cell.number - 1].symbol, cell.symbol, `número ${cell.number}`);
+  assert.equal(new Set(cells.map((c) => `${c.col},${c.row}`)).size, 118);
+
+  const get = (symbol) => ELEMENTS.find((e) => e.symbol === symbol);
+  assert.deepEqual([get('H').number, get('Fe').number, get('Au').number, get('U').number, get('Og').number], [1, 26, 79, 92, 118]);
+  assert.deepEqual(get('Ga'), { number: 31, symbol: 'Ga', name: 'Galio', mass: '69,723 u', category: 'om', state: 'sólido' });
+  assert.deepEqual([get('Al').number, get('Al').name, get('Al').mass], [13, 'Aluminio', '26,982 u']);
+  assert.deepEqual([get('Br').state, get('Hg').state, get('O').state, get('Cs').state], ['líquido', 'líquido', 'gas', 'sólido']);
+  assert.match(get('Tc').mass, /\(98\) u/);
+  assert.match(get('Og').state, /desconocido/);
+  const place = (symbol) => { const c = cells.find((x) => x.symbol === symbol); return [c.col, c.row]; };
+  assert.deepEqual([place('H'), place('He'), place('Ga'), place('Al'), place('La'), place('Og')], [[1, 0], [18, 0], [13, 3], [13, 2], [3, 7], [18, 6]]);
+
+  // Los frascos de la vitrina se llaman igual que en la tabla
+  for (const vial of VIALS) assert.equal(get(vial.symbol).name.toLowerCase(), vial.name);
+});
+
+test('la tabla periódica solo se consulta: no cambia la partida', () => {
+  const s = freshState();
+  const before = JSON.stringify(s);
+  const result = interact(s, 'tabla-periodica');
+  assert.equal(result.panel, 'tabla-periodica');
+  assert.deepEqual(result.newNotes, []);
+  assert.equal(JSON.stringify(s), before);
 });

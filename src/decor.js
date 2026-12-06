@@ -2,6 +2,7 @@
 // Solo dibuja. No añade colisiones ni objetos interactivos: cada pieza va pegada a una
 // pared, encima de un mueble que ya existe o en el techo, para no estorbar el paso.
 import * as THREE from 'three';
+import { ELEMENTS, CATEGORIES, periodicCells } from './elements.js';
 
 // Caras interiores de las paredes de cada sala (ver lab.js)
 const LAB = { south: 0.1, west: 0.1, north: 7.9, east: 9.9 };
@@ -11,35 +12,6 @@ const BENCH_TOP = 0.9;
 const DESK_TOP = 0.76;
 const SHELF_TOP = 2;
 const CEILING = 3;
-
-// --- La tabla periódica, por filas: [grupo de inicio, símbolos] ---------------
-
-const PERIODS = [
-  [[1, 'H'], [18, 'He']],
-  [[1, 'Li Be'], [13, 'B C N O F Ne']],
-  [[1, 'Na Mg'], [13, 'Al Si P S Cl Ar']],
-  [[1, 'K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr']],
-  [[1, 'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe']],
-  [[1, 'Cs Ba'], [4, 'Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn']],
-  [[1, 'Fr Ra'], [4, 'Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og']],
-];
-const LANTHANIDES = 'La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu'.split(' ');
-const ACTINIDES = 'Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr'.split(' ');
-
-/** Todas las casillas: { symbol, number, col (1–18), row (0–8) }. */
-export function periodicCells() {
-  const cells = [];
-  let number = 0;
-  PERIODS.forEach((parts, row) => {
-    for (const [start, symbols] of parts) {
-      // Los lantánidos y actínidos ocupan sus números aunque se dibujen aparte
-      if (start === 4 && row === 5) LANTHANIDES.forEach((symbol, i) => cells.push({ symbol, number: ++number, col: 3 + i, row: 7 }));
-      if (start === 4 && row === 6) ACTINIDES.forEach((symbol, i) => cells.push({ symbol, number: ++number, col: 3 + i, row: 8 }));
-      symbols.split(' ').forEach((symbol, i) => cells.push({ symbol, number: ++number, col: start + i, row }));
-    }
-  });
-  return cells;
-}
 
 /** Une todas las mallas de un grupo en una sola por material: menos trabajo al dibujar. */
 export function mergeStatic(root) {
@@ -131,15 +103,8 @@ export function buildDecor(kit) {
     const size = 60;
     const left = (W - 18 * size) / 2;
     const top = 66;
-    // Colores apagados por familia
-    const tint = ({ col, row, symbol }) => {
-      if (row >= 7) return '#e3dcea';
-      if (symbol === 'H') return '#e9eef0';
-      if (col === 18) return '#dfe7f1';
-      if (col <= 2) return '#f0e3d3';
-      if (col <= 12) return '#dde6e9';
-      return '#e2ecdf';
-    };
+    // Mismos colores por tipo que la tabla que se abre en pantalla
+    const tint = (cell) => CATEGORIES[ELEMENTS[cell.number - 1].category].color;
     for (const cell of periodicCells()) {
       const x = left + (cell.col - 1) * size;
       const y = top + cell.row * size + (cell.row >= 7 ? 22 : 0);

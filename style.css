@@ -501,6 +501,59 @@ table.ref td:first-child { width: 55%; }
 #ending .lead { max-width: 32rem; }
 #ending .lead p { margin: 0 0 0.8em; }
 
+/* Tabla periódica en pantalla */
+.element-card {
+  position: sticky;
+  top: -1rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 7.2rem;
+  margin: -0.2rem 0 0.7rem;
+  padding: 0.6rem 0;
+  background: var(--panel);
+}
+.element-card .pt-empty { margin: 0; color: var(--muted); }
+.element-big {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.6rem;
+  border-radius: 8px;
+  color: #1b1b1b;
+}
+.element-big small { align-self: start; justify-self: start; margin: 0.3rem 0 0 0.45rem; font-size: 0.85rem; }
+.element-big b { margin-top: -1.6rem; font-size: 2.2rem; }
+.element-card dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem 1.2rem; margin: 0; flex: 1; }
+.element-card dt { color: var(--muted); font-size: 0.78rem; }
+.element-card dd { margin: 0; }
+.periodic-scroll { overflow-x: auto; padding-bottom: 0.3rem; }
+.periodic { display: grid; grid-template-columns: repeat(18, minmax(2.2rem, 1fr)); grid-template-rows: repeat(7, auto) 0.6rem repeat(2, auto); gap: 3px; min-width: 42rem; }
+.element {
+  display: grid;
+  margin: 0;
+  padding: 0.12rem 0 0.3rem;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  color: #1b1b1b;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+.element small { justify-self: start; margin-left: 0.25rem; font-size: 0.62rem; color: #4a555c; }
+.element b { justify-self: center; font-size: 1rem; }
+.element:hover, .element:focus-visible { border-color: #26313a; }
+.element.selected { border-color: #26313a; box-shadow: 0 0 0 2px var(--accent); }
+.periodic-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.8rem 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.82rem; }
+.periodic-legend i { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.35rem; border-radius: 2px; vertical-align: -0.1rem; }
+@media (max-width: 700px) {
+  .element-card { align-items: flex-start; min-height: 9.5rem; }
+  .element-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .element-big { width: 4rem; height: 4.4rem; }
+  .element-big b { font-size: 1.7rem; }
+}
+
 /* Experimento con una nota al lado (misión 4) */
 .panel.wide { width: min(76rem, 100%); }
 .with-note { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.3rem; align-items: start; }

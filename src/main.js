@@ -123,6 +123,7 @@ function use() {
       onCheck: () => { const check = checkFlasks(state); afterChange(check.newNotes); return check; },
     }));
   }
+  if (result.panel === 'tabla-periodica') openWindow(() => ui.openPeriodicTable());
   if (result.panel === 'vitrina') {
     openWindow(() => ui.openVitrina({
       isOpen: () => Boolean(state.flags.vitrinaAbierta),

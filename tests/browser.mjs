@@ -342,6 +342,21 @@ async function main() {
   await key('KeyE');
   assert.match(await text('subtitle'), /2976/);
 
+  // --- Tabla periódica: se abre desde la pared y muestra los datos del elemento que se toca
+  await evaluate('__game.setPose(2.25, 1.6, Math.PI)');
+  assert.equal(await evaluate('__game.target?.id'), 'tabla-periodica');
+  await shot('66-tabla-pared');
+  await key('KeyE');
+  assert.match(await text('modal-title'), /Tabla periódica/);
+  assert.equal(await evaluate(`document.querySelectorAll('.element').length`), 118);
+  await shot('67-tabla-abierta');
+  await click('[data-number="31"]');
+  for (const expected of [/Galio/, /Ga/, /31/, /69,723 u/, /otro metal/, /sólido/]) assert.match(await text('pt-detail'), expected);
+  await shot('68-tabla-galio');
+  await click('[data-number="80"]');
+  assert.match(await text('pt-detail'), /Mercurio[\s\S]*líquido/);
+  await key('Escape');
+
   // --- Ambientación: se ve, pero no cambia nada del juego
   assert.ok(await evaluate('__game.world.decor.children.length') > 10, 'hay decoración');
   for (const [name, x, y, yaw] of [
@@ -534,6 +549,13 @@ async function main() {
   await shot('19c-movil-terminal');
   await evaluate(`document.querySelector('.assign').scrollIntoView()`);
   await shot('19d-movil-asignar');
+  await evaluate(`document.getElementById('modal-close').click()`);
+  // Móvil: la tabla periódica se desplaza de lado y el dato queda arriba
+  await evaluate('__game.setPose(2.25, 1.6, Math.PI)');
+  await tap('#use-btn');
+  await tap('[data-number="13"]');
+  assert.match(await text('pt-detail'), /Aluminio/);
+  await shot('19g-movil-tabla');
   await evaluate(`document.getElementById('modal-close').click()`);
   // Móvil: teclado de la vitrina con el dedo y pantalla final
   await evaluate('__game.setPose(12.6, 2, -Math.PI / 2)');
