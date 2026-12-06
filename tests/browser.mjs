@@ -297,6 +297,11 @@ async function main() {
   assert.equal(await lookAt(13.5, 6), 'terminal');
   await key('KeyE');
   assert.match(await text('modal-title'), /Terminal de análisis/);
+  // En computadora: la nota a la izquierda y el acertijo a la derecha
+  const sides = await evaluate(`(() => { const n = document.querySelector('.side-note').getBoundingClientRect(), p = document.querySelector('.puzzle').getBoundingClientRect(); return { noteRight: n.right, puzzleLeft: p.left, noteTop: n.top, puzzleTop: p.top }; })()`);
+  assert.ok(sides.noteRight <= sides.puzzleLeft && Math.abs(sides.noteTop - sides.puzzleTop) < 4, 'nota y acertijo lado a lado');
+  assert.match(await evaluate(`document.querySelector('.side-note').textContent`), /PbI₂ \(yoduro de plomo\)sólido amarillo pollito/);
+  assert.equal(await evaluate(`document.querySelectorAll('.side-note .chip').length`), 15);
   await shot('34-terminal-inicio');
   await click('#an-check');
   assert.match(await text('an-result'), /Realizar pruebas/);
@@ -411,9 +416,12 @@ async function main() {
   await evaluate(`(() => { const s = __game.state; s.flags.mision3 = true; s.inventory.push('sulfato-cobre'); s.notes.push('tabla'); __game.setPose(12.6, 6, -Math.PI / 2); })()`);
   await tap('#use-btn');
   assert.match(await text('modal-title'), /Terminal de análisis/);
+  await shot('19c0-movil-terminal-nota');
   await tap('#an-run');
   assert.equal(await evaluate('__game.state.flags.pruebas'), true);
   await evaluate(`document.getElementById('an-tests').scrollIntoView()`);
+  const stacked = await evaluate(`(() => { const n = document.querySelector('.side-note').getBoundingClientRect(), p = document.querySelector('.puzzle').getBoundingClientRect(); return n.bottom <= p.top + 1 && Math.abs(n.left - p.left) < 2; })()`);
+  assert.equal(stacked, true, 'en móvil la nota va arriba y el acertijo debajo');
   await shot('19c-movil-terminal');
   await evaluate(`document.querySelector('.assign').scrollIntoView()`);
   await shot('19d-movil-asignar');

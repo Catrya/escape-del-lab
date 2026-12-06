@@ -1,7 +1,7 @@
 // Interfaz HTML sobre el 3D: objetivo, avisos, documentos, cuaderno, pista y experimentos.
 import {
   NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE,
-  ACIDS, CRYSTALLIZING, MISSION_3_DONE, MISSION_4_DONE, MIX_TABLE_HTML, IONS_EXPLAINED,
+  ACIDS, CRYSTALLIZING, MISSION_3_DONE, MISSION_4_DONE, IONS_EXPLAINED,
 } from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, candidatesHtml, resultsHtml, explanationHtml } from './analysis.js';
@@ -67,8 +67,10 @@ export class UI {
     return !$('modal').hidden;
   }
 
-  showModal(tag, title, html) {
+  /** wide: ventana ancha, para experimentos que muestran una nota al lado. */
+  showModal(tag, title, html, { wide = false } = {}) {
     this.stopExperiment();
+    document.querySelector('#modal .panel').classList.toggle('wide', wide);
     $('modal-tag').textContent = tag;
     $('modal-title').textContent = title;
     $('modal-body').innerHTML = html;
@@ -362,24 +364,27 @@ export class UI {
       .join('');
     const { assignment } = getState();
 
+    // En pantallas anchas la nota queda a la izquierda y el acertijo a la derecha;
+    // en el móvil, la nota arriba y el acertijo debajo (lo decide style.css).
     const body = this.showModal('Misión 4 · Los cinco frascos sin etiqueta', 'Terminal de análisis', `
-      ${IONS_EXPLAINED}
-      <p><b>Tu tarea:</b> el terminal mezcla unas gotas de los frascos A–E y anota lo que se ve. Busca cada resultado en la tabla de referencia y di qué hay en cada frasco.</p>
-      <details>
-        <summary>Qué puede haber en los frascos</summary>
-        ${candidatesHtml()}
-      </details>
-      <details>
-        <summary>Tabla de referencia (de tu cuaderno)</summary>
-        ${MIX_TABLE_HTML}
-      </details>
-      <div id="an-tests"></div>
-      <h3>Tu identificación</h3>
-      <div class="assign">
-        ${FLASKS.map((flask) => `<label><b>Frasco ${flask}</b><select data-flask="${flask}">${options(assignment[flask])}</select></label>`).join('')}
-      </div>
-      <div class="panel-actions"><button id="an-check" class="primary">Comprobar</button></div>
-      <div id="an-result" role="status"></div>`);
+      <div class="with-note">
+        <aside class="side-note" aria-label="La nota que revelaste con calor">
+          <div class="sheet">${TABLE_HTML}</div>
+        </aside>
+        <div class="puzzle">
+          ${IONS_EXPLAINED}
+          <p><b>Tu tarea:</b> el terminal mezcla unas gotas de los frascos A–E y anota lo que se ve. Busca cada resultado en tu nota y di qué hay en cada frasco.</p>
+          <h3>Qué puede haber en los frascos</h3>
+          ${candidatesHtml()}
+          <div id="an-tests"></div>
+          <h3>Tu identificación</h3>
+          <div class="assign">
+            ${FLASKS.map((flask) => `<label><b>Frasco ${flask}</b><select data-flask="${flask}">${options(assignment[flask])}</select></label>`).join('')}
+          </div>
+          <div class="panel-actions"><button id="an-check" class="primary">Comprobar</button></div>
+          <div id="an-result" role="status"></div>
+        </div>
+      </div>`, { wide: true });
 
     const tests = body.querySelector('#an-tests');
     const result = body.querySelector('#an-result');

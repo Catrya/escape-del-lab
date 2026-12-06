@@ -375,6 +375,17 @@ table.ref td:first-child { width: 55%; }
   background: #13261c;
 }
 
+/* Experimento con una nota al lado (misión 4) */
+.panel.wide { width: min(76rem, 100%); }
+.with-note { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.3rem; align-items: start; }
+.side-note { position: sticky; top: 0; max-height: calc(100dvh - 9.5rem); overflow-y: auto; border-radius: 6px; scrollbar-color: #b9a988 transparent; }
+.side-note .sheet { font-size: 0.93rem; }
+.puzzle h3:first-of-type { margin-top: 0.6em; }
+@media (max-width: 900px) {
+  .with-note { grid-template-columns: 1fr; }
+  .side-note { position: static; max-height: none; overflow: visible; }
+}
+
 /* Misión 4: los cinco frascos sin etiqueta */
 details { margin: 0 0 0.6rem; border: 1px solid var(--panel-edge); border-radius: 10px; padding: 0.5rem 0.8rem; }
 details summary { cursor: pointer; font-weight: 600; }
