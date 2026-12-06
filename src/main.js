@@ -1,0 +1,225 @@
+// Arranque y bucle principal: une el mundo 3D, las reglas, la entrada y la interfaz.
+import { World } from './world.js';
+import { UI } from './ui.js';
+import { Input } from './input.js';
+import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
+import { GAME_TITLE, LINES } from './content.js';
+import {
+  SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep,
+  blocked, moveCircle, pickTarget,
+} from './core.js';
+
+const $ = (id) => document.getElementById(id);
+
+const WALK_SPEED = 2.3; // metros por segundo
+const RUN_FACTOR = 1.6;
+const TURN_SPEED = 1.9; // giro con las flechas, radianes por segundo
+const MAX_PITCH = 1.25;
+const AUTOSAVE_SECONDS = 5;
+
+const canvas = $('world');
+const colliders = buildColliders();
+const walls = colliders.filter((c) => c.wall);
+
+let world;
+let state = freshState();
+let playing = false;
+let pos = [...START.pos];
+let yaw = START.yaw;
+let pitch = 0;
+let target = null;
+let walkTime = 0;
+let autosaveTimer = 0;
+let lastFrame = performance.now();
+
+const ui = new UI({ onClose: () => { input.lockPointer(); updateCaptureHint(); } });
+const input = new Input(canvas, {
+  isActive: () => playing && !ui.isOpen,
+  onLockChange: updateCaptureHint,
+});
+
+// --- Guardado ----------------------------------------------------------------
+
+function readSave() {
+  try { return loadSave(localStorage.getItem(SAVE_KEY)); } catch { return null; }
+}
+
+function save() {
+  state.pos = [...pos];
+  state.yaw = yaw;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* sin almacenamiento: se juega igual */ }
+}
+
+// --- Partida -----------------------------------------------------------------
+
+function begin(saved) {
+  state = saved || freshState();
+  pos = [...state.pos];
+  yaw = state.yaw;
+  pitch = 0;
+  // Si el plano cambió y la posición guardada quedó dentro de algo, se vuelve al inicio.
+  if (blocked(pos[0], pos[1], colliders)) { pos = [...START.pos]; yaw = START.yaw; }
+  playing = true;
+  $('title').hidden = true;
+  $('hud').hidden = false;
+  $('touch').hidden = !input.touch;
+  refresh();
+  input.lockPointer();
+  updateCaptureHint();
+  if (!saved) ui.showLine(LINES.despertar);
+}
+
+/** Pone la interfaz y el mundo de acuerdo con el estado de la partida. */
+function refresh() {
+  ui.setObjective(currentStep(state));
+  ui.setNoteCount(state.notes.length);
+  for (const item of INTERACTABLES) world.setPresent(item.id, isPresent(state, item.id));
+}
+
+function afterChange(newNotes) {
+  refresh();
+  if (newNotes.length) ui.setNoteCount(state.notes.length, true);
+  save();
+}
+
+function openWindow(open) {
+  input.release();
+  input.unlockPointer();
+  open();
+  updateCaptureHint();
+}
+
+function use() {
+  if (!playing || ui.isOpen || !target) return;
+  const result = interact(state, target.id);
+  if (result.note) openWindow(() => ui.openDocument(result.note, result.newNotes));
+  if (result.line) ui.showLine(result.line);
+  if (result.panel === 'placa') {
+    openWindow(() => ui.openHotplate({ onFinish: () => afterChange(finishHeating(state)) }));
+  }
+  afterChange(result.newNotes);
+}
+
+function openNotebook() {
+  if (!playing) return;
+  openWindow(() => ui.openNotebook(state));
+}
+
+function openHint() {
+  if (!playing) return;
+  openWindow(() => ui.openHint(currentStep(state)));
+}
+
+/** En computadora, recuerda que hay que hacer clic para mirar con el ratón. */
+function updateCaptureHint() {
+  $('capture').hidden = !playing || input.touch || ui.isOpen || input.pointerLocked;
+  $('touch').hidden = !input.touch;
+}
+
+// --- Bucle ---------------------------------------------------------------------
+
+function step(dt) {
+  const [lookX, lookY] = input.consumeLook();
+  yaw -= lookX;
+  pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch - lookY));
+  if (input.keys.ArrowLeft) yaw += TURN_SPEED * dt;
+  if (input.keys.ArrowRight) yaw -= TURN_SPEED * dt;
+
+  let [forward, right] = input.moveVector();
+  const amount = Math.hypot(forward, right);
+  if (amount > 0.05) {
+    if (amount > 1) { forward /= amount; right /= amount; }
+    const running = input.keys.ShiftLeft || input.keys.ShiftRight;
+    const speed = WALK_SPEED * (running ? RUN_FACTOR : 1);
+    const dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * right) * speed * dt;
+    const dy = (Math.cos(yaw) * forward + Math.sin(yaw) * right) * speed * dt;
+    moveCircle(pos, dx, dy, colliders);
+    walkTime += dt * (running ? 13 : 9);
+  }
+
+  const present = INTERACTABLES.filter((item) => isPresent(state, item.id));
+  const next = pickTarget(pos, yaw, present, walls);
+  if (next?.id !== target?.id) {
+    target = next;
+    ui.setPrompt(target);
+    world.setTarget(target?.id ?? null);
+  }
+
+  ui.setRoom(roomAt(pos[0], pos[1])?.name ?? '');
+
+  autosaveTimer += dt;
+  if (autosaveTimer > AUTOSAVE_SECONDS) { autosaveTimer = 0; save(); }
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  if (playing) {
+    if (!ui.isOpen) step(dt);
+    const bob = Math.sin(walkTime) * 0.018;
+    world.setCamera(pos, yaw, pitch, bob);
+    world.update(now / 1000);
+    world.render();
+  }
+  requestAnimationFrame(frame);
+}
+
+// --- Arranque --------------------------------------------------------------------
+
+function setup() {
+  document.title = GAME_TITLE;
+  $('game-title').textContent = GAME_TITLE;
+
+  try {
+    world = new World(canvas);
+  } catch (error) {
+    $('fatal').hidden = false;
+    $('fatal').textContent = 'No se pudo iniciar el 3D. Hace falta un navegador con WebGL activado.';
+    $('start').disabled = true;
+    console.error(error);
+    return;
+  }
+
+  const saved = readSave();
+  if (saved) {
+    $('continue').hidden = false;
+    $('start').textContent = 'Nueva partida';
+    $('start').classList.remove('primary');
+  }
+  $('continue').addEventListener('click', () => begin(readSave()));
+  $('start').addEventListener('click', () => begin(null));
+
+  $('btn-notebook').addEventListener('click', openNotebook);
+  $('btn-hint').addEventListener('click', openHint);
+  $('use-btn').addEventListener('click', use);
+  $('capture').addEventListener('click', () => input.lockPointer());
+
+  window.addEventListener('keydown', (event) => {
+    if (!playing || event.repeat) return;
+    if (ui.isOpen) {
+      if (['Escape', 'KeyC', 'KeyP'].includes(event.code)) ui.closeModal();
+      return;
+    }
+    if (event.code === 'KeyE' || event.code === 'Enter') use();
+    else if (event.code === 'KeyC') openNotebook();
+    else if (event.code === 'KeyP') openHint();
+  });
+
+  window.addEventListener('resize', () => world.resize());
+  window.addEventListener('pagehide', () => { if (playing) save(); });
+
+  // Con ?test=1 se exponen los controles para las pruebas automáticas.
+  if (new URLSearchParams(location.search).has('test')) {
+    window.__game = {
+      world, ui, input, begin, use, step, save,
+      get state() { return state; },
+      get target() { return target; },
+      get pos() { return pos; },
+      setPose(x, y, newYaw, newPitch = 0) { pos = [x, y]; yaw = newYaw; pitch = newPitch; step(0); },
+    };
+  }
+
+  requestAnimationFrame(frame);
+}
+
+setup();

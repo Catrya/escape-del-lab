@@ -1,0 +1,82 @@
+# Escape del lab
+
+Juego educativo de química en primera persona. Despiertas encerrado en un
+laboratorio y solo puedes salir usando la química que vas aprendiendo dentro.
+El título es provisional.
+
+**Estado:** primera parte. Se puede recorrer todo el laboratorio y completar
+la escena inicial y la misión 1. Las misiones 2 a 5 tienen su lugar en el
+laboratorio, pero todavía no se pueden jugar.
+
+## Jugar
+
+```sh
+python3 iniciar.py
+```
+
+Abre <http://127.0.0.1:8090>. No hay que instalar nada. Para probarlo en un
+móvil de la misma wifi: `python3 iniciar.py --lan` y entra con la IP del equipo.
+
+| Acción | Computadora | Móvil |
+|---|---|---|
+| Caminar | W A S D (Shift para ir más rápido) | Círculo de la izquierda |
+| Mirar | Ratón (o flechas ← →) | Arrastrar la pantalla |
+| Usar / examinar | E | Botón «Usar» |
+| Cuaderno | C | Botón «Cuaderno» |
+| Pista | P | Botón «Pista» |
+
+La partida se guarda sola en el navegador.
+
+## Cómo está hecho
+
+Three.js sin motor ni compilación: son archivos estáticos.
+
+| Archivo | Qué contiene |
+|---|---|
+| `src/lab.js` | El plano: salas, paredes, muebles y objetos, en metros |
+| `src/content.js` | Todos los textos: documentos, cuaderno, objetivos y pistas |
+| `src/core.js` | Reglas del juego y colisiones, sin 3D (se prueban con Node) |
+| `src/world.js` | Dibuja el laboratorio en 3D a partir del plano |
+| `src/ui.js` | Ventanas: documentos, cuaderno, pista y experimentos |
+| `src/input.js` | Teclado, ratón y controles táctiles |
+| `src/main.js` | Arranque y bucle principal |
+
+Para mover un mueble o un objeto basta cambiar sus coordenadas en `src/lab.js`.
+Para cambiar un texto, `src/content.js`.
+
+## Pruebas
+
+```sh
+npm test               # reglas, colisiones y que todo objeto sea alcanzable
+npm run test:browser   # juega la parte construida en Chrome y guarda capturas
+```
+
+La prueba de navegador necesita Google Chrome o Chromium y deja las capturas
+en `tests/artifacts/`.
+
+## Diseño acordado
+
+Principios: no se exige saber química; todo se explica antes de usarse; el
+cuaderno se llena solo; el botón de pista da la pista completa, sin límite ni
+penalización; los errores se corrigen repitiendo solo ese experimento; el tono
+es de aventura, no de clase.
+
+Recorrido libre: las tres salas están abiertas desde el principio. Lo que se
+bloquea son armarios, vitrinas y puestos de trabajo, y cada uno dice qué falta
+y dónde buscarlo.
+
+| Parte | Qué pasa | Qué da |
+|---|---|---|
+| Inicio | La pantalla de la puerta dice que el pestillo es de aluminio; el protagonista deduce que necesita galio. El inventario de reactivos confirma que hay galio en el almacén. | Objetivo del juego |
+| 1 · El mensaje oculto | Papel escrito con zumo de limón; se revela en la placa calefactora. | Tabla de referencia (con más datos de los necesarios) |
+| 2 · Cinco soluciones | Llevar cinco muestras a pH ≈ 7 con indicador universal. Cada gota mueve medio punto de pH; vale el rango 6,5–7,5. | Abre el armario de ácidos |
+| 3 · La sal azul | Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O. Los otros ácidos también reaccionan y dan otra sal («obtuviste cloruro de cobre, no sulfato»). Cristaliza solo: «evaporamos el agua sobrante». | Sulfato de cobre |
+| 4 · Cinco frascos sin etiqueta | Cinco líquidos incoloros: KI, Pb(NO₃)₂, NaOH, Na₂CO₃ y HCl. Se asignan leyendo resultados de mezclas ya hechas, con el CuSO₄ propio como reactivo de prueba. El terminal dice cuántos están bien. | Código de la vitrina: 2976 |
+| 5 · El último experimento | Ficha del galio (funde a 29,76 °C). Una sola acción: usarlo en la cerradura. Se narra que se fundió, «Ahora, a esperar un momento…», pasa el tiempo y el pestillo se quiebra. | Salida |
+
+Señales de la misión 4 (todas reales): Pb²⁺ + I⁻ da un sólido **amarillo
+pollito**; Cu²⁺ + I⁻ vuelve la mezcla marrón; Cu²⁺ + OH⁻ da un sólido azul
+pálido; carbonato + ácido burbujea; el plomo da sólido blanco con casi todo lo
+demás; HCl + CuSO₄ no cambia.
+
+Three.js 0.170 está en `vendor/` con su licencia MIT.

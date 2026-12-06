@@ -1,0 +1,11 @@
+{
+  "name": "escape-del-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 iniciar.py",
+    "test": "node --test tests/core.test.js",
+    "test:browser": "node --experimental-websocket tests/browser.mjs"
+  }
+}

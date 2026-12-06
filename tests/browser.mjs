@@ -1,0 +1,269 @@
+// Prueba en un Chrome real, sin dependencias: `npm run test:browser`
+// Arranca el servidor y el navegador, juega la parte construida con la interfaz
+// de verdad y deja capturas en tests/artifacts/.
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const output = path.join(root, 'tests/artifacts');
+fs.mkdirSync(output, { recursive: true });
+
+const PORT = 8097;
+const DEBUG_PORT = 9337;
+const URL = `http://127.0.0.1:${PORT}/?test=1`;
+const chromePath = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'escape-lab-chrome-'));
+const server = spawn('python3', [path.join(root, 'iniciar.py'), '--no-browser', '--port', String(PORT)], { stdio: 'ignore' });
+const chrome = spawn(chromePath, [
+  '--headless=new', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`,
+  '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1280,720', 'about:blank',
+], { stdio: 'ignore' });
+
+function stop() {
+  server.kill();
+  chrome.kill();
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* da igual */ }
+}
+
+async function connect() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const tabs = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json`).then((r) => r.json());
+      const tab = tabs.find((t) => t.type === 'page');
+      if (tab) return tab.webSocketDebuggerUrl;
+    } catch { /* todavía arrancando */ }
+    await delay(200);
+  }
+  throw new Error('Chrome no respondió');
+}
+
+async function main() {
+  const ws = new WebSocket(await connect());
+  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+  let seq = 0;
+  const pending = new Map();
+  const errors = [];
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.id) {
+      const p = pending.get(data.id);
+      pending.delete(data.id);
+      if (data.error) p.reject(new Error(data.error.message)); else p.resolve(data.result);
+    } else if (data.method === 'Runtime.exceptionThrown') {
+      errors.push(data.params.exceptionDetails.exception?.description || data.params.exceptionDetails.text);
+    } else if (data.method === 'Runtime.consoleAPICalled' && data.params.type === 'error') {
+      errors.push(data.params.args.map((a) => a.value ?? a.description).join(' '));
+    }
+  };
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++seq;
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  };
+  const shot = async (name) => {
+    await delay(350);
+    const r = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(output, `${name}.png`), Buffer.from(r.data, 'base64'));
+  };
+  const load = async () => {
+    await send('Page.navigate', { url: URL });
+    for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
+    assert.equal(await evaluate('!!window.__game'), true, 'el juego carga');
+  };
+  const text = (id) => evaluate(`document.getElementById('${id}').textContent`);
+  const hidden = (id) => evaluate(`document.getElementById('${id}').hidden`);
+  const key = (code) => evaluate(`window.dispatchEvent(new KeyboardEvent('keydown',{code:'${code}'}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'${code}'}))`);
+  /** Camina con las teclas de verdad hasta un punto (línea recta, usando las colisiones reales). */
+  const walkTo = async (x, y) => evaluate(`(() => {
+    const g = __game;
+    for (let n = 0; n < 400 && Math.hypot(${x} - g.pos[0], ${y} - g.pos[1]) > 0.12; n++) {
+      g.setPose(g.pos[0], g.pos[1], Math.atan2(-(${x} - g.pos[0]), ${y} - g.pos[1]));
+      g.input.keys.KeyW = true; g.step(0.04); g.input.keys.KeyW = false;
+    }
+    return [...g.pos];
+  })()`);
+  const lookAt = (x, y, pitch = 0) => evaluate(`__game.setPose(__game.pos[0], __game.pos[1], Math.atan2(-(${x} - __game.pos[0]), ${y} - __game.pos[1]), ${pitch}); __game.target?.id ?? null`);
+
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await load();
+  await evaluate('localStorage.clear()');
+  await load();
+  await shot('01-inicio');
+  assert.equal(await hidden('continue'), true, 'sin partida guardada no hay «Continuar»');
+
+  // --- Empezar y mirar alrededor
+  await evaluate(`document.getElementById('start').click()`);
+  assert.equal(await hidden('hud'), false);
+  assert.match(await text('objective'), /puerta/);
+  assert.equal(await hidden('subtitle'), false, 'frase al despertar');
+  await shot('02-despertar');
+  const info = await evaluate('({calls: __game.world.renderer.info.render.calls, triangles: __game.world.renderer.info.render.triangles})');
+  console.log('Render:', info);
+
+  // --- Escena inicial: la puerta
+  await walkTo(5.6, 1.2);
+  assert.equal(await lookAt(5.95, 0.12), 'puerta');
+  assert.match(await text('prompt'), /Pantalla de la puerta/);
+  await shot('03-puerta');
+  await key('KeyE');
+  assert.equal(await hidden('modal'), false);
+  assert.match(await text('modal-body'), /pestillo de aleación de aluminio/);
+  assert.match(await text('modal-body'), /Galio y aluminio/);
+  await shot('04-pantalla-puerta');
+  await key('Escape');
+  assert.equal(await hidden('modal'), true);
+  assert.equal(await text('note-count'), '2');
+
+  // --- Inventario de reactivos
+  await walkTo(9, 4);
+  assert.equal(await lookAt(9.88, 4), 'inventario');
+  await shot('05-inventario-pared');
+  await key('KeyE');
+  assert.match(await text('modal-body'), /Almacén, vitrina/);
+  await key('Escape');
+  assert.match(await text('mission'), /Misión 1/);
+
+  // --- Recorrido libre: almacén y sala de análisis dicen qué falta
+  await walkTo(9.4, 2); await walkTo(11, 2); await walkTo(12.6, 2);
+  assert.equal(await text('room'), 'Almacén');
+  assert.equal(await lookAt(13.33, 2), 'vitrina');
+  await shot('06-vitrina');
+  await key('KeyE');
+  assert.match(await text('subtitle'), /sala de análisis/);
+  await walkTo(11, 2); await walkTo(9.4, 2); await walkTo(9.4, 6); await walkTo(11.5, 6); await walkTo(12.6, 6);
+  assert.equal(await text('room'), 'Sala de análisis');
+  assert.equal(await lookAt(13.5, 6), 'terminal');
+  await shot('07-terminal');
+  await key('KeyE');
+  assert.match(await text('subtitle'), /sulfato de cobre/);
+  await walkTo(12, 6.9);
+  assert.equal(await lookAt(12, 7.6, -0.5), 'frascos-ae');
+  await shot('08-frascos-ae');
+
+  // --- Misión 1
+  await walkTo(11.5, 6); await walkTo(9.4, 6); await walkTo(2.6, 6.8);
+  assert.equal(await lookAt(2.6, 7.6, -0.6), 'placa');
+  await key('KeyE');
+  assert.match(await text('subtitle'), /nada que calentar/);
+  await walkTo(2.3, 5.0); await walkTo(1.05, 4.9);
+  assert.equal(await lookAt(0.8, 5.65, -0.6), 'papel');
+  await shot('09-escritorio');
+  await key('KeyE');
+  assert.equal(await evaluate('__game.state.inventory.includes("papel")'), true);
+  assert.equal(await evaluate('__game.world.objects.get("papel").group.visible'), false);
+  assert.equal(await lookAt(1.35, 5.7, -0.6), 'nota-limon');
+  await key('KeyE');
+  assert.match(await text('modal-body'), /ácido cítrico/);
+  await shot('10-nota-limon');
+  await key('Escape');
+  await walkTo(2.3, 5.0); await walkTo(2.6, 6.8);
+  await lookAt(2.6, 7.6, -0.6);
+  await shot('11-placa');
+  await key('KeyE');
+  assert.match(await text('modal-title'), /Placa calefactora/);
+  await shot('12-placa-fria');
+  // Cerrar a medias no rompe nada: se puede repetir
+  await evaluate(`document.getElementById('hp-start').click()`);
+  await delay(1500);
+  await key('Escape');
+  assert.equal(await evaluate('!!__game.state.flags.mision1'), false);
+  await key('KeyE');
+  await evaluate(`document.getElementById('hp-start').click()`);
+  await delay(4200);
+  await shot('13-placa-calentando');
+  await delay(3600);
+  assert.equal(await evaluate('__game.state.flags.mision1'), true);
+  assert.match(await text('modal-body'), /amarillo pollito/);
+  assert.match(await text('hp-result'), /Ahí está/);
+  await shot('14-mensaje-revelado');
+  // La ventana cabe en la pantalla y la tabla se puede leer entera con scroll
+  const fit = await evaluate(`(() => { const p = document.querySelector('.panel').getBoundingClientRect(), b = document.getElementById('modal-body'); b.scrollTop = 99999; const last = [...b.querySelectorAll('table.ref tr')].pop().getBoundingClientRect(); return { bottom: p.bottom, screen: innerHeight, scrolled: b.scrollTop, lastRow: last.bottom }; })()`);
+  assert.ok(fit.bottom <= fit.screen, 'la ventana no se sale de la pantalla');
+  assert.ok(fit.scrolled > 100 && fit.lastRow <= fit.screen, 'se llega al final de la tabla con scroll');
+  await shot('14b-tabla-final');
+  await evaluate(`document.getElementById('modal-body').scrollTop = 0`);
+  await evaluate(`document.getElementById('hp-done').click()`);
+  assert.equal(await hidden('modal'), true);
+  assert.match(await text('mission'), /primera parte/);
+
+  // --- Cuaderno y pista
+  await key('KeyC');
+  assert.match(await text('modal-tag'), /Cuaderno/);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 5);
+  await shot('15-cuaderno');
+  await evaluate(`document.querySelector('[data-note="galio"]').click()`);
+  assert.match(await text('modal-title'), /Galio y aluminio/);
+  await key('KeyC');
+  await key('KeyP');
+  assert.match(await text('modal-tag'), /Pista/);
+  await shot('16-pista');
+  await key('Escape');
+
+  // --- Guardado: recargar y continuar
+  await evaluate('__game.save()');
+  await load();
+  assert.equal(await hidden('continue'), false);
+  await evaluate(`document.getElementById('continue').click()`);
+  assert.equal(await evaluate('__game.state.flags.mision1 && __game.state.notes.length'), 5);
+  assert.ok(await evaluate('Math.hypot(__game.pos[0] - 2.6, __game.pos[1] - 6.8) < 0.3'), 'conserva la posición');
+
+  // --- Móvil: controles táctiles con eventos reales
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await load();
+  await shot('17-movil-inicio');
+  await evaluate(`document.getElementById('continue').click()`);
+  assert.equal(await evaluate(`document.body.classList.contains('touch')`), true);
+  assert.equal(await hidden('touch'), false);
+  await evaluate('__game.setPose(5, 2.2, 0)');
+  const before = await evaluate('[...__game.pos]');
+  const joy = await evaluate(`(() => { const r = document.getElementById('joystick').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: joy[0], y: joy[1], id: 1 }] });
+  await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: joy[0], y: joy[1] - 45, id: 1 }] });
+  await delay(700);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const after = await evaluate('[...__game.pos]');
+  assert.ok(after[1] > before[1] + 0.3, `el joystick mueve al jugador: ${before} → ${after}`);
+  const yawBefore = await evaluate('__game.state && (__game.save(), __game.state.yaw)');
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 250, y: 400, id: 2 }] });
+  await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 330, y: 400, id: 2 }] });
+  await delay(200);
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const yawAfter = await evaluate('(__game.save(), __game.state.yaw)');
+  assert.ok(Math.abs(yawAfter - yawBefore) > 0.2, 'arrastrar gira la cámara');
+  await evaluate('__game.setPose(5, 3.0, 0, -0.4)');
+  assert.equal(await hidden('use-btn'), false);
+  assert.match(await text('use-btn'), /Cinco muestras/);
+  await shot('18-movil-juego');
+  const use = await evaluate(`(() => { const r = document.getElementById('use-btn').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: use[0], y: use[1], id: 3 }] });
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await delay(300);
+  assert.match(await text('subtitle'), /Cinco frascos/);
+  await evaluate(`document.getElementById('btn-notebook').click()`);
+  await shot('19-movil-cuaderno');
+  await evaluate(`document.getElementById('modal-close').click()`);
+  // Móvil en horizontal
+  await send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 2, mobile: true });
+  await delay(300);
+  await shot('20-movil-horizontal');
+
+  assert.deepEqual(errors, [], 'sin errores en la consola');
+  console.log('Prueba de navegador: todo correcto. Capturas en tests/artifacts/');
+  ws.close();
+}
+
+main().then(() => { stop(); }).catch((error) => { console.error(error); stop(); process.exit(1); });
