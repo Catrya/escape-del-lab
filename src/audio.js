@@ -1,19 +1,23 @@
 // Música de fondo. No usa archivos: se genera en el momento con Web Audio.
-// Es una pieza lenta y algo misteriosa: un colchón de acordes, un bajo suave
-// y unas notas sueltas con eco, que nunca se repiten exactamente igual.
+// Es una pieza animada y luminosa, en do mayor: un arpegio constante, un bajo
+// con algo de ritmo, un pulso suave y un colchón de acordes por debajo.
 
 const PREF_KEY = 'escape-del-lab-musica';
-const VOLUME = 0.2;
-const CHORD_SECONDS = 8;
+const VOLUME = 0.55;
+const BEAT = 0.6; // segundos por pulso (100 por minuto)
+const EIGHTH = BEAT / 2;
+const BAR = BEAT * 4;
 
-// Notas en semitonos desde el la grave (110 Hz). Cuatro acordes en la menor.
+// Notas en semitonos desde el do grave (130,8 Hz). Cada acorde dura dos compases.
 const CHORDS = [
-  { bass: 0, pad: [12, 15, 19, 26], melody: [24, 27, 31, 34, 36] }, // la menor con novena
-  { bass: -4, pad: [8, 12, 15, 19], melody: [24, 27, 31, 32, 36] }, // fa mayor con séptima
-  { bass: 5, pad: [12, 17, 20, 24], melody: [24, 29, 32, 36, 41] }, // re menor
-  { bass: -5, pad: [7, 14, 17, 23], melody: [23, 26, 31, 35, 38] }, // mi menor: deja la frase en el aire
+  { bass: -12, pad: [12, 16, 19], arp: [12, 16, 19, 26, 24, 19] }, // do mayor con novena
+  { bass: -15, pad: [9, 12, 16], arp: [9, 12, 16, 19, 24, 16] }, // la menor con séptima
+  { bass: -7, pad: [5, 9, 16], arp: [5, 12, 16, 21, 24, 16] }, // fa mayor con séptima
+  { bass: -5, pad: [7, 11, 14], arp: [7, 14, 19, 23, 26, 19] }, // sol mayor
 ];
-const hz = (semitones) => 110 * 2 ** (semitones / 12);
+// Orden en que suena el arpegio en cada compás (posiciones dentro de "arp")
+const PATTERNS = [[0, 1, 2, 3, 4, 3, 2, 1], [0, 2, 1, 3, 4, 5, 3, 2]];
+const hz = (semitones) => 130.81 * 2 ** (semitones / 12);
 
 export class Music {
   constructor() {
@@ -38,27 +42,36 @@ export class Music {
     this.master.gain.value = 0;
     const tone = ctx.createBiquadFilter();
     tone.type = 'lowpass';
-    tone.frequency.value = 2400;
-    this.master.connect(tone).connect(ctx.destination);
+    tone.frequency.value = 5200;
+    // El compresor evita que se sature cuando coinciden varias notas
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -14;
+    limiter.ratio.value = 6;
+    this.master.connect(tone).connect(limiter).connect(ctx.destination);
 
-    // Eco largo y apagado, que hace de sala
+    // Ruido para el pulso de fondo
+    this.noise = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+    const samples = this.noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+    // Eco corto, al ritmo de la música
     const delay = ctx.createDelay(1);
-    delay.delayTime.value = 0.46;
+    delay.delayTime.value = EIGHTH * 1.5;
     const feedback = ctx.createGain();
-    feedback.gain.value = 0.42;
+    feedback.gain.value = 0.3;
     const damp = ctx.createBiquadFilter();
     damp.type = 'lowpass';
-    damp.frequency.value = 1500;
+    damp.frequency.value = 2600;
     delay.connect(damp).connect(feedback).connect(delay);
     this.echo = ctx.createGain();
-    this.echo.gain.value = 0.5;
+    this.echo.gain.value = 0.35;
     this.echo.connect(delay);
     delay.connect(this.master);
 
     this.nextChordAt = ctx.currentTime + 0.3;
     this.timer = setInterval(() => this.schedule(), 400);
     this.schedule();
-    this.applyVolume(3);
+    this.applyVolume(1.5);
 
     // Si el navegador dejó el sonido en pausa, se reanuda con el primer gesto
     const wake = () => { if (this.enabled && ctx.state === 'suspended' && !document.hidden) ctx.resume(); };
@@ -91,7 +104,7 @@ export class Music {
     this.master.gain.linearRampToValueAtTime(this.enabled ? VOLUME : 0, now + seconds);
   }
 
-  /** Programa los acordes que empiezan en el próximo segundo y medio. */
+  /** Programa los compases que empiezan en el próximo segundo y medio. */
   schedule() {
     const ctx = this.ctx;
     if (ctx.state !== 'running') { // en pausa: al volver se retoma desde ahora, sin amontonar notas
@@ -99,35 +112,69 @@ export class Music {
       return;
     }
     while (this.nextChordAt < ctx.currentTime + 1.5) {
-      this.playChord(CHORDS[this.chordIndex % CHORDS.length], this.nextChordAt);
+      const bar = this.chordIndex;
+      this.playBar(CHORDS[Math.floor(bar / 2) % CHORDS.length], bar, this.nextChordAt);
       this.chordIndex += 1;
-      this.nextChordAt += CHORD_SECONDS;
+      this.nextChordAt += BAR;
     }
   }
 
-  playChord(chord, at) {
-    // Colchón: cada nota entra y sale despacio, con dos osciladores algo desafinados
-    for (const note of chord.pad) {
-      for (const detune of [-6, 6]) this.voice({ type: 'triangle', freq: hz(note), detune, at, attack: 2.6, hold: CHORD_SECONDS - 3, release: 3.4, level: 0.045 });
+  playBar(chord, bar, at) {
+    // Colchón de fondo, solo al entrar el acorde
+    if (bar % 2 === 0) {
+      for (const note of chord.pad) {
+        for (const detune of [-5, 5]) this.voice({ type: 'triangle', freq: hz(note), detune, at, attack: 0.8, hold: BAR * 2 - 2, release: 1.6, level: 0.035 });
+      }
     }
-    this.voice({ type: 'sine', freq: hz(chord.bass - 12), at, attack: 1.2, hold: CHORD_SECONDS - 2.5, release: 2.5, level: 0.16 });
-
-    // Notas sueltas: una por segundo como mucho, con silencios al azar
-    let last = -1;
-    for (let beat = 0; beat < CHORD_SECONDS; beat++) {
-      if (Math.random() < (beat % 2 === 0 ? 0.3 : 0.55)) continue;
-      let pick = Math.floor(Math.random() * chord.melody.length);
-      if (pick === last) pick = (pick + 1) % chord.melody.length;
-      last = pick;
-      const when = at + beat + (Math.random() < 0.25 ? 0.5 : 0);
-      this.pluck(hz(chord.melody[pick]), when, 0.05 + Math.random() * 0.035);
+    // Arpegio: una nota cada medio pulso, con el primer tiempo algo más fuerte
+    const pattern = PATTERNS[bar % 2];
+    pattern.forEach((index, i) => {
+      // En los compases de respuesta, a veces la nota salta una octava arriba
+      const lift = bar % 2 === 1 && i >= 4 && Math.random() < 0.3 ? 12 : 0;
+      this.pluck(hz(chord.arp[index] + lift), at + i * EIGHTH, i % 4 === 0 ? 0.17 : 0.12);
+    });
+    // Bajo con un poco de síncopa
+    for (const [beat, level] of [[0, 0.34], [1.5, 0.22], [2.5, 0.26]]) {
+      this.voice({ type: 'triangle', freq: hz(chord.bass), at: at + beat * BEAT, attack: 0.015, hold: 0.12, release: 0.5, level });
     }
+    // Pulso: golpe grave en los tiempos 1 y 3, y un roce en los contratiempos
+    for (const beat of [0, 2]) this.thump(at + beat * BEAT);
+    for (const beat of [0.5, 1.5, 2.5, 3.5]) this.shake(at + beat * BEAT, 0.05);
+    this.shake(at + 3.75 * BEAT, 0.03);
   }
 
-  /** Nota con ataque rápido y cola larga, parecida a una celesta. */
+  /** Nota corta y redonda, parecida a una marimba. */
   pluck(freq, at, level) {
-    this.voice({ type: 'sine', freq, at, attack: 0.012, hold: 0, release: 2.4, level, echo: true });
-    this.voice({ type: 'sine', freq: freq * 2, at, attack: 0.008, hold: 0, release: 0.9, level: level * 0.3, echo: true });
+    this.voice({ type: 'triangle', freq, at, attack: 0.006, hold: 0.02, release: 0.55, level, echo: true });
+    this.voice({ type: 'sine', freq: freq * 2, at, attack: 0.004, hold: 0, release: 0.18, level: level * 0.35 });
+  }
+
+  thump(at) {
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(110, at);
+    osc.frequency.exponentialRampToValueAtTime(48, at + 0.14);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.34, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+    osc.connect(gain).connect(this.master);
+    osc.start(at);
+    osc.stop(at + 0.22);
+  }
+
+  shake(at, level) {
+    const ctx = this.ctx;
+    const source = ctx.createBufferSource();
+    source.buffer = this.noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 6500;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(level, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.07);
+    source.connect(filter).connect(gain).connect(this.master);
+    source.start(at);
+    source.stop(at + 0.09);
   }
 
   voice({ type, freq, detune = 0, at, attack, hold, release, level, echo = false }) {
