@@ -7,6 +7,7 @@ import {
 import { buildDecor, mergeStatic } from './decor.js';
 import { VIALS, VIAL_TARGET } from './content.js';
 import { SECRETS, SECRET_REACH, STICKY_119 } from './eggs.js';
+import { tr } from './signs.js';
 
 /** Convierte coordenadas del plano (x, y, altura) a las de Three.js (y hacia arriba). */
 export const to3 = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
@@ -67,7 +68,7 @@ function canvasTexture(width, height, draw) {
  * La letra se ajusta sola para llenar el rótulo.
  */
 function sign(lines, { w = 0.9, h = 0.22, bg = '#1f2a30', fg = '#f1f4f2', mono = false } = {}) {
-  const list = Array.isArray(lines) ? lines : [lines];
+  const list = (Array.isArray(lines) ? lines : [lines]).map(tr); // en el idioma del juego
   const pxH = 256;
   const pxW = Math.max(64, Math.round((pxH * w) / h));
   const family = mono ? 'monospace' : 'sans-serif';
@@ -558,9 +559,9 @@ export class World {
         g.fillStyle = '#2b3a67';
         g.font = '30px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
         g.textAlign = 'center';
-        g.fillText('n.º 47', 64, 56);
+        g.fillText(tr('n.º 47'), 64, 56);
         g.font = '24px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
-        g.fillText('otra vez…', 64, 96);
+        g.fillText(tr('otra vez…'), 64, 96);
       }),
     }));
     scrap.rotation.set(-Math.PI / 2, 0, 0.3);
@@ -613,9 +614,9 @@ export class World {
         g.fillStyle = '#1f3f8a';
         g.textAlign = 'center';
         g.font = '30px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
-        g.fillText('¿ ? ?', 160, 196);
+        g.fillText(tr('¿ ? ?'), 160, 196);
         g.font = '22px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
-        g.fillText('no abrir', 160, 266);
+        g.fillText(tr('no abrir'), 160, 266);
       }),
     }));
     sketch.position.z = 0.0245;

@@ -3,6 +3,7 @@
 // pared, encima de un mueble que ya existe o en el techo, para no estorbar el paso.
 import * as THREE from 'three';
 import { ELEMENTS, CATEGORIES, periodicCells } from './elements.js';
+import { tr } from './signs.js';
 
 // Caras interiores de las paredes de cada sala (ver lab.js)
 const LAB = { south: 0.1, west: 0.1, north: 7.9, east: 9.9 };
@@ -99,7 +100,7 @@ export function buildDecor(kit) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = 'bold 30px sans-serif';
-    g.fillText('TABLA PERIÓDICA DE LOS ELEMENTOS', W / 2, 34);
+    g.fillText(tr('TABLA PERIÓDICA DE LOS ELEMENTOS'), W / 2, 34);
     const size = 60;
     const left = (W - 18 * size) / 2;
     const top = 66;
@@ -139,7 +140,7 @@ export function buildDecor(kit) {
       g.rotate(angle);
       g.fillStyle = color;
       g.font = `${size}px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif`;
-      g.fillText(text, 0, 0);
+      g.fillText(tr(text), 0, 0);
       g.restore();
     };
     write('pH = −log [H⁺]', 50, 70, 46, '#1f3f8a', -0.02);
@@ -249,6 +250,7 @@ export function buildDecor(kit) {
     g.textBaseline = 'middle';
     let size = 34;
     g.font = `bold ${size}px sans-serif`;
+    caption = tr(caption);
     const width = g.measureText(caption).width;
     if (width > 232) size *= 232 / width;
     g.font = `bold ${size}px sans-serif`;
@@ -274,7 +276,7 @@ export function buildDecor(kit) {
     g.textAlign = 'left';
     g.textBaseline = 'top';
     g.font = `bold ${Math.round(w * 0.085)}px sans-serif`;
-    g.fillText(title, w * 0.08, h * 0.06);
+    g.fillText(tr(title), w * 0.08, h * 0.06);
     g.fillRect(w * 0.08, h * 0.16, w * 0.84, 2);
     g.fillStyle = '#8b959c';
     const rows = table ? 4 : 9;
@@ -323,13 +325,13 @@ export function buildDecor(kit) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = 'bold 27px sans-serif';
-    g.fillText('NORMAS DEL LABORATORIO', W / 2, 38);
+    g.fillText(tr('NORMAS DEL LABORATORIO'), W / 2, 38);
     g.fillStyle = '#26313a';
     g.textAlign = 'left';
     g.font = '22px sans-serif';
     ['Usa siempre gafas y bata.', 'No comas ni bebas aquí.', 'Etiqueta todo lo que prepares.', 'Los ácidos, en su armario.',
       'Lávate las manos al salir.', 'Deja el material limpio.', 'Avisa de cualquier derrame.'].forEach((rule, i) => {
-      g.fillText(`${i + 1}.  ${rule}`, 26, 124 + i * 58);
+      g.fillText(`${i + 1}.  ${tr(rule)}`, 26, 124 + i * 58);
     });
   });
 

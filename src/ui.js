@@ -6,14 +6,21 @@ import {
 } from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
 import { ELEMENTS, CATEGORIES, periodicCells } from './elements.js';
+import { t, LANG, LANGUAGES } from './lang.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, candidatesHtml, resultsHtml, explanationHtml } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
 
+// Comillas del idioma: «así» en español, “así” en inglés
+const quote = (text) => t(`«${text}»`, `“${text}”`);
+const NOTEBOOK = t('Cuaderno de investigación', 'Research notebook');
+const NEXT = t('Seguir', 'Continue');
+const SAMPLE = t('Muestra', 'Sample');
+
 const ITEM_NAMES = {
-  papel: 'un papel en blanco',
-  'sulfato-cobre': 'cristales de sulfato de cobre (CuSO₄)',
-  galio: 'un frasco de galio (Ga)',
+  papel: t('un papel en blanco', 'a blank sheet of paper'),
+  'sulfato-cobre': t('cristales de sulfato de cobre (CuSO₄)', 'copper sulfate crystals (CuSO₄)'),
+  galio: t('un frasco de galio (Ga)', 'a vial of gallium (Ga)'),
 };
 
 export class UI {
@@ -104,8 +111,8 @@ export class UI {
   openDocument(id, newNotes = []) {
     const note = NOTES[id];
     const saved = newNotes.length
-      ? `Guardado en el cuaderno: ${newNotes.map((n) => `«${NOTES[n].title}»`).join(' y ')}.`
-      : 'Ya está en el cuaderno.';
+      ? `${t('Guardado en el cuaderno', 'Saved to the notebook')}: ${newNotes.map((n) => quote(NOTES[n].title)).join(t(' y ', ' and '))}.`
+      : t('Ya está en el cuaderno.', 'Already in the notebook.');
     this.showModal(note.tag, note.title, `${this.noteHtml(id)}<p class="saved">${saved}</p>`);
   }
 
@@ -118,7 +125,7 @@ export class UI {
   openNotebook(state, selected) {
     const ids = state.notes;
     if (!ids.length) {
-      this.showModal('Cuaderno de investigación', 'Cuaderno', '<p class="empty">Todavía no has anotado nada. Lo que leas y descubras se guardará aquí solo.</p>');
+      this.showModal(NOTEBOOK, t('Cuaderno', 'Notebook'), `<p class="empty">${t('Todavía no has anotado nada. Lo que leas y descubras se guardará aquí solo.', 'You have not noted anything yet. What you read and discover will be saved here automatically.')}</p>`);
       return;
     }
     const current = ids.includes(selected) ? selected : ids[ids.length - 1];
@@ -131,10 +138,10 @@ export class UI {
       return `<h3>${tag}</h3>${buttons}`;
     }).join('');
     const carrying = state.inventory.length
-      ? `<p class="carrying">Llevas contigo: ${state.inventory.map((item) => ITEM_NAMES[item] ?? item).join(', ')}.</p>`
+      ? `<p class="carrying">${t('Llevas contigo', 'You are carrying')}: ${state.inventory.map((item) => ITEM_NAMES[item] ?? item).join(', ')}.</p>`
       : '';
 
-    const body = this.showModal('Cuaderno de investigación', NOTES[current].title,
+    const body = this.showModal(NOTEBOOK, NOTES[current].title,
       `${carrying}<div class="notebook"><nav class="note-list">${list}</nav><article>${this.noteHtml(current)}</article></div>`);
     for (const button of body.querySelectorAll('[data-note]')) {
       button.addEventListener('click', () => this.openNotebook(state, button.dataset.note));
@@ -146,19 +153,54 @@ export class UI {
    * getLevel(): cuántas ayudas se han pedido ya. onMore(): pide la siguiente.
    */
   openHint(step, { getLevel, onMore }) {
-    const body = this.showModal('Pista', step.mission, `
-      <p><b>Objetivo:</b> ${step.objective}</p>
+    const body = this.showModal(t('Pista', 'Hint'), step.mission, `
+      <p><b>${t('Objetivo', 'Objective')}:</b> ${step.objective}</p>
       <ol id="hint-parts" class="hint-parts"></ol>
       <div id="hint-more-box" class="panel-actions"></div>`);
     const render = () => {
       const level = getLevel();
       body.querySelector('#hint-parts').innerHTML = step.hints.slice(0, level).map((hint) => `<li>${hint}</li>`).join('');
       body.querySelector('#hint-more-box').innerHTML = level < step.hints.length
-        ? '<button id="hint-more">Dame más ayuda</button>'
-        : (step.hints.length > 1 ? '<p class="micro">Esa es toda la ayuda para este paso.</p>' : '');
+        ? `<button id="hint-more">${t('Dame más ayuda', 'Give me more help')}</button>`
+        : (step.hints.length > 1 ? `<p class="micro">${t('Esa es toda la ayuda para este paso.', 'That is all the help for this step.')}</p>` : '');
       body.querySelector('#hint-more')?.addEventListener('click', () => { onMore(); render(); });
     };
     render();
+  }
+
+  // --- Ajustes: sonido e idioma ------------------------------------------------
+
+  /**
+   * getSound(): { music, sfx }. onMusic() y onSfx() los alternan. onLanguage(código) cambia el idioma.
+   */
+  openSettings({ getSound, onMusic, onSfx, onLanguage }) {
+    const body = this.showModal(t('Juego', 'Game'), t('Ajustes', 'Settings'), `
+      <div class="settings">
+        <div class="setting"><span>${t('Música de fondo', 'Background music')}</span><button id="set-music" class="switch" role="switch" aria-label="${t('Música de fondo', 'Background music')}"><i></i></button></div>
+        <div class="setting"><span>${t('Efectos de sonido', 'Sound effects')}</span><button id="set-sfx" class="switch" role="switch" aria-label="${t('Efectos de sonido', 'Sound effects')}"><i></i></button></div>
+        <div class="setting"><span>${t('Idioma', 'Language')}</span>
+          <div class="segmented" role="group" aria-label="${t('Idioma', 'Language')}">
+            ${LANGUAGES.map(([code, name]) => `<button data-lang="${code}" aria-pressed="${code === LANG}">${name}</button>`).join('')}
+          </div>
+        </div>
+        <p class="micro">${t('Al cambiar el idioma el juego se recarga. Tu partida se conserva.', 'Changing the language reloads the game. Your progress is kept.')}</p>
+      </div>`);
+    this.renderSound = () => {
+      const sound = getSound();
+      body.querySelector('#set-music')?.setAttribute('aria-checked', String(sound.music));
+      body.querySelector('#set-sfx')?.setAttribute('aria-checked', String(sound.sfx));
+    };
+    body.querySelector('#set-music').addEventListener('click', onMusic);
+    body.querySelector('#set-sfx').addEventListener('click', onSfx);
+    for (const button of body.querySelectorAll('[data-lang]')) {
+      button.addEventListener('click', () => { if (button.dataset.lang !== LANG) onLanguage(button.dataset.lang); });
+    }
+    this.renderSound();
+  }
+
+  /** Si la ventana de ajustes está abierta, pone los interruptores al día. */
+  refreshSettings() {
+    this.renderSound?.();
   }
 
   // --- Misión 1: placa calefactora -------------------------------------------
@@ -173,12 +215,12 @@ export class UI {
     const REVEAL_FROM = 95; // por debajo de esto el papel sigue en blanco
     const SECONDS = 7;
 
-    const body = this.showModal('Misión 1 · El mensaje oculto', 'Placa calefactora', `
-      <p>Colocas el papel sobre la placa.</p>
-      <div class="readout"><span>Temperatura: <b id="hp-temp">${ROOM_TEMP}</b> °C</span><div class="bar"><i id="hp-bar"></i></div></div>
-      <div id="hp-result" class="panel-actions"><button id="hp-start" class="primary">Encender la placa</button></div>
+    const body = this.showModal(t('Misión 1 · El mensaje oculto', 'Mission 1 · The hidden message'), t('Placa calefactora', 'Hot plate'), `
+      <p>${t('Colocas el papel sobre la placa.', 'You place the paper on the hot plate.')}</p>
+      <div class="readout"><span>${t('Temperatura', 'Temperature')}: <b id="hp-temp">${ROOM_TEMP}</b> °C</span><div class="bar"><i id="hp-bar"></i></div></div>
+      <div id="hp-result" class="panel-actions"><button id="hp-start" class="primary">${t('Encender la placa', 'Turn on the hot plate')}</button></div>
       <div class="sheet hotplate-sheet">
-        <div class="blank">(papel en blanco)</div>
+        <div class="blank">${t('(papel en blanco)', '(blank paper)')}</div>
         <div class="ink">${TABLE_HTML}</div>
       </div>`);
 
@@ -195,7 +237,7 @@ export class UI {
       result.classList.remove('panel-actions');
       result.innerHTML = `
         <div class="success">${MISSION_1_DONE}
-          <div class="panel-actions"><button id="hp-done" class="primary">Seguir</button></div>
+          <div class="panel-actions"><button id="hp-done" class="primary">${NEXT}</button></div>
         </div>`;
       body.querySelector('#hp-done').addEventListener('click', () => this.closeModal());
       body.scrollTop = 0;
@@ -216,7 +258,7 @@ export class UI {
 
     startButton.addEventListener('click', () => {
       startButton.disabled = true;
-      startButton.textContent = 'Calentando…';
+      startButton.textContent = t('Calentando…', 'Heating…');
       this.play('heat');
       heat(performance.now());
     });
@@ -231,18 +273,18 @@ export class UI {
    * onReset(i): devuelve la muestra i a su estado inicial.
    */
   openSamples({ getPh, onDrop, onReset }) {
-    const body = this.showModal('Misión 2 · Cinco soluciones', 'Cinco muestras', `
-      <p>Elige un frasco y añade gotas hasta que quede <b>verde</b>.</p>
+    const body = this.showModal(t('Misión 2 · Cinco soluciones', 'Mission 2 · Five solutions'), t('Cinco muestras', 'Five samples'), `
+      <p>${t('Elige un frasco y añade gotas hasta que quede <b>verde</b>.', 'Choose a flask and add drops until it turns <b>green</b>.')}</p>
       <div class="ph-scale">
         <div class="ph-gradient"></div>
-        <div class="ph-labels"><span>ácido<br><small>rojo · naranja · amarillo</small></span><span>neutro<br><small>verde</small></span><span>básico<br><small>azul · violeta</small></span></div>
+        <div class="ph-labels"><span>${t('ácido', 'acidic')}<br><small>${t('rojo · naranja · amarillo', 'red · orange · yellow')}</small></span><span>${t('neutro', 'neutral')}<br><small>${t('verde', 'green')}</small></span><span>${t('básico', 'basic')}<br><small>${t('azul · violeta', 'blue · violet')}</small></span></div>
       </div>
-      <div class="samples" role="radiogroup" aria-label="Muestras"></div>
+      <div class="samples" role="radiogroup" aria-label="${t('Muestras', 'Samples')}"></div>
       <p id="ph-status" class="ph-status" role="status"></p>
       <div id="ph-actions" class="panel-actions">
-        <button id="ph-acid">＋ Gota de ácido</button>
-        <button id="ph-base">＋ Gota de base</button>
-        <button id="ph-reset" class="quiet">Reiniciar esta muestra</button>
+        <button id="ph-acid">＋ ${t('Gota de ácido', 'Drop of acid')}</button>
+        <button id="ph-base">＋ ${t('Gota de base', 'Drop of base')}</button>
+        <button id="ph-reset" class="quiet">${t('Reiniciar esta muestra', 'Reset this sample')}</button>
       </div>
       <div id="ph-result"></div>`);
 
@@ -255,7 +297,7 @@ export class UI {
       row.innerHTML = values.map((ph, i) => `
         <button class="sample" role="radio" data-sample="${i}" aria-checked="${i === selected}">
           <span class="flask"><i style="background:${phColor(ph)}"></i></span>
-          <b><span class="word">Muestra </span>${i + 1}</b>
+          <b><span class="word">${SAMPLE} </span>${i + 1}</b>
           <span class="name">${phColorName(ph)}</span>
           <span class="check">${isNeutral(ph) ? '✓' : ''}</span>
         </button>`).join('');
@@ -268,14 +310,15 @@ export class UI {
       }
       body.querySelector('#ph-count')?.remove();
       const green = values.filter(isNeutral).length;
-      row.insertAdjacentHTML('afterend', `<p id="ph-count" class="saved">${green} de 5 en verde</p>`);
+      row.insertAdjacentHTML('afterend', `<p id="ph-count" class="saved">${green} ${t('de 5 en verde', 'of 5 green')}</p>`);
     };
 
     const describe = (ph) => {
       const name = phColorName(ph);
-      if (isNeutral(ph)) return `Muestra ${selected + 1}: verde. Está neutra; no hace falta tocarla.`;
+      if (isNeutral(ph)) return t(`Muestra ${selected + 1}: verde. Está neutra; no hace falta tocarla.`, `Sample ${selected + 1}: green. It is neutral; no need to touch it.`);
       const acidic = ph < 7;
-      return `Muestra ${selected + 1}: ${name}. Es ${acidic ? 'ácida: le falta base' : 'básica: le falta ácido'}.`;
+      return t(`Muestra ${selected + 1}: ${name}. Es ${acidic ? 'ácida: le falta base' : 'básica: le falta ácido'}.`,
+        `Sample ${selected + 1}: ${name}. It is ${acidic ? 'acidic: it needs base' : 'basic: it needs acid'}.`);
     };
 
     const drop = (kind) => {
@@ -287,9 +330,11 @@ export class UI {
       if (finished) this.play('success');
       else if (isNeutral(ph) && !wasNeutral) this.play('ok');
       const after = phColorName(ph);
-      const what = kind === 'acido' ? 'ácido' : 'base';
-      const change = after === before ? `Sigue ${after}, pero el tono cambia un poco.` : `Pasa de ${before} a ${after}.`;
-      status.textContent = `Una gota de ${what} en la muestra ${selected + 1}. ${change}${isNeutral(ph) ? ' ¡Neutra!' : ''}`;
+      const what = kind === 'acido' ? t('ácido', 'acid') : 'base';
+      const change = after === before
+        ? t(`Sigue ${after}, pero el tono cambia un poco.`, `Still ${after}, but the shade changes a little.`)
+        : t(`Pasa de ${before} a ${after}.`, `It goes from ${before} to ${after}.`);
+      status.textContent = `${t(`Una gota de ${what} en la muestra ${selected + 1}.`, `A drop of ${what} in sample ${selected + 1}.`)} ${change}${isNeutral(ph) ? t(' ¡Neutra!', ' Neutral!') : ''}`;
       render();
       if (finished) finish();
     };
@@ -299,7 +344,7 @@ export class UI {
       status.remove();
       body.querySelector('#ph-result').innerHTML = `
         <div class="success">${MISSION_2_DONE}
-          <div class="panel-actions"><button id="ph-done" class="primary">Seguir</button></div>
+          <div class="panel-actions"><button id="ph-done" class="primary">${NEXT}</button></div>
         </div>`;
       body.querySelector('#ph-done').addEventListener('click', () => this.closeModal());
       body.querySelector('#ph-result').scrollIntoView({ block: 'nearest' });
@@ -310,7 +355,7 @@ export class UI {
     body.querySelector('#ph-reset').addEventListener('click', () => {
       onReset(selected);
       this.play('reset');
-      status.textContent = `Muestra ${selected + 1} reiniciada: vuelve a estar ${phColorName(getPh()[selected])}.`;
+      status.textContent = t(`Muestra ${selected + 1} reiniciada: vuelve a estar ${phColorName(getPh()[selected])}.`, `Sample ${selected + 1} reset: it is ${phColorName(getPh()[selected])} again.`);
       render();
     });
 
@@ -323,9 +368,9 @@ export class UI {
   /** onReact(acidId) aplica la reacción y devuelve { acid, correct }. */
   openCopper({ onReact }) {
     const CRYSTAL_DELAY = 2600; // milisegundos entre la disolución y los cristales
-    const body = this.showModal('Misión 3 · La sal azul', 'Hidróxido de cobre', `
-      <p>En el vaso hay agua con un poco de hidróxido de cobre(II): un sólido azul pálido que no se disuelve.</p>
-      <p><b>Elige el ácido que, combinado con el hidróxido de cobre, forma sulfato de cobre.</b></p>
+    const body = this.showModal(t('Misión 3 · La sal azul', 'Mission 3 · The blue salt'), t('Hidróxido de cobre', 'Copper hydroxide'), `
+      <p>${t('En el vaso hay agua con un poco de hidróxido de cobre(II): un sólido azul pálido que no se disuelve.', 'The beaker holds water with a little copper(II) hydroxide: a pale blue solid that does not dissolve.')}</p>
+      <p><b>${t('Elige el ácido que, combinado con el hidróxido de cobre, forma sulfato de cobre.', 'Choose the acid that, combined with copper hydroxide, forms copper sulfate.')}</b></p>
       <div class="reaction">
         <div class="beaker"><div class="liquid"></div><div class="solid"></div><div class="crystals"></div></div>
         <div class="acids">
@@ -363,7 +408,7 @@ export class UI {
       }
 
       if (!correct) {
-        result.innerHTML = `<p>${acid.result}</p><div class="panel-actions"><button id="cu-retry" class="primary">Probar con otra porción</button></div>`;
+        result.innerHTML = `<p>${acid.result}</p><div class="panel-actions"><button id="cu-retry" class="primary">${t('Probar con otra porción', 'Try another portion')}</button></div>`;
         body.querySelector('#cu-retry').addEventListener('click', reset);
         return;
       }
@@ -373,7 +418,7 @@ export class UI {
         this.play('crystals');
         result.innerHTML = `
           <div class="success">${MISSION_3_DONE}
-            <div class="panel-actions"><button id="cu-done" class="primary">Seguir</button></div>
+            <div class="panel-actions"><button id="cu-done" class="primary">${NEXT}</button></div>
           </div>`;
         body.querySelector('#cu-done').addEventListener('click', () => this.closeModal());
         result.scrollIntoView({ block: 'nearest' });
@@ -391,29 +436,29 @@ export class UI {
    * onTest(): «Realizar pruebas». onAssign(frasco, sustancia | null). onCheck(): { right, total, done }.
    */
   openTerminal({ getState, onTest, onAssign, onCheck }) {
-    const options = (current) => ['<option value="">— elegir —</option>']
+    const options = (current) => [`<option value="">${t('— elegir —', '— choose —')}</option>`]
       .concat(SUBSTANCES.map((s) => `<option value="${s.id}"${s.id === current ? ' selected' : ''}>${s.name}, ${s.formula}</option>`))
       .join('');
     const { assignment } = getState();
 
     // En pantallas anchas la nota queda a la izquierda y el acertijo a la derecha;
     // en el móvil, la nota arriba y el acertijo debajo (lo decide style.css).
-    const body = this.showModal('Misión 4 · Los cinco frascos sin etiqueta', 'Terminal de análisis', `
+    const body = this.showModal(t('Misión 4 · Los cinco frascos sin etiqueta', 'Mission 4 · The five unlabelled flasks'), t('Terminal de análisis', 'Analysis terminal'), `
       <div class="with-note">
-        <aside class="side-note" aria-label="La nota que revelaste con calor">
+        <aside class="side-note" aria-label="${t('La nota que revelaste con calor', 'The note you revealed with heat')}">
           <div class="sheet">${TABLE_HTML}</div>
         </aside>
         <div class="puzzle">
           ${IONS_EXPLAINED}
-          <p><b>Tu tarea:</b> el terminal mezcla unas gotas de los frascos A–E y anota lo que se ve. Busca cada resultado en tu nota y di qué hay en cada frasco.</p>
-          <h3>Qué puede haber en los frascos</h3>
+          <p>${t('<b>Tu tarea:</b> el terminal mezcla unas gotas de los frascos A–E y anota lo que se ve. Busca cada resultado en tu nota y di qué hay en cada frasco.', '<b>Your task:</b> the terminal mixes a few drops from flasks A–E and records what is seen. Look up each result in your note and say what is in each flask.')}</p>
+          <h3>${t('Qué puede haber en los frascos', 'What the flasks may contain')}</h3>
           ${candidatesHtml()}
           <div id="an-tests"></div>
-          <h3>Tu identificación</h3>
+          <h3>${t('Tu identificación', 'Your identification')}</h3>
           <div class="assign">
-            ${FLASKS.map((flask) => `<label><b>Frasco ${flask}</b><select data-flask="${flask}">${options(assignment[flask])}</select></label>`).join('')}
+            ${FLASKS.map((flask) => `<label><b>${t('Frasco', 'Flask')} ${flask}</b><select data-flask="${flask}">${options(assignment[flask])}</select></label>`).join('')}
           </div>
-          <div class="panel-actions"><button id="an-check" class="primary">Comprobar</button></div>
+          <div class="panel-actions"><button id="an-check" class="primary">${t('Comprobar', 'Check')}</button></div>
           <div id="an-result" role="status"></div>
         </div>
       </div>`, { wide: true });
@@ -423,10 +468,10 @@ export class UI {
 
     const showTests = () => {
       if (getState().tested) {
-        tests.innerHTML = `<h3>Resultados de las pruebas</h3>${resultsHtml()}`;
+        tests.innerHTML = `<h3>${t('Resultados de las pruebas', 'Test results')}</h3>${resultsHtml()}`;
         return;
       }
-      tests.innerHTML = '<div class="panel-actions"><button id="an-run" class="primary">Realizar pruebas</button></div>';
+      tests.innerHTML = `<div class="panel-actions"><button id="an-run" class="primary">${t('Realizar pruebas', 'Run tests')}</button></div>`;
       tests.querySelector('#an-run').addEventListener('click', () => { onTest(); this.play('tests'); showTests(); result.innerHTML = ''; });
     };
 
@@ -441,18 +486,20 @@ export class UI {
     body.querySelector('#an-check').addEventListener('click', () => {
       const state = getState();
       if (!state.tested) {
-        result.innerHTML = '<p>Primero pulsa «Realizar pruebas»: sin resultados no hay nada que interpretar.</p>';
+        result.innerHTML = `<p>${t('Primero pulsa «Realizar pruebas»: sin resultados no hay nada que interpretar.', 'First press “Run tests”: without results there is nothing to interpret.')}</p>`;
         return;
       }
       if (FLASKS.some((flask) => !state.assignment[flask])) {
-        result.innerHTML = '<p>Todavía hay frascos sin asignar.</p>';
+        result.innerHTML = `<p>${t('Todavía hay frascos sin asignar.', 'Some flasks are still unassigned.')}</p>`;
         return;
       }
       const check = onCheck();
       this.play(check.done ? 'success' : 'error');
       if (!check.done) {
-        const count = check.right === 1 ? 'Hay 1 frasco bien identificado' : `Hay ${check.right} frascos bien identificados`;
-        result.innerHTML = `<p><b>${count} de ${check.total}.</b> El terminal no dice cuáles. Revisa los resultados y vuelve a comprobar.</p>`;
+        const count = check.right === 1
+          ? t('Hay 1 frasco bien identificado', '1 flask is correctly identified')
+          : t(`Hay ${check.right} frascos bien identificados`, `${check.right} flasks are correctly identified`);
+        result.innerHTML = `<p><b>${count} ${t('de', 'out of')} ${check.total}.</b> ${t('El terminal no dice cuáles. Revisa los resultados y vuelve a comprobar.', 'The terminal does not say which. Go over the results and check again.')}</p>`;
         return;
       }
       body.querySelector('#an-check').remove();
@@ -460,9 +507,9 @@ export class UI {
       result.innerHTML = `
         <div class="success">${MISSION_4_DONE}
           ${explanationHtml()}
-          <p class="code-line">El terminal emite el código de la vitrina de reactivos especiales: <b>${VITRINA_CODE}</b></p>
-          <p>Ya está apuntado en el cuaderno.</p>
-          <div class="panel-actions"><button id="an-done" class="primary">Seguir</button></div>
+          <p class="code-line">${t('El terminal emite el código de la vitrina de reactivos especiales', 'The terminal issues the code for the special reagents case')}: <b>${VITRINA_CODE}</b></p>
+          <p>${t('Ya está apuntado en el cuaderno.', 'It is already written down in the notebook.')}</p>
+          <div class="panel-actions"><button id="an-done" class="primary">${NEXT}</button></div>
         </div>`;
       body.querySelector('#an-done').addEventListener('click', () => this.closeModal());
       result.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -483,7 +530,7 @@ export class UI {
         style="grid-column:${cell.col};grid-row:${row};background:${CATEGORIES[element.category].color}">
         <small>${cell.number}</small><b>${cell.symbol}</b></button>`;
     }).join('');
-    const body = this.showModal('Laboratorio principal', 'Tabla periódica de los elementos', `
+    const body = this.showModal(t('Laboratorio principal', 'Main laboratory'), t('Tabla periódica de los elementos', 'Periodic table of the elements'), `
       <div id="pt-detail" class="element-card" role="status"></div>
       <div class="periodic-scroll"><div class="periodic">${cells}</div></div>
       <ul class="periodic-legend">
@@ -497,18 +544,18 @@ export class UI {
       detail.innerHTML = `
         <div class="element-big" style="background:${CATEGORIES[element.category].color}"><small>${element.number}</small><b>${element.symbol}</b></div>
         <dl>
-          <div><dt>Nombre</dt><dd><b>${element.name}</b></dd></div>
-          <div><dt>Símbolo</dt><dd>${element.symbol}</dd></div>
-          <div><dt>Número atómico</dt><dd>${element.number}</dd></div>
-          <div><dt>Masa atómica</dt><dd>${element.mass}</dd></div>
-          <div><dt>Tipo</dt><dd>${CATEGORIES[element.category].name}</dd></div>
-          <div><dt>A temperatura ambiente</dt><dd>${element.state}</dd></div>
+          <div><dt>${t('Nombre', 'Name')}</dt><dd><b>${element.name}</b></dd></div>
+          <div><dt>${t('Símbolo', 'Symbol')}</dt><dd>${element.symbol}</dd></div>
+          <div><dt>${t('Número atómico', 'Atomic number')}</dt><dd>${element.number}</dd></div>
+          <div><dt>${t('Masa atómica', 'Atomic mass')}</dt><dd>${element.mass}</dd></div>
+          <div><dt>${t('Tipo', 'Type')}</dt><dd>${CATEGORIES[element.category].name}</dd></div>
+          <div><dt>${t('A temperatura ambiente', 'At room temperature')}</dt><dd>${element.state}</dd></div>
         </dl>`;
     };
     for (const button of body.querySelectorAll('.element')) {
       button.addEventListener('click', () => show(Number(button.dataset.number)));
     }
-    detail.innerHTML = '<p class="pt-empty">Toca un elemento para ver sus datos.</p>';
+    detail.innerHTML = `<p class="pt-empty">${t('Toca un elemento para ver sus datos.', 'Tap an element to see its data.')}</p>`;
   }
 
   /**
@@ -517,13 +564,14 @@ export class UI {
    */
   openVitrina({ isOpen, onCode, onPick }) {
     const LENGTH = VITRINA_CODE.length;
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Borrar', '0'];
-    const body = this.showModal('Almacén', 'Vitrina de reactivos especiales', `
+    const DELETE = t('Borrar', 'Delete');
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', DELETE, '0'];
+    const body = this.showModal(t('Almacén', 'Storeroom'), t('Vitrina de reactivos especiales', 'Special reagents case'), `
       <p id="vt-intro">${VITRINA_TEXT}</p>
       <div class="keypad">
         <div class="code-display" id="vt-display" aria-live="polite"></div>
         <div class="keys">
-          ${keys.map((key) => `<button data-key="${key}"${key === 'Borrar' ? ' class="quiet"' : ''}>${key}</button>`).join('')}
+          ${keys.map((key) => `<button data-key="${key}"${key === DELETE ? ' class="quiet"' : ''}>${key}</button>`).join('')}
         </div>
       </div>
       <div id="vt-shelf"></div>
@@ -543,12 +591,12 @@ export class UI {
     const showShelf = (justOpened) => {
       open = true;
       body.querySelector('.keypad').remove();
-      body.querySelector('#vt-intro').innerHTML = justOpened ? VITRINA_OPEN.replace(/<\/?p>/g, '') : 'La vitrina está abierta.';
+      body.querySelector('#vt-intro').innerHTML = justOpened ? VITRINA_OPEN.replace(/<\/?p>/g, '') : t('La vitrina está abierta.', 'The case is open.');
       shelf.innerHTML = `
         <p><b>${VITRINA_PICK}</b></p>
         <div class="vial-shelf">
           ${VIALS.map((vial) => `
-            <button class="vial" data-vial="${vial.symbol}" aria-label="Frasco ${vial.symbol}">
+            <button class="vial" data-vial="${vial.symbol}" aria-label="${t('Frasco', 'Vial')} ${vial.symbol}">
               <span class="vial-glass"><i style="height:${vial.level}%;background:${vial.fill}"></i></span>
               <b class="vial-tag">${vial.symbol}</b>
             </button>`).join('')}
@@ -569,8 +617,8 @@ export class UI {
           result.innerHTML = `
             <div class="success">${VIAL_TAKEN}
               ${NOTES['ficha-galio'].html}
-              <p class="saved">Guardado en el cuaderno: «${NOTES['ficha-galio'].title}».</p>
-              <div class="panel-actions"><button id="vt-done" class="primary">Seguir</button></div>
+              <p class="saved">${t('Guardado en el cuaderno', 'Saved to the notebook')}: ${quote(NOTES['ficha-galio'].title)}.</p>
+              <div class="panel-actions"><button id="vt-done" class="primary">${NEXT}</button></div>
             </div>`;
           body.querySelector('#vt-done').addEventListener('click', () => this.closeModal());
         });
@@ -579,7 +627,7 @@ export class UI {
 
     const press = (key) => {
       if (open) return;
-      if (key === 'Borrar') typed = typed.slice(0, -1);
+      if (key === DELETE) typed = typed.slice(0, -1);
       else if (typed.length < LENGTH) typed += key;
       result.innerHTML = '';
       render();
@@ -587,7 +635,7 @@ export class UI {
       if (typed.length < LENGTH) return;
       if (!onCode(typed).ok) {
         this.play('error');
-        result.innerHTML = '<p>Código incorrecto. La vitrina sigue cerrada; puedes probar otra vez.</p>';
+        result.innerHTML = `<p>${t('Código incorrecto. La vitrina sigue cerrada; puedes probar otra vez.', 'Wrong code. The case stays locked; you can try again.')}</p>`;
         typed = '';
         render();
         return;
@@ -602,7 +650,7 @@ export class UI {
     // También se puede teclear en computadora
     const onKey = (event) => {
       if (/^[0-9]$/.test(event.key)) press(event.key);
-      else if (event.key === 'Backspace') press('Borrar');
+      else if (event.key === 'Backspace') press(DELETE);
     };
     window.addEventListener('keydown', onKey);
     this.cleanup = () => window.removeEventListener('keydown', onKey);
@@ -617,9 +665,9 @@ export class UI {
   openExit({ onBreak, onLeave }) {
     const STEP_MS = 2600;
     const WAIT_MS = 5200;
-    const body = this.showModal('Misión 5 · El último experimento', 'Puerta de salida', `
+    const body = this.showModal(t('Misión 5 · El último experimento', 'Mission 5 · The last experiment'), t('Puerta de salida', 'Exit door'), `
       ${EXIT_INTRO}
-      <figure class="lock-view" data-stage="intacto" aria-label="Vista de cerca de la cerradura">
+      <figure class="lock-view" data-stage="intacto" aria-label="${t('Vista de cerca de la cerradura', 'Close-up of the lock')}">
         <svg viewBox="0 0 240 215" role="img">
           <defs>
             <linearGradient id="lk-metal" gradientUnits="userSpaceOnUse" x1="60" y1="20" x2="192" y2="200">
@@ -655,16 +703,16 @@ export class UI {
         </svg>
         <figcaption></figcaption>
       </figure>
-      <div id="ex-actions" class="panel-actions"><button id="ex-use" class="primary">Usar el galio en la cerradura</button></div>
+      <div id="ex-actions" class="panel-actions"><button id="ex-use" class="primary">${t('Usar el galio en la cerradura', 'Use the gallium on the lock')}</button></div>
       <ol id="ex-steps" class="exit-steps"></ol>
       <div id="ex-result" role="status"></div>`);
 
     const CAPTIONS = {
-      intacto: 'La cerradura, de cerca.',
-      fundido: 'Galio (Ga) líquido.',
-      aplicado: 'El galio (Ga) moja el aluminio (Al).',
-      agrietando: 'El galio (Ga) se va colando en el metal…',
-      roto: 'Partida en dos.',
+      intacto: t('La cerradura, de cerca.', 'The lock, up close.'),
+      fundido: t('Galio (Ga) líquido.', 'Liquid gallium (Ga).'),
+      aplicado: t('El galio (Ga) moja el aluminio (Al).', 'The gallium (Ga) wets the aluminium (Al).'),
+      agrietando: t('El galio (Ga) se va colando en el metal…', 'The gallium (Ga) is seeping into the metal…'),
+      roto: t('Partida en dos.', 'Split in two.'),
     };
     const figure = body.querySelector('.lock-view');
     figure.style.setProperty('--wait', `${WAIT_MS}ms`);
@@ -681,7 +729,7 @@ export class UI {
       this.play('success');
       body.querySelector('#ex-result').innerHTML = `
         <div class="success">${MISSION_5_DONE}
-          <div class="panel-actions"><button id="ex-open" class="primary">Abrir la puerta</button></div>
+          <div class="panel-actions"><button id="ex-open" class="primary">${t('Abrir la puerta', 'Open the door')}</button></div>
         </div>`;
       body.querySelector('#ex-open').addEventListener('click', () => { this.closeModal(); onLeave(); });
       body.querySelector('#ex-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });

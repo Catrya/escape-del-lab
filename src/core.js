@@ -1,5 +1,6 @@
 // Reglas del juego. Sin Three.js ni DOM: se puede probar con `node --test`.
 import { START } from './lab.js';
+import { t } from './lang.js';
 import { NOTES, LINES, STEPS, ACIDS, VIALS, VIAL_TARGET } from './content.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, countRight } from './analysis.js';
 
@@ -166,12 +167,12 @@ export function phColor(ph) {
 
 /** Nombre del color, para que no dependa solo de distinguirlo a la vista. */
 export function phColorName(ph) {
-  if (ph <= 3) return 'rojo';
-  if (ph <= 4.5) return 'naranja';
-  if (ph < 6.5) return 'amarillo';
-  if (ph <= 7.5) return 'verde';
-  if (ph < 10) return 'azul';
-  return 'violeta';
+  if (ph <= 3) return t('rojo', 'red');
+  if (ph <= 4.5) return t('naranja', 'orange');
+  if (ph < 6.5) return t('amarillo', 'yellow');
+  if (ph <= 7.5) return t('verde', 'green');
+  if (ph < 10) return t('azul', 'blue');
+  return t('violeta', 'violet');
 }
 
 /** Añade una gota de 'acido' o de 'base' a la muestra i. Devuelve true si con ella se completa la misión. */

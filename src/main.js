@@ -6,6 +6,7 @@ import { Music } from './audio.js';
 import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES, ENDING } from './content.js';
 import { SECRETS } from './eggs.js';
+import { LANG, t, setLang } from './lang.js';
 import {
   SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep, hintLevel, moreHint,
   PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks, tryCode, takeVial, breakLock,
@@ -19,6 +20,7 @@ const RUN_FACTOR = 1.6;
 const TURN_SPEED = 1.9; // giro con las flechas, radianes por segundo
 const MAX_PITCH = 1.25;
 const AUTOSAVE_SECONDS = 5;
+const RESUME_KEY = 'escape-del-lab-reanudar'; // marca que se recargó para cambiar de idioma
 
 const canvas = $('world');
 const colliders = buildColliders();
@@ -37,7 +39,7 @@ let lastFrame = performance.now();
 
 const music = new Music();
 const ui = new UI({
-  onClose: () => { music.silence(); input.lockPointer(); updateCaptureHint(); },
+  onClose: () => { music.silence(); if (playing) input.lockPointer(); updateCaptureHint(); },
   play: (name) => music.play(name),
 });
 const input = new Input(canvas, {
@@ -59,7 +61,8 @@ function save() {
 
 // --- Partida -----------------------------------------------------------------
 
-function begin(saved) {
+/** lock: false cuando no viene de un clic (al volver de cambiar el idioma) y no se puede capturar el ratón. */
+function begin(saved, { lock = true } = {}) {
   state = saved || freshState();
   pos = [...state.pos];
   yaw = state.yaw;
@@ -72,7 +75,7 @@ function begin(saved) {
   $('hud').hidden = false;
   $('touch').hidden = !input.touch;
   refresh();
-  input.lockPointer();
+  if (lock) input.lockPointer();
   updateCaptureHint();
   if (!saved) ui.showLine(LINES.despertar);
 }
@@ -175,12 +178,39 @@ function clickSecret(x, y) {
 }
 
 function toggleMusic() {
-  $('btn-music').setAttribute('aria-pressed', String(music.toggle()));
+  music.toggle();
+  ui.refreshSettings();
 }
 
 function toggleSfx() {
-  $('btn-sfx').setAttribute('aria-pressed', String(music.toggleSfx()));
+  music.toggleSfx();
   music.play('ok'); // si se acaban de activar, se oye que funcionan
+  ui.refreshSettings();
+}
+
+/** Ajustes: sonido e idioma. Se abre con la tuerca, también desde la pantalla de inicio. */
+function openSettings() {
+  openWindow(() => ui.openSettings({
+    getSound: () => ({ music: music.enabled, sfx: music.sfxEnabled }),
+    onMusic: toggleMusic,
+    onSfx: toggleSfx,
+    onLanguage: (lang) => {
+      // El juego se recarga en el otro idioma; si había partida en curso, se retoma donde estaba
+      if (playing) { save(); try { sessionStorage.setItem(RESUME_KEY, '1'); } catch { /* se vuelve al inicio */ } }
+      setLang(lang);
+    },
+  }));
+}
+
+/** Los textos fijos de index.html están en español; aquí se cambian por su versión en inglés. */
+function applyLanguage() {
+  if (LANG !== 'en') return;
+  document.documentElement.lang = 'en';
+  for (const element of document.querySelectorAll('[data-en]')) element.innerHTML = element.dataset.en;
+  for (const element of document.querySelectorAll('[data-en-label]')) {
+    element.setAttribute('aria-label', element.dataset.enLabel);
+    if (element.title) element.title = element.dataset.enLabel;
+  }
 }
 
 function openNotebook() {
@@ -253,6 +283,7 @@ function frame(now) {
 // --- Arranque --------------------------------------------------------------------
 
 async function setup() {
+  applyLanguage();
   document.title = GAME_TITLE;
   $('game-title').textContent = GAME_TITLE;
 
@@ -269,7 +300,7 @@ async function setup() {
     world = new World(canvas);
   } catch (error) {
     $('fatal').hidden = false;
-    $('fatal').textContent = 'No se pudo iniciar el 3D. Hace falta un navegador con WebGL activado.';
+    $('fatal').textContent = t('No se pudo iniciar el 3D. Hace falta un navegador con WebGL activado.', 'Could not start the 3D view. A browser with WebGL enabled is required.');
     $('start').disabled = true;
     console.error(error);
     return;
@@ -278,7 +309,7 @@ async function setup() {
   const saved = readSave();
   if (saved) {
     $('continue').hidden = false;
-    $('start').textContent = 'Nueva partida';
+    $('start').textContent = t('Nueva partida', 'New game');
     $('start').classList.remove('primary');
   }
   $('continue').addEventListener('click', () => begin(readSave()));
@@ -289,10 +320,8 @@ async function setup() {
 
   $('btn-notebook').addEventListener('click', openNotebook);
   $('btn-hint').addEventListener('click', openHint);
-  $('btn-music').addEventListener('click', toggleMusic);
-  $('btn-music').setAttribute('aria-pressed', String(music.enabled));
-  $('btn-sfx').addEventListener('click', toggleSfx);
-  $('btn-sfx').setAttribute('aria-pressed', String(music.sfxEnabled));
+  $('btn-settings').addEventListener('click', openSettings);
+  $('title-settings').addEventListener('click', openSettings);
   $('use-btn').addEventListener('click', use);
   $('capture').addEventListener('click', () => input.lockPointer());
 
@@ -307,7 +336,11 @@ async function setup() {
   });
 
   window.addEventListener('keydown', (event) => {
-    if (!playing || event.repeat) return;
+    if (event.repeat) return;
+    if (!playing) { // en la pantalla de inicio solo puede estar abierta la ventana de ajustes
+      if (event.code === 'Escape' && ui.isOpen) ui.closeModal();
+      return;
+    }
     if (event.code === 'KeyM') { toggleMusic(); return; }
     if (event.code === 'KeyN') { toggleSfx(); return; }
     if (!$('ending').hidden) return;
@@ -326,13 +359,18 @@ async function setup() {
   // Con ?test=1 se exponen los controles para las pruebas automáticas.
   if (new URLSearchParams(location.search).has('test')) {
     window.__game = {
-      world, ui, input, music, begin, clickSecret, use, step, save, refresh,
+      world, ui, input, music, begin, clickSecret, openSettings, use, step, save, refresh,
       get state() { return state; },
       get target() { return target; },
       get pos() { return pos; },
       setPose(x, y, newYaw, newPitch = 0) { pos = [x, y]; yaw = newYaw; pitch = newPitch; step(0); },
     };
   }
+
+  // Si se recargó para cambiar de idioma en mitad de una partida, se vuelve a ella directamente
+  let resume = false;
+  try { resume = sessionStorage.getItem(RESUME_KEY) === '1'; sessionStorage.removeItem(RESUME_KEY); } catch { /* sin marca */ }
+  if (resume && saved) begin(saved, { lock: false });
 
   requestAnimationFrame(frame);
 }

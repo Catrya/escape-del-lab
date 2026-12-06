@@ -1,17 +1,18 @@
 // Los 118 elementos de la tabla periódica: datos y posición de cada casilla.
-// Sin dependencias: lo usan el cartel de la pared (decor.js) y la tabla en pantalla (ui.js).
+// Lo usan el cartel de la pared (decor.js) y la tabla en pantalla (ui.js).
+import { t } from './lang.js';
 
 export const CATEGORIES = {
-  nm: { name: 'no metal', color: '#cfe6c8' },
-  gn: { name: 'gas noble', color: '#cfdcf2' },
-  al: { name: 'metal alcalino', color: '#f4d2c2' },
-  at: { name: 'metal alcalinotérreo', color: '#f3e3bd' },
-  md: { name: 'metaloide', color: '#d6e3c0' },
-  ha: { name: 'halógeno', color: '#c9ecec' },
-  tr: { name: 'metal de transición', color: '#d7e2e8' },
-  om: { name: 'otro metal', color: '#c7d3dc' },
-  la: { name: 'lantánido', color: '#e7d9ee' },
-  ac: { name: 'actínido', color: '#eed3de' },
+  nm: { name: t('no metal', 'nonmetal'), color: '#cfe6c8' },
+  gn: { name: t('gas noble', 'noble gas'), color: '#cfdcf2' },
+  al: { name: t('metal alcalino', 'alkali metal'), color: '#f4d2c2' },
+  at: { name: t('metal alcalinotérreo', 'alkaline earth metal'), color: '#f3e3bd' },
+  md: { name: t('metaloide', 'metalloid'), color: '#d6e3c0' },
+  ha: { name: t('halógeno', 'halogen'), color: '#c9ecec' },
+  tr: { name: t('metal de transición', 'transition metal'), color: '#d7e2e8' },
+  om: { name: t('otro metal', 'other metal'), color: '#c7d3dc' },
+  la: { name: t('lantánido', 'lanthanide'), color: '#e7d9ee' },
+  ac: { name: t('actínido', 'actinide'), color: '#eed3de' },
 };
 
 // símbolo, nombre, masa atómica (entre paréntesis: isótopo más estable; vacío: sin valor fijo), tipo
@@ -37,28 +38,31 @@ Lr,Lawrencio,(266),ac|Rf,Rutherfordio,,tr|Db,Dubnio,,tr|Sg,Seaborgio,,tr|Bh,Bohr
 Ds,Darmstatio,,tr|Rg,Roentgenio,,tr|Cn,Copernicio,,tr|Nh,Nihonio,,om|Fl,Flerovio,,om|Mc,Moscovio,,om|Lv,Livermorio,,om|
 Ts,Teneso,,ha|Og,Oganesón,,gn`;
 
+// Los mismos 118, en inglés y en el mismo orden
+const NAMES_EN = 'Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminium Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Scandium Titanium Vanadium Chromium Manganese Iron Cobalt Nickel Copper Zinc Gallium Germanium Arsenic Selenium Bromine Krypton Rubidium Strontium Yttrium Zirconium Niobium Molybdenum Technetium Ruthenium Rhodium Palladium Silver Cadmium Indium Tin Antimony Tellurium Iodine Xenon Caesium Barium Lanthanum Cerium Praseodymium Neodymium Promethium Samarium Europium Gadolinium Terbium Dysprosium Holmium Erbium Thulium Ytterbium Lutetium Hafnium Tantalum Tungsten Rhenium Osmium Iridium Platinum Gold Mercury Thallium Lead Bismuth Polonium Astatine Radon Francium Radium Actinium Thorium Protactinium Uranium Neptunium Plutonium Americium Curium Berkelium Californium Einsteinium Fermium Mendelevium Nobelium Lawrencium Rutherfordium Dubnium Seaborgium Bohrium Hassium Meitnerium Darmstadtium Roentgenium Copernicium Nihonium Flerovium Moscovium Livermorium Tennessine Oganesson'.split(' ');
+
 const GASES = new Set('H He N O F Ne Cl Ar Kr Xe Rn'.split(' '));
 const LIQUIDS = new Set(['Br', 'Hg']);
 
 /** Estado a temperatura ambiente (25 °C). De los elementos creados en laboratorio no se sabe. */
 function stateOf(symbol, number) {
-  if (number >= 104) return 'desconocido (solo se han fabricado unos pocos átomos)';
+  if (number >= 104) return t('desconocido (solo se han fabricado unos pocos átomos)', 'unknown (only a few atoms have ever been made)');
   if (GASES.has(symbol)) return 'gas';
-  if (LIQUIDS.has(symbol)) return 'líquido';
-  return 'sólido';
+  if (LIQUIDS.has(symbol)) return t('líquido', 'liquid');
+  return t('sólido', 'solid');
 }
 
-/** Masa atómica escrita para leer, con coma decimal. */
+/** Masa atómica escrita para leer: con coma decimal en español y con punto en inglés. */
 function massText(mass) {
-  if (!mass) return 'sin valor fijo (no tiene isótopos estables)';
-  if (mass.startsWith('(')) return `${mass} u, la de su isótopo más estable`;
-  return `${mass.replace('.', ',')} u`;
+  if (!mass) return t('sin valor fijo (no tiene isótopos estables)', 'no fixed value (it has no stable isotopes)');
+  if (mass.startsWith('(')) return `${mass} u${t(', la de su isótopo más estable', ', that of its most stable isotope')}`;
+  return `${t(mass.replace('.', ','), mass)} u`;
 }
 
 export const ELEMENTS = DATA.replace(/\n/g, '').split('|').map((entry, i) => {
   const [symbol, name, mass, category] = entry.split(',');
   const number = i + 1;
-  return { number, symbol, name, mass: massText(mass), category, state: stateOf(symbol, number) };
+  return { number, symbol, name: t(name, NAMES_EN[i]), mass: massText(mass), category, state: stateOf(symbol, number) };
 });
 
 // --- Dónde va cada casilla: por filas, [grupo de inicio, símbolos] ----------------

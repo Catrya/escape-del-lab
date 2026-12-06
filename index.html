@@ -10,34 +10,35 @@
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
-  <canvas id="world" aria-label="Laboratorio en 3D"></canvas>
+  <canvas id="world" aria-label="Laboratorio en 3D" data-en-label="3D laboratory"></canvas>
 
   <!-- Pantalla de inicio -->
   <main id="title" class="screen">
+    <button id="title-settings" class="gear-button" aria-label="Ajustes" title="Ajustes" data-en-label="Settings"><svg class="gear" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
     <div class="title-box">
-      <p class="eyebrow">Una aventura de química</p>
+      <p class="eyebrow" data-en="A chemistry adventure">Una aventura de química</p>
       <h1 id="game-title">Escape del lab</h1>
-      <p class="lead">Despiertas encerrado en un laboratorio. Nadie va a abrirte: tendrás que salir usando lo que hay dentro.</p>
+      <p class="lead" data-en="You wake up locked in a laboratory. Nobody is coming to let you out: you will have to get out using what is inside.">Despiertas encerrado en un laboratorio. Nadie va a abrirte: tendrás que salir usando lo que hay dentro.</p>
       <div class="title-actions">
-        <button id="continue" class="primary" hidden>Continuar</button>
-        <button id="start" class="primary">Empezar</button>
+        <button id="continue" class="primary" data-en="Continue" hidden>Continuar</button>
+        <button id="start" class="primary" data-en="Start">Empezar</button>
       </div>
       <ul class="controls desktop-only">
-        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> caminar</li>
-        <li><b>Ratón</b> mirar</li>
-        <li><kbd>E</kbd> usar o examinar</li>
-        <li><kbd>C</kbd> cuaderno</li>
-        <li><kbd>P</kbd> pista</li>
-        <li><kbd>M</kbd> música</li>
-        <li><kbd>N</kbd> efectos de sonido</li>
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-en="walk">caminar</span></li>
+        <li data-en="<b>Mouse</b> look"><b>Ratón</b> mirar</li>
+        <li><kbd>E</kbd> <span data-en="use or examine">usar o examinar</span></li>
+        <li><kbd>C</kbd> <span data-en="notebook">cuaderno</span></li>
+        <li><kbd>P</kbd> <span data-en="hint">pista</span></li>
+        <li><kbd>M</kbd> <span data-en="music">música</span></li>
+        <li><kbd>N</kbd> <span data-en="sound effects">efectos de sonido</span></li>
       </ul>
       <ul class="controls touch-only">
-        <li>Círculo izquierdo: caminar</li>
-        <li>Arrastrar la pantalla: mirar</li>
-        <li>Botón «Usar»: examinar lo que tienes delante</li>
+        <li data-en="Left circle: walk">Círculo izquierdo: caminar</li>
+        <li data-en="Drag the screen: look">Arrastrar la pantalla: mirar</li>
+        <li data-en="“Use” button: examine what is in front of you">Botón «Usar»: examinar lo que tienes delante</li>
       </ul>
-      <p class="real-note" id="real-note"><b>La química de este juego es real:</b> todo lo que verás ocurre así en un laboratorio. No lo repitas en casa.</p>
-      <p class="micro">No hace falta saber química. La partida se guarda sola en este navegador.</p>
+      <p class="real-note" id="real-note" data-en="<b>The chemistry in this game is real:</b> everything you will see happens this way in a laboratory. Do not try it at home."><b>La química de este juego es real:</b> todo lo que verás ocurre así en un laboratorio. No lo repitas en casa.</p>
+      <p class="micro" data-en="No chemistry knowledge needed. Your game is saved automatically in this browser.">No hace falta saber química. La partida se guarda sola en este navegador.</p>
       <p id="fatal" role="alert" hidden></p>
     </div>
   </main>
@@ -45,12 +46,12 @@
   <!-- Final -->
   <main id="ending" class="screen" hidden>
     <div class="title-box">
-      <p class="eyebrow">Fin</p>
-      <h1>Has escapado</h1>
+      <p class="eyebrow" data-en="The end">Fin</p>
+      <h1 data-en="You escaped">Has escapado</h1>
       <div class="lead" id="ending-text"></div>
       <div class="title-actions">
-        <button id="ending-explore">Seguir recorriendo el laboratorio</button>
-        <button id="ending-restart" class="primary">Jugar de nuevo</button>
+        <button id="ending-explore" data-en="Keep exploring the laboratory">Seguir recorriendo el laboratorio</button>
+        <button id="ending-restart" class="primary" data-en="Play again">Jugar de nuevo</button>
       </div>
     </div>
   </main>
@@ -62,16 +63,15 @@
       <p id="objective"></p>
     </section>
     <nav class="hud-buttons">
-      <button id="btn-notebook"><kbd class="desktop-only">C</kbd> Cuaderno <span id="note-count" class="badge">0</span></button>
-      <button id="btn-hint"><kbd class="desktop-only">P</kbd> Pista</button>
-      <button id="btn-music" class="sound-toggle" aria-pressed="true" aria-label="Música" title="Música"><kbd class="desktop-only">M</kbd> <span class="note">♪</span></button>
-      <button id="btn-sfx" class="sound-toggle" aria-pressed="true" aria-label="Efectos de sonido" title="Efectos de sonido"><kbd class="desktop-only">N</kbd> <svg class="note" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button id="btn-notebook"><kbd class="desktop-only">C</kbd> <span data-en="Notebook">Cuaderno</span> <span id="note-count" class="badge">0</span></button>
+      <button id="btn-hint"><kbd class="desktop-only">P</kbd> <span data-en="Hint">Pista</span></button>
+      <button id="btn-settings" class="gear-button" aria-label="Ajustes" title="Ajustes" data-en-label="Settings"><svg class="gear" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
     </nav>
     <p id="room"></p>
     <div id="crosshair"></div>
     <p id="subtitle" role="status" hidden></p>
     <div id="prompt" hidden><kbd>E</kbd> <span></span></div>
-    <button id="capture" hidden>Haz clic para mirar con el ratón</button>
+    <button id="capture" data-en="Click to look around with the mouse" hidden>Haz clic para mirar con el ratón</button>
 
     <div id="touch" hidden>
       <div id="joystick"><i></i></div>
@@ -87,7 +87,7 @@
           <p class="eyebrow" id="modal-tag"></p>
           <h2 id="modal-title"></h2>
         </div>
-        <button id="modal-close" aria-label="Cerrar">×</button>
+        <button id="modal-close" aria-label="Cerrar" data-en-label="Close">×</button>
       </header>
       <div id="modal-body"></div>
     </section>

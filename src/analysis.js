@@ -1,17 +1,18 @@
 // Misión 4: la química de los cinco frascos sin etiqueta.
 // Todo sale de una sola tabla de reacciones reales (REACTIONS): los resultados que
 // muestra el terminal, la comprobación y las pruebas de que la solución es única.
-// Este archivo no depende de ningún otro.
+// Solo depende del idioma (lang.js).
+import { t } from './lang.js';
 
 export const FLASKS = ['A', 'B', 'C', 'D', 'E'];
 
 // Las cinco sustancias, todas incoloras en disolución.
 export const SUBSTANCES = [
-  { id: 'KI', name: 'Yoduro de potasio', formula: 'KI' },
-  { id: 'Pb', name: 'Nitrato de plomo', formula: 'Pb(NO₃)₂' },
-  { id: 'NaOH', name: 'Hidróxido de sodio', formula: 'NaOH' },
-  { id: 'Na2CO3', name: 'Carbonato de sodio', formula: 'Na₂CO₃' },
-  { id: 'HCl', name: 'Ácido clorhídrico', formula: 'HCl' },
+  { id: 'KI', name: t('Yoduro de potasio', 'Potassium iodide'), formula: 'KI' },
+  { id: 'Pb', name: t('Nitrato de plomo', 'Lead nitrate'), formula: 'Pb(NO₃)₂' },
+  { id: 'NaOH', name: t('Hidróxido de sodio', 'Sodium hydroxide'), formula: 'NaOH' },
+  { id: 'Na2CO3', name: t('Carbonato de sodio', 'Sodium carbonate'), formula: 'Na₂CO₃' },
+  { id: 'HCl', name: t('Ácido clorhídrico', 'Hydrochloric acid'), formula: 'HCl' },
 ];
 
 // El reactivo de prueba que el jugador preparó en la misión 3.
@@ -31,14 +32,14 @@ export const TESTS = [
 
 // Lo que se ve al mezclar. color = muestra de color que acompaña al texto.
 export const OBSERVATIONS = {
-  nada: { text: 'sin cambio a la vista', color: 'transparent' },
-  tibio: { text: 'sin cambio a la vista; el tubo se entibia', color: 'transparent' },
-  burbujas: { text: 'burbujas de gas', color: '#dfeff5' },
-  blanco: { text: 'sólido blanco', color: '#f2f2ee' },
-  amarillo: { text: 'sólido amarillo pollito', color: '#f6d22e' },
-  marron: { text: 'la mezcla se vuelve marrón y turbia', color: '#7a4a22' },
-  'azul-palido': { text: 'sólido azul pálido', color: '#9fd0ea' },
-  'azul-verdoso': { text: 'sólido azul verdoso', color: '#5fb7a8' },
+  nada: { text: t('sin cambio a la vista', 'no visible change'), color: 'transparent' },
+  tibio: { text: t('sin cambio a la vista; el tubo se entibia', 'no visible change; the tube gets warm'), color: 'transparent' },
+  burbujas: { text: t('burbujas de gas', 'gas bubbles'), color: '#dfeff5' },
+  blanco: { text: t('sólido blanco', 'white solid'), color: '#f2f2ee' },
+  amarillo: { text: t('sólido amarillo pollito', 'chick-yellow solid'), color: '#f6d22e' },
+  marron: { text: t('la mezcla se vuelve marrón y turbia', 'the mixture turns brown and cloudy'), color: '#7a4a22' },
+  'azul-palido': { text: t('sólido azul pálido', 'pale blue solid'), color: '#9fd0ea' },
+  'azul-verdoso': { text: t('sólido azul verdoso', 'blue-green solid'), color: '#5fb7a8' },
 };
 
 const pairKey = (a, b) => [a, b].sort().join('+');
@@ -102,18 +103,23 @@ export function candidatesHtml() {
 }
 
 export function resultsHtml() {
-  const label = (x) => (x === REAGENT ? 'sulfato de cobre (CuSO₄)' : `Frasco ${x}`);
+  const label = (x) => (x === REAGENT ? t('sulfato de cobre (CuSO₄)', 'copper sulfate (CuSO₄)') : `${t('Frasco', 'Flask')} ${x}`);
   const rows = testResults().map((t) => row(`${label(t.a)} + ${label(t.b)}`, t.result)).join('');
   return `<table class="ref results">${rows}</table>`;
 }
 
 // Por qué cada frasco es lo que es, en una frase.
 const REASONS = {
-  Na2CO3: 'con el sulfato de cobre (CuSO₄) dio un sólido azul verdoso, carbonato de cobre (CuCO₃), y burbujeó con el ácido.',
-  KI: 'se puso marrón con el sulfato de cobre (CuSO₄) por el yoduro de cobre (CuI), y con el plomo dio el sólido amarillo pollito, yoduro de plomo (PbI₂).',
-  HCl: 'fue el único que no cambió con el sulfato de cobre (CuSO₄), y el que hizo burbujear al carbonato: el gas es dióxido de carbono (CO₂).',
-  Pb: 'dio un sólido blanco con el sulfato de cobre (CuSO₄), sulfato de plomo (PbSO₄), y el amarillo pollito con el yoduro, yoduro de plomo (PbI₂).',
-  NaOH: 'dio un sólido azul pálido con el sulfato de cobre (CuSO₄): hidróxido de cobre, Cu(OH)₂, el mismo de la misión anterior.',
+  Na2CO3: t('con el sulfato de cobre (CuSO₄) dio un sólido azul verdoso, carbonato de cobre (CuCO₃), y burbujeó con el ácido.',
+    'with copper sulfate (CuSO₄) it gave a blue-green solid, copper carbonate (CuCO₃), and it bubbled with the acid.'),
+  KI: t('se puso marrón con el sulfato de cobre (CuSO₄) por el yoduro de cobre (CuI), y con el plomo dio el sólido amarillo pollito, yoduro de plomo (PbI₂).',
+    'it turned brown with copper sulfate (CuSO₄) because of copper iodide (CuI), and with the lead it gave the chick-yellow solid, lead iodide (PbI₂).'),
+  HCl: t('fue el único que no cambió con el sulfato de cobre (CuSO₄), y el que hizo burbujear al carbonato: el gas es dióxido de carbono (CO₂).',
+    'it was the only one that did not change with copper sulfate (CuSO₄), and the one that made the carbonate bubble: the gas is carbon dioxide (CO₂).'),
+  Pb: t('dio un sólido blanco con el sulfato de cobre (CuSO₄), sulfato de plomo (PbSO₄), y el amarillo pollito con el yoduro, yoduro de plomo (PbI₂).',
+    'it gave a white solid with copper sulfate (CuSO₄), lead sulfate (PbSO₄), and the chick yellow with the iodide, lead iodide (PbI₂).'),
+  NaOH: t('dio un sólido azul pálido con el sulfato de cobre (CuSO₄): hidróxido de cobre, Cu(OH)₂, el mismo de la misión anterior.',
+    'it gave a pale blue solid with copper sulfate (CuSO₄): copper hydroxide, Cu(OH)₂, the same one as in the previous mission.'),
 };
 
 export function explanationHtml() {

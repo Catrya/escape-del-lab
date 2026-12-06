@@ -708,3 +708,53 @@ test('las notas largas muestran lo imprescindible y dejan el resto en «Leer má
   // A la vista quedan como mucho unas tres líneas
   for (const html of [ph, sal, IONS_EXPLAINED]) assert.ok(visible(html).length < 330, `${visible(html).length} caracteres`);
 });
+
+// --- Idiomas -------------------------------------------------------------------------
+
+test('inglés: los textos tienen la misma forma que en español', async () => {
+  const es = await import('../src/content.es.js');
+  const en = await import('../src/content.en.js');
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(es).sort());
+  assert.deepEqual(Object.keys(en.NOTES), Object.keys(es.NOTES));
+  assert.deepEqual(Object.keys(en.LINES), Object.keys(es.LINES));
+  assert.equal(en.STEPS.length, es.STEPS.length);
+  en.STEPS.forEach((step, i) => {
+    assert.equal(String(step.when), String(es.STEPS[i].when), `paso ${i}`);
+    assert.equal(step.hints.length, es.STEPS[i].hints.length, `ayudas del paso ${i}`);
+  });
+  const data = (list, text) => list.map((item) => Object.fromEntries(Object.entries(item).filter(([key]) => !text.includes(key))));
+  assert.deepEqual(data(en.ACIDS, ['name', 'result']), data(es.ACIDS, ['name', 'result']));
+  assert.deepEqual(data(en.VIALS, ['name', 'wrong']), data(es.VIALS, ['name', 'wrong']));
+  assert.deepEqual(data(en.EXIT_STEPS, ['text']), data(es.EXIT_STEPS, ['text']));
+  assert.deepEqual(en.MIX_SIGNALS.map((row) => [row[0], row[3]]), es.MIX_SIGNALS.map((row) => [row[0], row[3]]));
+  assert.equal(en.VIAL_TARGET, es.VIAL_TARGET);
+  // Mismas fórmulas en cada nota y en cada ayuda
+  const formulas = (text) => (text.match(/[A-Z][A-Za-z()]*[₀-₉⁺⁻²³·][A-Za-z0-9()₀-₉⁺⁻²³·]*/g) || []).sort();
+  for (const id of Object.keys(es.NOTES)) assert.deepEqual(formulas(en.NOTES[id].html), formulas(es.NOTES[id].html), `nota ${id}`);
+  en.STEPS.forEach((step, i) => assert.deepEqual(formulas(step.hints.join(' ')), formulas(es.STEPS[i].hints.join(' ')), `paso ${i}`));
+  // Y los mismos «Leer más»
+  for (const id of Object.keys(es.NOTES)) assert.equal(en.NOTES[id].html.split('<details').length, es.NOTES[id].html.split('<details').length);
+  assert.match(en.NOTES['ficha-galio'].html, /29\.76 °C/);
+  assert.match(en.TABLE_HTML, /chick-yellow/);
+});
+
+test('inglés: con el idioma en inglés no queda texto en español', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const script = `
+    Object.defineProperty(globalThis, 'localStorage', { value: { getItem: () => 'en' }, configurable: true });
+    const [content, lab, analysis, elements, eggs, core, signs] = await Promise.all(
+      ['content', 'lab', 'analysis', 'elements', 'eggs', 'core', 'signs'].map((name) => import('./src/' + name + '.js')));
+    console.log(JSON.stringify({
+      title: content.GAME_TITLE,
+      text: JSON.stringify([content, lab.ROOMS, lab.INTERACTABLES.map((i) => [i.label, i.verb]), analysis.SUBSTANCES, analysis.OBSERVATIONS,
+        analysis.candidatesHtml(), analysis.resultsHtml(), analysis.explanationHtml(), elements.ELEMENTS, elements.CATEGORIES, eggs.SECRETS, eggs.STICKY_119,
+        [1, 4, 5, 7, 9, 12].map(core.phColorName)]),
+      signs: ['SALIDA', 'ALMACÉN', 'SALA DE ANÁLISIS', 'ÁCIDOS', 'Cu(OH)₂'].map(signs.tr),
+      gallium: elements.ELEMENTS[30],
+    }));`;
+  const out = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }));
+  assert.equal(out.title, 'Escape the Lab');
+  assert.doesNotMatch(out.text, /[áéíóúñ¿¡«»]/);
+  assert.deepEqual(out.signs, ['EXIT', 'STOREROOM', 'ANALYSIS ROOM', 'ACIDS', 'Cu(OH)₂']);
+  assert.deepEqual([out.gallium.name, out.gallium.mass, out.gallium.state], ['Gallium', '69.723 u', 'solid']);
+});

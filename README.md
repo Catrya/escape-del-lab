@@ -90,3 +90,16 @@ explica antes que los iones quedan libres al disolverse y se combinan al
 mezclar, con un ejemplo que no destripa la solución (cloruro de plata).
 
 Three.js 0.170 está en `vendor/` con su licencia MIT.
+
+## Idiomas
+
+El juego está en español y en inglés. Se cambia en Ajustes (la tuerca, arriba a la
+derecha, también en la pantalla de inicio); al cambiarlo la página se recarga y la
+partida sigue donde estaba.
+
+- `src/lang.js`: idioma elegido y la función `t('español', 'English')`.
+- `src/content.es.js` y `src/content.en.js`: notas, pistas y mensajes. Tienen la misma
+  forma; `src/content.js` entrega el del idioma elegido. Al cambiar un texto hay que
+  cambiarlo en los dos.
+- `src/signs.js`: traducción de los rótulos y carteles pintados en el 3D.
+- El resto (ventanas, tabla periódica, etiquetas) usa `t()` en su sitio.

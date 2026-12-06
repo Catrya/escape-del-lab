@@ -1,6 +1,7 @@
 // Plano del laboratorio. Todo en metros, visto desde arriba:
 // x crece hacia el este, y hacia el norte, z es la altura.
 // Este archivo solo contiene datos y geometría 2D; no depende de Three.js.
+import { t } from './lang.js';
 
 export const WALL_HEIGHT = 3;
 export const WALL_THICKNESS = 0.2;
@@ -10,9 +11,9 @@ export const START = { pos: [1.3, 4.6], yaw: -Math.PI / 2 }; // mirando al este
 
 // Salas: rect = [x1, y1, x2, y2]
 export const ROOMS = [
-  { id: 'lab', name: 'Laboratorio principal', rect: [0, 0, 10, 8] },
-  { id: 'analisis', name: 'Sala de análisis', rect: [10, 4, 14, 8] },
-  { id: 'almacen', name: 'Almacén', rect: [10, 0, 14, 4] },
+  { id: 'lab', name: t('Laboratorio principal', 'Main laboratory'), rect: [0, 0, 10, 8] },
+  { id: 'analisis', name: t('Sala de análisis', 'Analysis room'), rect: [10, 4, 14, 8] },
+  { id: 'almacen', name: t('Almacén', 'Storeroom'), rect: [10, 0, 14, 4] },
 ];
 
 // Tramos de pared [x1, y1, x2, y2], ya cortados donde hay un paso.
@@ -56,20 +57,20 @@ export const FURNITURE = [
 // Objetos con los que se puede interactuar. x, y = posición; z = altura del objeto.
 // "prop" indica qué dibuja world.js en ese punto; "face" hacia dónde mira si va en una pared.
 export const INTERACTABLES = [
-  { id: 'puerta', face: 'north', prop: 'pantalla', room: 'lab', x: 5.95, y: 0.12, z: 1.35, label: 'Pantalla de la puerta', verb: 'Examinar' },
-  { id: 'inventario', face: 'west', prop: 'portapapeles', room: 'lab', x: 9.88, y: 4, z: 1.45, label: 'Inventario de reactivos', verb: 'Leer' },
-  { id: 'tabla-periodica', prop: null, room: 'lab', x: 2.25, y: 0.12, z: 1.55, label: 'Tabla periódica', verb: 'Consultar' },
-  { id: 'papel', prop: 'papel', room: 'lab', x: 0.8, y: 5.65, z: 0.77, label: 'Papel en blanco', verb: 'Recoger' },
-  { id: 'nota-limon', prop: 'nota', room: 'lab', x: 1.35, y: 5.7, z: 0.77, label: 'Nota manuscrita', verb: 'Leer' },
-  { id: 'placa', prop: 'placa', room: 'lab', x: 2.6, y: 7.6, z: 0.9, label: 'Placa calefactora', verb: 'Usar' },
-  { id: 'nota-ph', prop: 'nota', room: 'lab', x: 3.85, y: 4, z: 0.9, label: 'Nota sobre las muestras', verb: 'Leer' },
-  { id: 'muestras', prop: 'frascos-ph', room: 'lab', x: 5.2, y: 4, z: 0.9, label: 'Cinco muestras', verb: 'Usar' },
-  { id: 'armario-acidos', prop: null, room: 'lab', x: 0.62, y: 3.15, z: 1.3, label: 'Armario de ácidos', verb: 'Examinar' },
-  { id: 'nota-sal', prop: 'nota', room: 'lab', x: 6.35, y: 7.6, z: 0.9, label: 'Nota sobre la sal azul', verb: 'Leer' },
-  { id: 'cobre', prop: 'frasco-cobre', room: 'lab', x: 7, y: 7.6, z: 0.9, label: 'Frasco de hidróxido de cobre', verb: 'Usar' },
-  { id: 'frascos-ae', prop: 'frascos-ae', room: 'analisis', x: 12, y: 7.6, z: 0.9, label: 'Frascos A–E y su lista', verb: 'Examinar' },
-  { id: 'terminal', face: 'west', prop: 'terminal', room: 'analisis', x: 13.5, y: 6, z: 0.76, label: 'Terminal de análisis', verb: 'Usar' },
-  { id: 'vitrina', prop: null, room: 'almacen', x: 13.33, y: 2, z: 1.2, label: 'Vitrina de reactivos', verb: 'Examinar' },
+  { id: 'puerta', face: 'north', prop: 'pantalla', room: 'lab', x: 5.95, y: 0.12, z: 1.35, label: t('Pantalla de la puerta', 'Door screen'), verb: t('Examinar', 'Examine') },
+  { id: 'inventario', face: 'west', prop: 'portapapeles', room: 'lab', x: 9.88, y: 4, z: 1.45, label: t('Inventario de reactivos', 'Reagent inventory'), verb: t('Leer', 'Read') },
+  { id: 'tabla-periodica', prop: null, room: 'lab', x: 2.25, y: 0.12, z: 1.55, label: t('Tabla periódica', 'Periodic table'), verb: t('Consultar', 'Look up') },
+  { id: 'papel', prop: 'papel', room: 'lab', x: 0.8, y: 5.65, z: 0.77, label: t('Papel en blanco', 'Blank paper'), verb: t('Recoger', 'Pick up') },
+  { id: 'nota-limon', prop: 'nota', room: 'lab', x: 1.35, y: 5.7, z: 0.77, label: t('Nota manuscrita', 'Handwritten note'), verb: t('Leer', 'Read') },
+  { id: 'placa', prop: 'placa', room: 'lab', x: 2.6, y: 7.6, z: 0.9, label: t('Placa calefactora', 'Hot plate'), verb: t('Usar', 'Use') },
+  { id: 'nota-ph', prop: 'nota', room: 'lab', x: 3.85, y: 4, z: 0.9, label: t('Nota sobre las muestras', 'Note about the samples'), verb: t('Leer', 'Read') },
+  { id: 'muestras', prop: 'frascos-ph', room: 'lab', x: 5.2, y: 4, z: 0.9, label: t('Cinco muestras', 'Five samples'), verb: t('Usar', 'Use') },
+  { id: 'armario-acidos', prop: null, room: 'lab', x: 0.62, y: 3.15, z: 1.3, label: t('Armario de ácidos', 'Acid cabinet'), verb: t('Examinar', 'Examine') },
+  { id: 'nota-sal', prop: 'nota', room: 'lab', x: 6.35, y: 7.6, z: 0.9, label: t('Nota sobre la sal azul', 'Note about the blue salt'), verb: t('Leer', 'Read') },
+  { id: 'cobre', prop: 'frasco-cobre', room: 'lab', x: 7, y: 7.6, z: 0.9, label: t('Frasco de hidróxido de cobre', 'Jar of copper hydroxide'), verb: t('Usar', 'Use') },
+  { id: 'frascos-ae', prop: 'frascos-ae', room: 'analisis', x: 12, y: 7.6, z: 0.9, label: t('Frascos A–E y su lista', 'Flasks A–E and their list'), verb: t('Examinar', 'Examine') },
+  { id: 'terminal', face: 'west', prop: 'terminal', room: 'analisis', x: 13.5, y: 6, z: 0.76, label: t('Terminal de análisis', 'Analysis terminal'), verb: t('Usar', 'Use') },
+  { id: 'vitrina', prop: null, room: 'almacen', x: 13.33, y: 2, z: 1.2, label: t('Vitrina de reactivos', 'Reagent case'), verb: t('Examinar', 'Examine') },
 ];
 
 // ---------------------------------------------------------------------------

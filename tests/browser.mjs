@@ -80,7 +80,7 @@ async function main() {
     await send('Page.navigate', { url: URL });
     for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
     assert.equal(await evaluate('!!window.__game'), true, 'el juego carga');
-    assert.match(await text('real-note'), /La química de este juego es real[\s\S]*No lo repitas en casa/);
+    assert.match(await text('real-note'), /La química de este juego es real[\s\S]*No lo repitas en casa|The chemistry in this game is real[\s\S]*Do not try it at home/);
   };
   const text = (id) => evaluate(`document.getElementById('${id}').textContent`);
   const hidden = (id) => evaluate(`document.getElementById('${id}').hidden`);
@@ -115,25 +115,32 @@ async function main() {
   assert.equal(await evaluate(`document.fonts.check('30px "Comic Relief"') && [...document.fonts].some((f) => f.family.includes('Comic Relief') && f.status === 'loaded')`), true);
   assert.match(await evaluate(`getComputedStyle(Object.assign(document.body.appendChild(document.createElement('i')), { className: 'hand' })).fontFamily`), /Comic Sans MS.*Comic Relief/);
 
-  // Música de fondo: arranca al empezar, se silencia con M o con su botón y se recuerda
+  // Ajustes (la tuerca): música y efectos por separado, también con las teclas M y N, y se recuerdan
+  const checked = (id) => evaluate(`document.getElementById('${id}').getAttribute('aria-checked')`);
   assert.equal(await evaluate('__game.music.started && __game.music.enabled'), true);
-  assert.equal(await evaluate(`document.getElementById('btn-music').getAttribute('aria-pressed')`), 'true');
-  await key('KeyM');
+  assert.equal(await evaluate(`!document.getElementById('btn-music') && !document.getElementById('btn-sfx')`), true, 'el sonido ya no tiene botones sueltos');
+  await evaluate(`document.getElementById('btn-settings').click()`);
+  assert.equal(await text('modal-title'), 'Ajustes');
+  assert.deepEqual([await checked('set-music'), await checked('set-sfx')], ['true', 'true']);
+  assert.equal(await evaluate(`document.querySelector('[data-lang="es"]').getAttribute('aria-pressed')`), 'true');
+  await shot('02a-ajustes');
+  await evaluate(`document.getElementById('set-music').click()`);
   assert.equal(await evaluate('__game.music.enabled'), false);
-  assert.equal(await evaluate(`document.getElementById('btn-music').getAttribute('aria-pressed')`), 'false');
+  assert.equal(await checked('set-music'), 'false');
   assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-musica')`), 'off');
-  await evaluate(`document.getElementById('btn-music').click()`);
+  await key('KeyM');
   assert.equal(await evaluate('__game.music.enabled'), true);
+  assert.equal(await checked('set-music'), 'true', 'la tecla M también mueve el interruptor');
   assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-musica')`), 'on');
-  // Los efectos tienen su propio botón y tecla, aparte de la música
-  await key('KeyN');
+  await evaluate(`document.getElementById('set-sfx').click()`);
   assert.equal(await evaluate('__game.music.sfxEnabled'), false);
   assert.equal(await evaluate('__game.music.enabled'), true, 'la música no cambia');
-  assert.equal(await evaluate(`document.getElementById('btn-sfx').getAttribute('aria-pressed')`), 'false');
+  assert.equal(await checked('set-sfx'), 'false');
   assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-efectos')`), 'off');
-  await shot('02a-sonido-botones');
-  await evaluate(`document.getElementById('btn-sfx').click()`);
+  await key('KeyN');
   assert.equal(await evaluate('__game.music.sfxEnabled'), true);
+  await key('Escape');
+  assert.equal(await evaluate('__game.ui.isOpen'), false);
   await delay(1200);
   assert.ok(await evaluate('__game.music.chordIndex >= 1 || __game.music.ctx.state !== "running"'), 'la música programa acordes');
   // Todos los efectos que usa el juego existen y suenan sin errores
@@ -683,6 +690,77 @@ async function main() {
   await send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 2, mobile: true });
   await delay(300);
   await shot('20-movil-horizontal');
+
+  // --- Inglés: se cambia en Ajustes, el juego se recarga y la partida sigue donde estaba
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  const SPANISH = /[áéíóúñ¿¡«»]/;
+  const switchTo = async (lang) => {
+    await evaluate(`document.getElementById('btn-settings').click()`);
+    await evaluate(`document.querySelector('[data-lang="${lang}"]').click()`);
+    for (let i = 0; i < 80 && !(await evaluate(`!!window.__game && document.readyState === 'complete' && localStorage.getItem('escape-del-lab-idioma') === '${lang}' && !document.getElementById('hud').hidden`).catch(() => false)); i++) await delay(250);
+  };
+  // Con todas las notas en el cuaderno, para poder repasarlas una a una en inglés
+  await evaluate(`(async () => { const { NOTES } = await import('./src/content.js'); __game.state.notes = Object.keys(NOTES); __game.save(); })()`);
+  const notesBefore = await evaluate('__game.state.notes.length');
+  await switchTo('en');
+  assert.equal(await evaluate('document.documentElement.lang'), 'en');
+  assert.equal(await evaluate('document.title'), 'Escape the Lab');
+  assert.equal(await hidden('title'), true, 'la partida se retoma sola');
+  assert.equal(await evaluate('__game.state.notes.length'), notesBefore, 'con todo lo que se llevaba');
+  assert.doesNotMatch(await text('objective') + (await text('mission')), SPANISH);
+  assert.match(await text('objective'), /gallium|exit door|laboratory/);
+  assert.match(await text('btn-notebook'), /Notebook/);
+  assert.match(await text('btn-hint'), /Hint/);
+  await evaluate('__game.setPose(5, 2.6, Math.PI, 0.25)');
+  assert.equal(await text('room'), 'Main laboratory');
+  await delay(200);
+  await shot('80-ingles-salida');
+  await evaluate('__game.setPose(5.6, 1.2, Math.atan2(-(5.95 - 5.6), 0.12 - 1.2))');
+  assert.equal(await text('prompt'), 'E Examine: Door screen');
+  await evaluate('__game.setPose(8.2, 4, -Math.PI / 2, 0.2)');
+  await delay(200);
+  await shot('81-ingles-pasos');
+  await evaluate('__game.setPose(1.9, 6.59, Math.PI / 2, 0.15)');
+  await delay(200);
+  await shot('82-ingles-pizarra');
+  // El cuaderno entero, nota por nota, sin restos de español
+  await key('KeyC');
+  assert.equal(await text('modal-tag'), 'Research notebook');
+  for (const id of await evaluate('__game.state.notes')) {
+    await evaluate(`document.querySelector('[data-note="${id}"]').click()`);
+    assert.doesNotMatch(await text('modal'), SPANISH, `nota ${id}`);
+  }
+  await evaluate(`document.querySelector('[data-note="tabla"]').click()`);
+  assert.match(await text('modal-body'), /PbI₂ \(lead iodide\)chick-yellow solid/);
+  await shot('83-ingles-cuaderno');
+  await key('Escape');
+  await key('KeyP');
+  assert.equal(await text('modal-tag'), 'Hint');
+  assert.doesNotMatch(await text('modal'), SPANISH);
+  await key('Escape');
+  await evaluate('__game.setPose(2.25, 1.6, Math.PI)');
+  await key('KeyE');
+  assert.equal(await text('modal-title'), 'Periodic table of the elements');
+  await evaluate(`document.querySelector('.element[data-number="31"]').click()`);
+  assert.match(await text('pt-detail'), /Gallium[\s\S]*69\.723 u[\s\S]*other metal[\s\S]*solid/);
+  assert.doesNotMatch(await text('modal'), SPANISH);
+  await key('Escape');
+  await evaluate(`document.getElementById('btn-settings').click()`);
+  assert.equal(await text('modal-title'), 'Settings');
+  assert.equal(await evaluate(`document.querySelector('[data-lang="en"]').getAttribute('aria-pressed')`), 'true');
+  await shot('84-ingles-ajustes');
+  await key('Escape');
+  // La pantalla de inicio también sale en inglés y tiene su tuerca
+  await load();
+  assert.equal(await text('game-title'), 'Escape the Lab');
+  assert.doesNotMatch(await text('title'), SPANISH);
+  await shot('85-ingles-inicio');
+  await evaluate(`document.getElementById('title-settings').click()`);
+  assert.equal(await text('modal-title'), 'Settings');
+  await evaluate(`document.querySelector('[data-lang="es"]').click()`);
+  for (let i = 0; i < 80 && !(await evaluate(`!!window.__game && document.readyState === 'complete' && localStorage.getItem('escape-del-lab-idioma') === 'es'`).catch(() => false)); i++) await delay(250);
+  assert.equal(await text('game-title'), 'Escape del lab');
+  assert.equal(await hidden('title'), false, 'desde el inicio se vuelve al inicio');
 
   assert.deepEqual(errors, [], 'sin errores en la consola');
   console.log('Prueba de navegador: todo correcto. Capturas en tests/artifacts/');
