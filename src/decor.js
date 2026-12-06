@@ -138,7 +138,7 @@ export function buildDecor(kit) {
       g.translate(x, y);
       g.rotate(angle);
       g.fillStyle = color;
-      g.font = `${size}px "Comic Sans MS", "Segoe Print", cursive, sans-serif`;
+      g.font = `${size}px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif`;
       g.fillText(text, 0, 0);
       g.restore();
     };

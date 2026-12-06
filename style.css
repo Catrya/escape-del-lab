@@ -328,7 +328,11 @@ body.touch #subtitle { bottom: calc(10.5rem + var(--safe-bottom)); }
   border-radius: 6px;
   box-shadow: inset 0 0 40px rgba(120, 90, 40, 0.12);
 }
-.hand { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; }
+/* Letra de las notas manuscritas. Donde no hay Comic Sans (teléfonos) se usa Comic Relief,
+   una letra libre casi idéntica que viaja con el juego, para que se vea igual en todas partes. */
+@font-face { font-family: 'Comic Relief'; src: url('vendor/fonts/ComicRelief-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Comic Relief'; src: url('vendor/fonts/ComicRelief-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+.hand { font-family: 'Comic Sans MS', 'Comic Relief', sans-serif; }
 .sheet h3 { color: #6b4a1e !important; }
 
 .screen-text {

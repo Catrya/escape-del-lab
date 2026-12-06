@@ -252,9 +252,18 @@ function frame(now) {
 
 // --- Arranque --------------------------------------------------------------------
 
-function setup() {
+async function setup() {
   document.title = GAME_TITLE;
   $('game-title').textContent = GAME_TITLE;
+
+  // La pizarra y las notas del mundo 3D se pintan una sola vez: antes hay que tener
+  // cargada la letra manuscrita. Si tarda o falla, se sigue con la que haya.
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load('30px "Comic Relief"'), document.fonts.load('bold 30px "Comic Relief"')]),
+      new Promise((resolve) => setTimeout(resolve, 2500)),
+    ]);
+  } catch { /* sin la letra: se usa la del sistema */ }
 
   try {
     world = new World(canvas);

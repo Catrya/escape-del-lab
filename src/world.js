@@ -556,10 +556,10 @@ export class World {
         g.fillStyle = '#eadf9a';
         g.fillRect(0, 0, 128, 128);
         g.fillStyle = '#2b3a67';
-        g.font = '30px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.font = '30px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
         g.textAlign = 'center';
         g.fillText('n.º 47', 64, 56);
-        g.font = '24px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.font = '24px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
         g.fillText('otra vez…', 64, 96);
       }),
     }));
@@ -579,7 +579,7 @@ export class World {
         g.fillRect(0, 0, 256, 30);
         g.fillStyle = '#2b3a67';
         g.textAlign = 'center';
-        g.font = '34px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.font = '34px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
         const words = STICKY_119.split(' ');
         [words.slice(0, 2), words.slice(2, 4), words.slice(4, 5), words.slice(5)].forEach((line, i) => g.fillText(line.join(' '), 128, 86 + i * 44));
       }),
@@ -612,9 +612,9 @@ export class World {
         g.beginPath(); g.moveTo(132, 116); g.lineTo(104, 112); g.moveTo(132, 122); g.lineTo(106, 128); g.moveTo(188, 116); g.lineTo(216, 112); g.moveTo(188, 122); g.lineTo(214, 128); g.stroke();
         g.fillStyle = '#1f3f8a';
         g.textAlign = 'center';
-        g.font = '30px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.font = '30px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
         g.fillText('¿ ? ?', 160, 196);
-        g.font = '22px "Comic Sans MS", "Segoe Print", cursive, sans-serif';
+        g.font = '22px "Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
         g.fillText('no abrir', 160, 266);
       }),
     }));

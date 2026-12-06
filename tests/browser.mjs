@@ -110,6 +110,10 @@ async function main() {
   assert.match(await text('objective'), /puerta/);
   assert.equal(await hidden('subtitle'), false, 'frase al despertar');
   await shot('02-despertar');
+  // La letra manuscrita viaja con el juego, para los equipos sin Comic Sans (teléfonos)
+  assert.equal(await evaluate(`document.fonts.check('30px "Comic Relief"') && [...document.fonts].some((f) => f.family.includes('Comic Relief') && f.status === 'loaded')`), true);
+  assert.match(await evaluate(`getComputedStyle(Object.assign(document.body.appendChild(document.createElement('i')), { className: 'hand' })).fontFamily`), /Comic Sans MS.*Comic Relief/);
+
   // Música de fondo: arranca al empezar, se silencia con M o con su botón y se recuerda
   assert.equal(await evaluate('__game.music.started && __game.music.enabled'), true);
   assert.equal(await evaluate(`document.getElementById('btn-music').getAttribute('aria-pressed')`), 'true');
