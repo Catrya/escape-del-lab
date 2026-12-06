@@ -577,7 +577,7 @@ export class World {
       object.marker.position.y = object.baseY + Math.sin(time * 2 + object.phase) * 0.015;
       // Late un poco para llamar la atención; crece cuando es lo que se tiene delante
       const pulse = 1 + Math.sin(time * 3 + object.phase) * 0.12;
-      object.marker.scale.setScalar((targeted ? 0.3 : 0.19) * pulse);
+      object.marker.scale.setScalar((targeted ? 0.23 : 0.19) * pulse);
       object.marker.material.opacity = targeted ? 1 : 0.9;
     }
   }
