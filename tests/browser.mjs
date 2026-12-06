@@ -186,7 +186,8 @@ async function main() {
   await shot('13-placa-calentando');
   await delay(3600);
   assert.equal(await evaluate('__game.state.flags.mision1'), true);
-  assert.match(await text('modal-body'), /amarillo pollito/);
+  assert.match(await text('modal-body'), /PbI₂ \(yoduro de plomo\)sólido amarillo pollito/);
+  assert.equal(await evaluate(`document.querySelectorAll('.hotplate-sheet .chip').length`), 15);
   assert.match(await text('hp-result'), /Ahí está/);
   await shot('14-mensaje-revelado');
   // La ventana cabe en la pantalla y la tabla se puede leer entera con scroll
@@ -300,9 +301,10 @@ async function main() {
   await click('#an-check');
   assert.match(await text('an-result'), /Realizar pruebas/);
   await click('#an-run');
-  assert.match(await text('an-tests'), /B \+ D/);
+  assert.match(await text('an-tests'), /Frasco B \+ Frasco D/);
+  assert.match(await text('modal-body'), /iones/);
   assert.match(await text('an-tests'), /sólido amarillo pollito/);
-  assert.equal(await evaluate(`document.querySelectorAll('#an-tests table.results tr').length`), 15);
+  assert.equal(await evaluate(`document.querySelectorAll('#an-tests table.results tr').length`), 7);
   await evaluate(`document.getElementById('an-tests').scrollIntoView()`);
   await shot('35-terminal-resultados');
   const choose = (flask, id) => evaluate(`(() => { const e = document.querySelector('select[data-flask="${flask}"]'); e.value = '${id}'; e.dispatchEvent(new Event('change', { bubbles: true })); })()`);
@@ -318,7 +320,7 @@ async function main() {
   await key('Escape');
   await key('KeyE');
   assert.equal(await evaluate(`document.querySelector('select[data-flask="D"]').value`), 'Pb');
-  assert.equal(await evaluate(`document.querySelectorAll('#an-tests table.results tr').length`), 15);
+  assert.equal(await evaluate(`document.querySelectorAll('#an-tests table.results tr').length`), 7);
   await choose('A', 'Na2CO3'); await choose('E', 'NaOH');
   await click('#an-check');
   assert.match(await text('an-result'), /2976/);

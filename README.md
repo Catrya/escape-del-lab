@@ -74,9 +74,11 @@ y dónde buscarlo.
 | 4 · Cinco frascos sin etiqueta | Cinco líquidos incoloros: KI, Pb(NO₃)₂, NaOH, Na₂CO₃ y HCl. Reparto: A carbonato, B yoduro, C ácido, D plomo, E base. Se asignan leyendo resultados de mezclas ya hechas («Realizar pruebas»), con el CuSO₄ propio como reactivo de prueba. El terminal dice cuántos están bien, no cuáles. Requiere la tabla de la misión 1. | Código de la vitrina: 2976 |
 | 5 · El último experimento | Ficha del galio (funde a 29,76 °C). Una sola acción: usarlo en la cerradura. Se narra que se fundió, «Ahora, a esperar un momento…», pasa el tiempo y el pestillo se quiebra. | Salida |
 
-Señales de la misión 4 (todas reales): Pb²⁺ + I⁻ da un sólido **amarillo
-pollito**; Cu²⁺ + I⁻ vuelve la mezcla marrón; Cu²⁺ + OH⁻ da un sólido azul
-pálido; carbonato + ácido burbujea; el plomo da sólido blanco con casi todo lo
-demás; HCl + CuSO₄ no cambia.
+Misión 4, para que sea fácil de leer: el terminal muestra solo 7 pruebas (los
+cinco frascos con el sulfato de cobre, B + D y A + C; nunca más de 10). La
+tabla de referencia nombra la sustancia que aparece, con un circulito de su
+color: «PbI₂ (yoduro de plomo): sólido **amarillo pollito**». El terminal
+explica antes que los iones quedan libres al disolverse y se combinan al
+mezclar, con un ejemplo que no destripa la solución (cloruro de plata).
 
 Three.js 0.170 está en `vendor/` con su licencia MIT.

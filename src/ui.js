@@ -1,7 +1,7 @@
 // Interfaz HTML sobre el 3D: objetivo, avisos, documentos, cuaderno, pista y experimentos.
 import {
   NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE,
-  ACIDS, CRYSTALLIZING, MISSION_3_DONE, MISSION_4_DONE, MIX_SIGNALS,
+  ACIDS, CRYSTALLIZING, MISSION_3_DONE, MISSION_4_DONE, MIX_TABLE_HTML, IONS_EXPLAINED,
 } from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, candidatesHtml, resultsHtml, explanationHtml } from './analysis.js';
@@ -360,18 +360,18 @@ export class UI {
     const options = (current) => ['<option value="">— elegir —</option>']
       .concat(SUBSTANCES.map((s) => `<option value="${s.id}"${s.id === current ? ' selected' : ''}>${s.name}, ${s.formula}</option>`))
       .join('');
-    const reference = MIX_SIGNALS.map(([mix, sign]) => `<tr><td>${mix}</td><td>${sign}</td></tr>`).join('');
     const { assignment } = getState();
 
     const body = this.showModal('Misión 4 · Los cinco frascos sin etiqueta', 'Terminal de análisis', `
-      <p>Los frascos A–E contienen cinco líquidos transparentes. El terminal mezcla unas gotas de cada uno, con tu sulfato de cobre y entre sí, y anota lo que se ve. <b>Con esos resultados, di qué hay en cada frasco.</b></p>
+      ${IONS_EXPLAINED}
+      <p><b>Tu tarea:</b> el terminal mezcla unas gotas de los frascos A–E y anota lo que se ve. Busca cada resultado en la tabla de referencia y di qué hay en cada frasco.</p>
       <details>
         <summary>Qué puede haber en los frascos</summary>
         ${candidatesHtml()}
       </details>
       <details>
         <summary>Tabla de referencia (de tu cuaderno)</summary>
-        <table class="ref">${reference}</table>
+        ${MIX_TABLE_HTML}
       </details>
       <div id="an-tests"></div>
       <h3>Tu identificación</h3>
@@ -386,11 +386,11 @@ export class UI {
 
     const showTests = () => {
       if (getState().tested) {
-        tests.innerHTML = resultsHtml();
+        tests.innerHTML = `<h3>Resultados de las pruebas</h3>${resultsHtml()}`;
         return;
       }
       tests.innerHTML = '<div class="panel-actions"><button id="an-run" class="primary">Realizar pruebas</button></div>';
-      tests.querySelector('#an-run').addEventListener('click', () => { onTest(); showTests(); });
+      tests.querySelector('#an-run').addEventListener('click', () => { onTest(); showTests(); result.innerHTML = ''; });
     };
 
     for (const select of body.querySelectorAll('select[data-flask]')) {

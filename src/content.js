@@ -8,42 +8,48 @@ export const GAME_TITLE = 'Escape del lab'; // título provisional
 // --- Tabla de referencia (mensaje oculto de la misión 1) -------------------
 // Tiene más datos de los que se usan: parte del juego es encontrar la línea útil.
 
+// Cada fila: [fórmula, nombre, cómo se ve, color del circulito]
+
 export const ION_COLORS = [
-  ['Cobre, Cu²⁺', 'azul'],
-  ['Hierro, Fe³⁺', 'de amarillo a marrón, según las condiciones'],
-  ['Níquel, Ni²⁺', 'verde'],
-  ['Permanganato, MnO₄⁻', 'violeta intenso'],
-  ['Yoduro, I⁻', 'incoloro'],
-  ['Plomo, Pb²⁺', 'incoloro'],
-  ['Sodio, Na⁺ · Potasio, K⁺', 'incoloros'],
-  ['Carbonato, CO₃²⁻ · Sulfato, SO₄²⁻ · Cloruro, Cl⁻', 'incoloros'],
+  ['Cu²⁺', 'cobre', 'azul', '#2f8fd8'],
+  ['Fe³⁺', 'hierro', 'de amarillo a marrón', '#c9962b'],
+  ['Ni²⁺', 'níquel', 'verde', '#3fae5a'],
+  ['MnO₄⁻', 'permanganato', 'violeta intenso', '#6a1fa0'],
+  ['I⁻', 'yoduro', 'incoloro', 'transparent'],
 ];
 
 export const MIX_SIGNALS = [
-  ['Plomo (Pb²⁺) + yoduro (I⁻)', 'sólido amarillo pollito'],
-  ['Plomo (Pb²⁺) + sulfato (SO₄²⁻)', 'sólido blanco'],
-  ['Plomo (Pb²⁺) + carbonato (CO₃²⁻)', 'sólido blanco'],
-  ['Plomo (Pb²⁺) + una base (OH⁻)', 'sólido blanco'],
-  ['Plomo (Pb²⁺) + cloruro (Cl⁻)', 'sólido blanco, si la disolución está concentrada'],
-  ['Cobre (Cu²⁺) + una base (OH⁻)', 'sólido azul pálido'],
-  ['Cobre (Cu²⁺) + yoduro (I⁻)', 'la mezcla se vuelve marrón y turbia'],
-  ['Cobre (Cu²⁺) + carbonato (CO₃²⁻)', 'sólido azul verdoso'],
-  ['Hierro (Fe³⁺) + una base (OH⁻)', 'sólido marrón óxido'],
-  ['Plata (Ag⁺) + cloruro (Cl⁻)', 'sólido blanco'],
-  ['Bario (Ba²⁺) + sulfato (SO₄²⁻)', 'sólido blanco'],
-  ['Carbonato (CO₃²⁻) + un ácido', 'burbujas de gas'],
-  ['Un ácido + una base', 'ningún cambio a la vista; la mezcla se entibia'],
+  ['PbI₂', 'yoduro de plomo', 'sólido amarillo pollito', '#f6d22e'],
+  ['PbSO₄', 'sulfato de plomo', 'sólido blanco', '#f2f2ee'],
+  ['PbCO₃', 'carbonato de plomo', 'sólido blanco', '#f2f2ee'],
+  ['Cu(OH)₂', 'hidróxido de cobre', 'sólido azul pálido', '#9fd0ea'],
+  ['CuI', 'yoduro de cobre', 'la mezcla se vuelve marrón y turbia', '#7a4a22'],
+  ['CuCO₃', 'carbonato de cobre', 'sólido azul verdoso', '#5fb7a8'],
+  ['Fe(OH)₃', 'hidróxido de hierro', 'sólido marrón óxido', '#9a4a1e'],
+  ['AgCl', 'cloruro de plata', 'sólido blanco', '#f2f2ee'],
+  ['BaSO₄', 'sulfato de bario', 'sólido blanco', '#f2f2ee'],
+  ['CO₂', 'dióxido de carbono', 'burbujas de gas, cuando un carbonato toca un ácido', '#dfeff5'],
 ];
 
-const rows = (list) => list.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+const rows = (list) => list
+  .map(([formula, name, look, color]) => `<tr><td><b>${formula}</b> (${name})</td><td><i class="chip" style="background:${color}"></i>${look}</td></tr>`)
+  .join('');
+
+/** La parte de la tabla que dice qué sustancia aparece al mezclar (también se consulta en la misión 4). */
+export const MIX_TABLE_HTML = `<table class="ref">${rows(MIX_SIGNALS)}</table>`;
 
 export const TABLE_HTML = `
   <p class="hand">Para quien se quede encerrado aquí: guarda esto. Lo vas a necesitar.</p>
   <h3>Colores en disolución</h3>
   <table class="ref">${rows(ION_COLORS)}</table>
-  <h3>Qué se ve al mezclar</h3>
-  <table class="ref">${rows(MIX_SIGNALS)}</table>
+  <h3>Sustancias que pueden aparecer al mezclar</h3>
+  ${MIX_TABLE_HTML}
   <p class="hand">«Sólido» quiere decir que aparece algo que enturbia el líquido y acaba en el fondo.</p>`;
+
+// Explicación que acompaña a la misión 4.
+export const IONS_EXPLAINED = `
+  <p>Cuando una sustancia se disuelve en agua, se separa en partes sueltas llamadas <b>iones</b>, que quedan libres en el líquido. Al mezclar dos disoluciones, los iones de una se encuentran con los de la otra y pueden combinarse. Si reaccionan, aparece una sustancia nueva, y eso se ve: un sólido, un color, burbujas.</p>
+  <p><b>Ejemplo:</b> el nitrato de plata y el cloruro de sodio son dos líquidos transparentes. Al mezclarlos, la plata de uno y el cloruro del otro se juntan y forman cloruro de plata (AgCl), un sólido blanco.</p>`;
 
 // --- Cuaderno de investigación ---------------------------------------------
 // tag = sección bajo la que aparece en el cuaderno.
@@ -123,12 +129,13 @@ pestillo de aleación de aluminio</div>
     html: `
       <p>Una hoja pegada junto a los frascos:</p>
       <p>«Las etiquetas se perdieron. Los cinco frascos contienen estas cinco sustancias, una en cada uno, pero no sé en qué orden. Todas son líquidos transparentes.»</p>
-      ${candidatesHtml()}`,
+      ${candidatesHtml()}
+      ${IONS_EXPLAINED}`,
   },
   pruebas: {
     tag: 'Resultados',
     title: 'Resultados de las pruebas A–E',
-    html: `<p>Lo que registró el terminal al mezclar unas gotas de cada frasco.</p>${resultsHtml()}`,
+    html: `<p>Lo que registró el terminal al mezclar unas gotas.</p>${resultsHtml()}`,
   },
   codigo: {
     tag: 'Resultados',
@@ -287,7 +294,7 @@ export const STEPS = [
     when: (s) => !s.flags.mision4,
     mission: 'Misión 4 · Los cinco frascos sin etiqueta',
     objective: 'Usa los resultados de las pruebas y la tabla de referencia para saber qué hay en cada frasco.',
-    hint: 'En el terminal, asigna: A = carbonato de sodio, B = yoduro de potasio, C = ácido clorhídrico, D = nitrato de plomo(II), E = hidróxido de sodio. Por qué: B + D dan el sólido amarillo pollito, que solo sale con plomo y yoduro; de los dos, el que se pone marrón con el cobre es el yoduro (B), así que D es el plomo. C es el único que no cambia con el sulfato de cobre: es el ácido. A burbujea con el ácido: es el carbonato. Queda E, que da el sólido azul pálido con el cobre: es la base.',
+    hint: 'En el terminal, asigna: A = carbonato de sodio, B = yoduro de potasio, C = ácido clorhídrico, D = nitrato de plomo, E = hidróxido de sodio. Por qué: busca en la tabla de referencia lo que se vio en cada prueba. A dio un sólido azul verdoso con el sulfato de cobre: es carbonato de cobre, así que A es el carbonato. B se puso marrón: yoduro de cobre, B es el yoduro. D dio un sólido blanco: sulfato de plomo, D es el plomo. E dio un sólido azul pálido: hidróxido de cobre, E es el hidróxido. C no cambió: es el que queda, el ácido.',
   },
   {
     when: () => true,

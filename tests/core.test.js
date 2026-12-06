@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INTERACTABLES, FURNITURE, START, buildColliders, roomAt } from '../src/lab.js';
-import { NOTES, STEPS, MIX_SIGNALS, ACIDS } from '../src/content.js';
+import { NOTES, STEPS, MIX_SIGNALS, ION_COLORS, TABLE_HTML, IONS_EXPLAINED, ACIDS } from '../src/content.js';
 import {
-  FLASKS, SUBSTANCES, ANSWER, VITRINA_CODE, OBSERVATIONS, observe, testResults, countRight, consistentAssignments,
+  FLASKS, SUBSTANCES, ANSWER, VITRINA_CODE, OBSERVATIONS, TESTS, REAGENT, observe, testResults, countRight, consistentAssignments,
 } from '../src/analysis.js';
 import {
   freshState, loadSave, interact, finishHeating, isPresent, currentStep,
@@ -153,11 +153,15 @@ test('siempre hay un objetivo y una pista completa', () => {
   assert.ok(currentStep(freshState()));
 });
 
-test('la tabla oculta usa «amarillo pollito» y trae datos de sobra', () => {
-  const lead = MIX_SIGNALS.find(([mix]) => mix.includes('Pb²⁺') && mix.includes('I⁻'));
-  assert.equal(lead[1], 'sólido amarillo pollito');
-  assert.ok(MIX_SIGNALS.length >= 12);
-  assert.doesNotMatch(JSON.stringify(MIX_SIGNALS), /amarillo intenso/);
+test('la tabla oculta nombra la sustancia, usa «amarillo pollito», trae datos de sobra y un circulito de color', () => {
+  const lead = MIX_SIGNALS.find(([formula]) => formula === 'PbI₂');
+  assert.deepEqual(lead.slice(0, 3), ['PbI₂', 'yoduro de plomo', 'sólido amarillo pollito']);
+  assert.match(TABLE_HTML, /<b>PbI₂<\/b> \(yoduro de plomo\)/);
+  assert.doesNotMatch(TABLE_HTML, /amarillo intenso|Pb²⁺|\+ yoduro/, 'sin iones sueltos en las mezclas');
+  assert.ok(MIX_SIGNALS.length >= 9, 'más datos de los que se usan');
+  for (const row of [...ION_COLORS, ...MIX_SIGNALS]) assert.match(row[3], /^(#[0-9a-f]{6}|transparent)$/, `color de ${row[0]}`);
+  assert.equal((TABLE_HTML.match(/class="chip"/g) || []).length, ION_COLORS.length + MIX_SIGNALS.length);
+  assert.equal(MIX_SIGNALS.find(([formula]) => formula === 'PbI₂')[3], OBSERVATIONS.amarillo.color);
 });
 
 test('la partida guardada se recupera y una dañada se descarta', () => {
@@ -352,26 +356,36 @@ test('misión 4: las sustancias son las cinco acordadas y la química es la real
   assert.equal(observe('HCl', 'NaOH'), observe('NaOH', 'HCl'), 'el orden no importa');
 });
 
-test('misión 4: los resultados solo admiten una identificación', () => {
-  const { withReagent, pairs } = testResults();
-  assert.equal(withReagent.length, 5);
-  assert.equal(pairs.length, 10);
+test('misión 4: pocas pruebas (máximo 10) y aun así una sola identificación posible', () => {
+  assert.ok(TESTS.length <= 10, `${TESTS.length} pruebas`);
+  assert.equal(TESTS.filter(([, b]) => b === REAGENT).length, 5, 'cada frasco una vez con el sulfato de cobre');
+  const results = testResults();
+  assert.equal(results.length, TESTS.length);
   assert.deepEqual(consistentAssignments(), [ANSWER], 'sin ambigüedad entre los 120 repartos posibles');
-  // Incluso solo con las pruebas del sulfato de cobre más el amarillo pollito queda resuelto
-  const seen = new Set(withReagent.map((t) => t.result));
-  assert.ok(seen.has('marron') && seen.has('azul-palido') && seen.has('azul-verdoso') && seen.has('nada') && seen.has('blanco'));
+  // Fácil de leer: con el sulfato de cobre cada frasco da algo distinto
+  const withReagent = results.filter((t) => t.b === REAGENT).map((t) => t.result);
+  assert.equal(new Set(withReagent).size, 5);
+  assert.ok(results.some((t) => t.result === 'amarillo'), 'aparece el amarillo pollito');
+  assert.ok(results.some((t) => t.result === 'burbujas'));
 });
 
-test('misión 4: cada señal que aparece está explicada en la tabla de referencia', () => {
-  const table = MIX_SIGNALS.map(([, sign]) => sign).join(' | ');
-  const { withReagent, pairs } = testResults();
-  for (const { result } of [...withReagent, ...pairs]) {
+test('misión 4: cada señal que aparece está en la tabla de referencia, con el mismo texto', () => {
+  const looks = MIX_SIGNALS.map((row) => row[2]);
+  for (const { result } of testResults()) {
     if (result === 'nada') continue;
     const text = OBSERVATIONS[result].text;
-    const key = { tibio: 'entibia', burbujas: 'burbujas', marron: 'marrón' }[result] ?? text;
-    assert.ok(table.includes(key), `la tabla no explica «${text}»`);
+    assert.ok(looks.some((look) => look.startsWith(text)), `la tabla no explica «${text}»`);
   }
-  for (const x of SUBSTANCES) assert.ok(NOTES['muestras-ae'].html.includes(x.name) && NOTES['muestras-ae'].html.includes(x.clue));
+  for (const x of SUBSTANCES) assert.ok(NOTES['muestras-ae'].html.includes(`${x.name}, ${x.formula}`));
+});
+
+test('misión 4: se explica qué son los iones y se da un ejemplo que no destripa la solución', () => {
+  assert.match(IONS_EXPLAINED, /iones/);
+  assert.match(IONS_EXPLAINED, /libres/);
+  assert.match(IONS_EXPLAINED, /Ejemplo/);
+  assert.match(IONS_EXPLAINED, /cloruro de plata \(AgCl\)/);
+  assert.doesNotMatch(IONS_EXPLAINED, /plomo|yoduro|cobre/);
+  assert.ok(NOTES['muestras-ae'].html.includes(IONS_EXPLAINED));
 });
 
 test('misión 4: el terminal pide primero el sulfato de cobre y la tabla', () => {
@@ -422,6 +436,6 @@ test('misión 4 completa: pruebas, intentos sin castigo y código de la vitrina'
 
 test('la pista de la misión 4 da la solución correcta', () => {
   const hint = STEPS.find((x) => /qué hay en cada frasco/.test(x.objective)).hint;
-  const words = { Na2CO3: 'carbonato de sodio', KI: 'yoduro de potasio', HCl: 'ácido clorhídrico', Pb: 'nitrato de plomo(II)', NaOH: 'hidróxido de sodio' };
+  const words = { Na2CO3: 'carbonato de sodio', KI: 'yoduro de potasio', HCl: 'ácido clorhídrico', Pb: 'nitrato de plomo', NaOH: 'hidróxido de sodio' };
   for (const flask of FLASKS) assert.ok(hint.includes(`${flask} = ${words[ANSWER[flask]]}`), `frasco ${flask}`);
 });

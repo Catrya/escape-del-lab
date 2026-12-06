@@ -5,14 +5,13 @@
 
 export const FLASKS = ['A', 'B', 'C', 'D', 'E'];
 
-// Las cinco sustancias, todas incoloras en disolución. "clue" dice qué lleva cada una,
-// para poder relacionarla con la tabla de referencia de la misión 1.
+// Las cinco sustancias, todas incoloras en disolución.
 export const SUBSTANCES = [
-  { id: 'KI', name: 'Yoduro de potasio', formula: 'KI', clue: 'lleva yoduro (I⁻)' },
-  { id: 'Pb', name: 'Nitrato de plomo(II)', formula: 'Pb(NO₃)₂', clue: 'lleva plomo (Pb²⁺)' },
-  { id: 'NaOH', name: 'Hidróxido de sodio', formula: 'NaOH', clue: 'es una base (OH⁻)' },
-  { id: 'Na2CO3', name: 'Carbonato de sodio', formula: 'Na₂CO₃', clue: 'lleva carbonato (CO₃²⁻)' },
-  { id: 'HCl', name: 'Ácido clorhídrico', formula: 'HCl', clue: 'es un ácido y lleva cloruro (Cl⁻)' },
+  { id: 'KI', name: 'Yoduro de potasio', formula: 'KI' },
+  { id: 'Pb', name: 'Nitrato de plomo', formula: 'Pb(NO₃)₂' },
+  { id: 'NaOH', name: 'Hidróxido de sodio', formula: 'NaOH' },
+  { id: 'Na2CO3', name: 'Carbonato de sodio', formula: 'Na₂CO₃' },
+  { id: 'HCl', name: 'Ácido clorhídrico', formula: 'HCl' },
 ];
 
 // El reactivo de prueba que el jugador preparó en la misión 3.
@@ -22,6 +21,13 @@ export const REAGENT = 'CuSO4';
 export const ANSWER = { A: 'Na2CO3', B: 'KI', C: 'HCl', D: 'Pb', E: 'NaOH' };
 
 export const VITRINA_CODE = '2976';
+
+// Las pruebas que muestra el terminal: pocas, para no marear (como mucho 10).
+// Cada frasco con el sulfato de cobre, y solo dos parejas de frascos entre sí.
+export const TESTS = [
+  ['A', REAGENT], ['B', REAGENT], ['C', REAGENT], ['D', REAGENT], ['E', REAGENT],
+  ['B', 'D'], ['A', 'C'],
+];
 
 // Lo que se ve al mezclar. color = muestra de color que acompaña al texto.
 export const OBSERVATIONS = {
@@ -56,19 +62,10 @@ export function observe(a, b) {
   return REACTIONS[pairKey(a, b)] ?? 'nada';
 }
 
-/**
- * Resultados de todas las pruebas para un reparto de sustancias en los frascos:
- * cada frasco con el reactivo, y cada pareja de frascos entre sí.
- */
+/** Resultados de las pruebas del terminal para un reparto de sustancias en los frascos. */
 export function testResults(contents = ANSWER) {
-  const withReagent = FLASKS.map((flask) => ({ flask, result: observe(contents[flask], REAGENT) }));
-  const pairs = [];
-  for (let i = 0; i < FLASKS.length; i++) {
-    for (let j = i + 1; j < FLASKS.length; j++) {
-      pairs.push({ a: FLASKS[i], b: FLASKS[j], result: observe(contents[FLASKS[i]], contents[FLASKS[j]]) });
-    }
-  }
-  return { withReagent, pairs };
+  const what = (x) => (x === REAGENT ? REAGENT : contents[x]);
+  return TESTS.map(([a, b]) => ({ a, b, result: observe(what(a), what(b)) }));
 }
 
 /** Cuántos frascos están bien identificados en una asignación { A: 'KI', ... }. */
@@ -100,27 +97,23 @@ const row = (label, result) => `<tr><td>${label}</td><td>${chip(result)}${OBSERV
 const substance = (id) => SUBSTANCES.find((s) => s.id === id);
 
 export function candidatesHtml() {
-  const items = SUBSTANCES.map((s) => `<li><b>${s.name}, ${s.formula}</b>: ${s.clue}.</li>`).join('');
+  const items = SUBSTANCES.map((s) => `<li>${s.name}, ${s.formula}</li>`).join('');
   return `<ul class="candidates">${items}</ul>`;
 }
 
 export function resultsHtml() {
-  const { withReagent, pairs } = testResults();
-  return `
-    <h3>Cada frasco con tu sulfato de cobre</h3>
-    <p class="saved">El sulfato de cobre lleva cobre (Cu²⁺) y sulfato (SO₄²⁻).</p>
-    <table class="ref results">${withReagent.map((t) => row(`${t.flask} + sulfato de cobre`, t.result)).join('')}</table>
-    <h3>Los frascos entre sí</h3>
-    <table class="ref results">${pairs.map((t) => row(`${t.a} + ${t.b}`, t.result)).join('')}</table>`;
+  const label = (x) => (x === REAGENT ? 'sulfato de cobre' : `Frasco ${x}`);
+  const rows = testResults().map((t) => row(`${label(t.a)} + ${label(t.b)}`, t.result)).join('');
+  return `<table class="ref results">${rows}</table>`;
 }
 
 // Por qué cada frasco es lo que es, en una frase.
 const REASONS = {
-  Na2CO3: 'burbujeó con el ácido y dio un sólido azul verdoso con el cobre.',
-  KI: 'dio el sólido amarillo pollito con el plomo y se puso marrón con el cobre.',
+  Na2CO3: 'con el sulfato de cobre dio un sólido azul verdoso (carbonato de cobre) y burbujeó con el ácido.',
+  KI: 'se puso marrón con el sulfato de cobre (yoduro de cobre) y dio el sólido amarillo pollito con el plomo.',
   HCl: 'fue el único que no cambió con el sulfato de cobre, y el que hizo burbujear al carbonato.',
-  Pb: 'dio sólido blanco con casi todo y el amarillo pollito con el yoduro.',
-  NaOH: 'dio el sólido azul pálido con el cobre: el mismo hidróxido de cobre de la misión anterior.',
+  Pb: 'dio un sólido blanco con el sulfato de cobre (sulfato de plomo) y el amarillo pollito con el yoduro.',
+  NaOH: 'dio un sólido azul pálido con el sulfato de cobre: hidróxido de cobre, el mismo de la misión anterior.',
 };
 
 export function explanationHtml() {
