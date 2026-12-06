@@ -314,6 +314,20 @@ body.touch #subtitle { bottom: calc(10.5rem + var(--safe-bottom)); }
 .panel-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
 .saved { color: var(--muted); font-size: 0.85rem; margin-top: 1rem; }
 
+.real-note {
+  max-width: 34rem;
+  margin: 1.2rem auto 0.4rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--panel-edge);
+  border-left: 3px solid #46d37a;
+  border-radius: 8px;
+  background: rgba(14, 20, 24, 0.6);
+  color: #cfd8dc;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  text-align: left;
+}
+.real-note b { color: #fff; }
 .hint-parts { margin: 0.8rem 0; padding-left: 1.4rem; }
 .hint-parts li { margin-bottom: 0.6rem; }
 .hint-parts li:last-child { color: #fff; }

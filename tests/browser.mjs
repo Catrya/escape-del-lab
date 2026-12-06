@@ -80,6 +80,7 @@ async function main() {
     await send('Page.navigate', { url: URL });
     for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
     assert.equal(await evaluate('!!window.__game'), true, 'el juego carga');
+    assert.match(await text('real-note'), /La química de este juego es real[\s\S]*No los repitas en casa/);
   };
   const text = (id) => evaluate(`document.getElementById('${id}').textContent`);
   const hidden = (id) => evaluate(`document.getElementById('${id}').hidden`);
