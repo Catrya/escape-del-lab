@@ -128,6 +128,7 @@ function flask(liquidColor, { opacity = 0.9, scale = 1 } = {}) {
   group.add(cylinder(0.018, 0.035, MAT.glass, 0, 0.127));
   group.add(cylinder(0.021, 0.014, MAT.darkMetal, 0, 0.15));
   group.scale.setScalar(scale);
+  group.userData.liquid = liquid;
   return group;
 }
 
@@ -159,6 +160,10 @@ const FURNITURE_BUILDERS = {
     group.add(box(w, h, d, lambert(item.color ?? 0xaab3ba), 0, h / 2, 0));
     group.add(box(0.012, h - 0.1, 0.012, MAT.darkMetal, 0, h / 2, d / 2 + 0.004));
     for (const sx of [-1, 1]) group.add(box(0.02, 0.16, 0.03, MAT.darkMetal, sx * 0.06, h * 0.52, d / 2 + 0.018));
+    // Luz de la cerradura: roja cerrada, verde abierta
+    const led = box(0.05, 0.05, 0.012, new THREE.MeshBasicMaterial({ color: 0xe0392b }), 0, h * 0.52 + 0.2, d / 2 + 0.006);
+    group.add(led);
+    group.userData.led = led.material;
     if (item.sign) {
       const plate = sign(item.sign, { w: 0.5, h: 0.14, bg: '#1b1b1b', fg: '#f6d24a' });
       plate.position.set(0, h - 0.28, d / 2 + 0.006);
@@ -207,7 +212,7 @@ const FURNITURE_BUILDERS = {
 // --- Objetos sobre los que se actúa --------------------------------------------
 // Se dibujan con el origen en el punto del objeto (sobre la mesa o en la pared).
 
-const PH_COLORS = [0xd63a2f, 0xe9952f, 0x4caf50, 0x3f7fd9, 0x6d42b3];
+const PH_COLORS = [0x999999, 0x999999, 0x999999, 0x999999, 0x999999]; // main.js pone los reales
 
 const PROP_BUILDERS = {
   pantalla(group) {
@@ -252,10 +257,11 @@ const PROP_BUILDERS = {
 
   'frascos-ph'(group) {
     group.add(box(0.72, 0.02, 0.16, MAT.white, 0, 0.01, 0));
-    PH_COLORS.forEach((color, i) => {
+    group.userData.liquids = PH_COLORS.map((color, i) => {
       const item = flask(color);
       item.position.set(-0.28 + i * 0.14, 0.02, 0);
       group.add(item);
+      return item.userData.liquid;
     });
     // Indicador, ácido y base
     const dropper = flask(0x2f7d4a, { scale: 0.8 });
@@ -313,6 +319,7 @@ export class World {
     this.camera.rotation.order = 'YXZ';
 
     this.objects = new Map(); // id → { group, marker, baseY }
+    this.furniture = new Map(); // id → grupo del mueble
     this.targetId = null;
 
     this.buildLights();
@@ -402,6 +409,7 @@ export class World {
       group.rotation.y = FACE_ANGLE[item.front];
       FURNITURE_BUILDERS[item.kind](group, w, d, item.height, item);
       this.scene.add(group);
+      this.furniture.set(item.id, group);
     }
   }
 
@@ -429,6 +437,16 @@ export class World {
     const object = this.objects.get(id);
     object.group.visible = present;
     object.marker.visible = present;
+  }
+
+  /** Colores ('#rrggbb') de las cinco muestras de la misión 2. */
+  setSampleColors(colors) {
+    const liquids = this.objects.get('muestras').group.userData.liquids;
+    colors.forEach((color, i) => liquids[i].color.set(color));
+  }
+
+  setAcidCabinetOpen(open) {
+    this.furniture.get('armario-acidos').userData.led.color.set(open ? 0x38d26a : 0xe0392b);
   }
 
   setTarget(id) {

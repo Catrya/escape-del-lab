@@ -197,12 +197,62 @@ async function main() {
   await evaluate(`document.getElementById('modal-body').scrollTop = 0`);
   await evaluate(`document.getElementById('hp-done').click()`);
   assert.equal(await hidden('modal'), true);
-  assert.match(await text('mission'), /primera parte/);
+  assert.match(await text('mission'), /Misión 2/);
+
+  // --- Misión 2
+  const liquid = () => evaluate(`'#' + __game.world.objects.get('muestras').group.userData.liquids[3].color.getHexString()`);
+  await walkTo(2.6, 5.2); await walkTo(3.85, 2.9);
+  assert.equal(await lookAt(3.85, 4, -0.6), 'nota-ph');
+  await shot('21-meson-central');
+  await key('KeyE');
+  assert.match(await text('modal-body'), /indicador universal/);
+  await key('Escape');
+  await walkTo(5.2, 2.9);
+  assert.equal(await lookAt(5.2, 4, -0.6), 'muestras');
+  const colorBefore = await liquid();
+  await key('KeyE');
+  assert.match(await text('modal-title'), /Cinco muestras/);
+  await shot('22-muestras-inicio');
+  const names = () => evaluate(`[...document.querySelectorAll('.sample .name')].map((e) => e.textContent)`);
+  assert.deepEqual(await names(), ['amarillo', 'violeta', 'verde', 'rojo', 'azul']);
+  const click = (selector) => evaluate(`document.querySelector('${selector}').click()`);
+  // Pasarse y reiniciar
+  await click('[data-sample="0"]');
+  for (let n = 0; n < 7; n++) await click('#ph-base');
+  assert.equal((await names())[0], 'azul');
+  await click('#ph-reset');
+  assert.equal((await names())[0], 'amarillo');
+  // Resolver mirando solo el nombre del color, como un jugador
+  for (let i = 0; i < 5; i++) {
+    await click(`[data-sample="${i}"]`);
+    for (let n = 0; n < 30; n++) {
+      const name = (await names())[i];
+      if (name === 'verde') break;
+      await click(['rojo', 'naranja', 'amarillo'].includes(name) ? '#ph-base' : '#ph-acid');
+    }
+    if (i === 2) await shot('23-muestras-a-medias');
+  }
+  assert.equal(await evaluate('__game.state.flags.mision2'), true);
+  assert.match(await text('ph-result'), /Cinco de cinco/);
+  assert.match(await text('ph-count'), /5 de 5/);
+  await shot('24-muestras-neutras');
+  await click('#ph-done');
+  assert.notEqual(await liquid(), colorBefore, 'los frascos 3D cambian de color');
+  await shot('25-frascos-verdes');
+  await key('KeyE');
+  assert.match(await text('subtitle'), /No hace falta/);
+  await walkTo(1.6, 3.15);
+  assert.equal(await lookAt(0.62, 3.15), 'armario-acidos');
+  await shot('26-armario-abierto');
+  await key('KeyE');
+  assert.match(await text('subtitle'), /abierto/);
+  assert.match(await text('mission'), /Fin de esta parte/);
+  await walkTo(2.6, 5.2); await walkTo(2.6, 6.8);
 
   // --- Cuaderno y pista
   await key('KeyC');
   assert.match(await text('modal-tag'), /Cuaderno/);
-  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 5);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 6);
   await shot('15-cuaderno');
   await evaluate(`document.querySelector('[data-note="galio"]').click()`);
   assert.match(await text('modal-title'), /Galio y aluminio/);
@@ -217,7 +267,7 @@ async function main() {
   await load();
   assert.equal(await hidden('continue'), false);
   await evaluate(`document.getElementById('continue').click()`);
-  assert.equal(await evaluate('__game.state.flags.mision1 && __game.state.notes.length'), 5);
+  assert.equal(await evaluate('__game.state.flags.mision2 && __game.state.notes.length'), 6);
   assert.ok(await evaluate('Math.hypot(__game.pos[0] - 2.6, __game.pos[1] - 6.8) < 0.3'), 'conserva la posición');
 
   // --- Móvil: controles táctiles con eventos reales
@@ -244,15 +294,27 @@ async function main() {
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   const yawAfter = await evaluate('(__game.save(), __game.state.yaw)');
   assert.ok(Math.abs(yawAfter - yawBefore) > 0.2, 'arrastrar gira la cámara');
-  await evaluate('__game.setPose(5, 3.0, 0, -0.4)');
+  // En móvil se juega la misión 2 de nuevo, tocando
+  await evaluate(`localStorage.clear()`);
+  await load();
+  await evaluate(`document.getElementById('start').click()`);
+  await evaluate('__game.setPose(5.2, 3.0, 0, -0.4)');
   assert.equal(await hidden('use-btn'), false);
   assert.match(await text('use-btn'), /Cinco muestras/);
   await shot('18-movil-juego');
-  const use = await evaluate(`(() => { const r = document.getElementById('use-btn').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: use[0], y: use[1], id: 3 }] });
-  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await delay(300);
-  assert.match(await text('subtitle'), /Cinco frascos/);
+  const tap = async (selector) => {
+    const [x, y] = await evaluate(`(() => { const e = document.querySelector('${selector}'); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 3 }] });
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await delay(60);
+  };
+  await tap('#use-btn');
+  assert.match(await text('modal-title'), /Cinco muestras/);
+  await tap('[data-sample="3"]');
+  await tap('#ph-base');
+  assert.equal(await evaluate('__game.state.ph[3]'), 3.5, 'una gota con el dedo');
+  await shot('19a-movil-muestras');
+  await evaluate(`document.getElementById('modal-close').click()`);
   await evaluate(`document.getElementById('btn-notebook').click()`);
   await shot('19-movil-cuaderno');
   await evaluate(`document.getElementById('modal-close').click()`);

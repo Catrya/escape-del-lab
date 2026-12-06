@@ -65,12 +65,21 @@ export function interact(s, id) {
       if (!s.inventory.includes('papel')) return done({ line: LINES.placaSinPapel });
       return done({ panel: 'placa' });
 
+    case 'nota-ph':
+      addNote(s, 'indicador', newNotes);
+      return done({ note: 'indicador' });
+
     case 'muestras':
-      return done({ line: LINES.muestras });
+      if (s.flags.mision2) return done({ line: LINES.muestrasHechas });
+      // Quien abra el experimento sin haber leído la nota la recibe igualmente.
+      addNote(s, 'indicador', newNotes);
+      if (!s.ph) s.ph = [...PH_START];
+      return done({ panel: 'muestras' });
+
     case 'armario-acidos':
-      return done({ line: LINES.armarioAcidos });
+      return done({ line: s.flags.mision2 ? LINES.armarioAbierto : LINES.armarioAcidos });
     case 'cobre':
-      return done({ line: LINES.cobre });
+      return done({ line: s.flags.mision2 ? LINES.cobreConAcidos : LINES.cobre });
     case 'frascos-ae':
       return done({ line: LINES.frascosAE });
     case 'terminal':
@@ -93,6 +102,65 @@ export function finishHeating(s) {
   s.inventory = s.inventory.filter((item) => item !== 'papel');
   addNote(s, 'tabla', newNotes);
   return newNotes;
+}
+
+// ---------------------------------------------------------------------------
+// Misión 2: cinco muestras con indicador universal.
+// Modelo simplificado a propósito: el ácido y la base están muy diluidos y cada
+// gota mueve el pH medio punto. (Con reactivos concentrados el pH saltaría de golpe.)
+
+export const PH_START = [5, 11, 7, 3, 8.5];
+export const PH_STEP = 0.5;
+const PH_MIN = 1;
+const PH_MAX = 13;
+
+export function isNeutral(ph) {
+  return ph >= 6.5 && ph <= 7.5;
+}
+
+// Colores del indicador universal: [pH, rojo, verde, azul]
+const PH_COLORS = [
+  [1, 200, 30, 35], [3, 222, 52, 40], [4, 236, 120, 40], [5, 240, 198, 44], [6, 232, 214, 48],
+  [6.5, 150, 200, 60], [7, 67, 160, 71], [7.5, 46, 158, 122], [8, 43, 140, 190], [9, 47, 108, 208],
+  [10, 86, 80, 196], [11, 106, 63, 176], [13, 88, 40, 150],
+];
+
+/** Color '#rrggbb' que toma el indicador a ese pH. */
+export function phColor(ph) {
+  const value = Math.max(PH_MIN, Math.min(PH_MAX, ph));
+  let i = 1;
+  while (i < PH_COLORS.length - 1 && PH_COLORS[i][0] < value) i++;
+  const a = PH_COLORS[i - 1];
+  const b = PH_COLORS[i];
+  const t = (value - a[0]) / (b[0] - a[0]);
+  const channel = (k) => Math.round(a[k] + (b[k] - a[k]) * t).toString(16).padStart(2, '0');
+  return `#${channel(1)}${channel(2)}${channel(3)}`;
+}
+
+/** Nombre del color, para que no dependa solo de distinguirlo a la vista. */
+export function phColorName(ph) {
+  if (ph <= 3) return 'rojo';
+  if (ph <= 4.5) return 'naranja';
+  if (ph < 6.5) return 'amarillo';
+  if (ph <= 7.5) return 'verde';
+  if (ph < 10) return 'azul';
+  return 'violeta';
+}
+
+/** Añade una gota de 'acido' o de 'base' a la muestra i. Devuelve true si con ella se completa la misión. */
+export function addDrop(s, i, kind) {
+  if (s.flags.mision2) return false;
+  if (kind !== 'acido' && kind !== 'base') throw new Error(`Reactivo desconocido: ${kind}`);
+  const change = kind === 'base' ? PH_STEP : -PH_STEP;
+  s.ph[i] = Math.max(PH_MIN, Math.min(PH_MAX, s.ph[i] + change));
+  if (!s.ph.every(isNeutral)) return false;
+  s.flags.mision2 = true;
+  return true;
+}
+
+/** Devuelve una muestra a como estaba al principio. */
+export function resetSample(s, i) {
+  if (!s.flags.mision2) s.ph[i] = PH_START[i];
 }
 
 /** ¿Sigue este objeto en el mundo? (los recogidos desaparecen) */

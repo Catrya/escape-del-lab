@@ -1,5 +1,6 @@
 // Interfaz HTML sobre el 3D: objetivo, avisos, documentos, cuaderno, pista y experimentos.
-import { NOTES, TABLE_HTML, MISSION_1_DONE } from './content.js';
+import { NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE } from './content.js';
+import { phColor, phColorName, isNeutral } from './core.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -190,5 +191,94 @@ export class UI {
     });
     // Si se cierra a medias no pasa nada: se puede volver a intentar.
     this.cleanup = () => cancelAnimationFrame(frame);
+  }
+  // --- Misión 2: cinco soluciones ---------------------------------------------
+
+  /**
+   * getPh(): pH actual de las cinco muestras.
+   * onDrop(i, 'acido' | 'base'): añade una gota; devuelve true si se completó la misión.
+   * onReset(i): devuelve la muestra i a su estado inicial.
+   */
+  openSamples({ getPh, onDrop, onReset }) {
+    const body = this.showModal('Misión 2 · Cinco soluciones', 'Cinco muestras', `
+      <p>Elige un frasco y añade gotas hasta que quede <b>verde</b>.</p>
+      <div class="ph-scale">
+        <div class="ph-gradient"></div>
+        <div class="ph-labels"><span>ácido<br><small>rojo · naranja · amarillo</small></span><span>neutro<br><small>verde</small></span><span>básico<br><small>azul · violeta</small></span></div>
+      </div>
+      <div class="samples" role="radiogroup" aria-label="Muestras"></div>
+      <p id="ph-status" class="ph-status" role="status"></p>
+      <div id="ph-actions" class="panel-actions">
+        <button id="ph-acid">＋ Gota de ácido</button>
+        <button id="ph-base">＋ Gota de base</button>
+        <button id="ph-reset" class="quiet">Reiniciar esta muestra</button>
+      </div>
+      <div id="ph-result"></div>`);
+
+    const row = body.querySelector('.samples');
+    const status = body.querySelector('#ph-status');
+    let selected = 0;
+
+    const render = () => {
+      const values = getPh();
+      row.innerHTML = values.map((ph, i) => `
+        <button class="sample" role="radio" data-sample="${i}" aria-checked="${i === selected}">
+          <span class="flask"><i style="background:${phColor(ph)}"></i></span>
+          <b><span class="word">Muestra </span>${i + 1}</b>
+          <span class="name">${phColorName(ph)}</span>
+          <span class="check">${isNeutral(ph) ? '✓' : ''}</span>
+        </button>`).join('');
+      for (const button of row.querySelectorAll('.sample')) {
+        button.addEventListener('click', () => {
+          selected = Number(button.dataset.sample);
+          status.textContent = describe(values[selected]);
+          render();
+        });
+      }
+      body.querySelector('#ph-count')?.remove();
+      const green = values.filter(isNeutral).length;
+      row.insertAdjacentHTML('afterend', `<p id="ph-count" class="saved">${green} de 5 en verde</p>`);
+    };
+
+    const describe = (ph) => {
+      const name = phColorName(ph);
+      if (isNeutral(ph)) return `Muestra ${selected + 1}: verde. Está neutra; no hace falta tocarla.`;
+      const acidic = ph < 7;
+      return `Muestra ${selected + 1}: ${name}. Es ${acidic ? 'ácida: le falta base' : 'básica: le falta ácido'}.`;
+    };
+
+    const drop = (kind) => {
+      const before = phColorName(getPh()[selected]);
+      const finished = onDrop(selected, kind);
+      const ph = getPh()[selected];
+      const after = phColorName(ph);
+      const what = kind === 'acido' ? 'ácido' : 'base';
+      const change = after === before ? `Sigue ${after}, pero el tono cambia un poco.` : `Pasa de ${before} a ${after}.`;
+      status.textContent = `Una gota de ${what} en la muestra ${selected + 1}. ${change}${isNeutral(ph) ? ' ¡Neutra!' : ''}`;
+      render();
+      if (finished) finish();
+    };
+
+    const finish = () => {
+      body.querySelector('#ph-actions').remove();
+      status.remove();
+      body.querySelector('#ph-result').innerHTML = `
+        <div class="success">${MISSION_2_DONE}
+          <div class="panel-actions"><button id="ph-done" class="primary">Seguir</button></div>
+        </div>`;
+      body.querySelector('#ph-done').addEventListener('click', () => this.closeModal());
+      body.querySelector('#ph-result').scrollIntoView({ block: 'nearest' });
+    };
+
+    body.querySelector('#ph-acid').addEventListener('click', () => drop('acido'));
+    body.querySelector('#ph-base').addEventListener('click', () => drop('base'));
+    body.querySelector('#ph-reset').addEventListener('click', () => {
+      onReset(selected);
+      status.textContent = `Muestra ${selected + 1} reiniciada: vuelve a estar ${phColorName(getPh()[selected])}.`;
+      render();
+    });
+
+    render();
+    status.textContent = describe(getPh()[selected]);
   }
 }

@@ -6,6 +6,7 @@ import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES } from './content.js';
 import {
   SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep,
+  PH_START, phColor, addDrop, resetSample,
   blocked, moveCircle, pickTarget,
 } from './core.js';
 
@@ -74,6 +75,8 @@ function refresh() {
   ui.setObjective(currentStep(state));
   ui.setNoteCount(state.notes.length);
   for (const item of INTERACTABLES) world.setPresent(item.id, isPresent(state, item.id));
+  world.setSampleColors((state.ph || PH_START).map(phColor));
+  world.setAcidCabinetOpen(Boolean(state.flags.mision2));
 }
 
 function afterChange(newNotes) {
@@ -96,6 +99,13 @@ function use() {
   if (result.line) ui.showLine(result.line);
   if (result.panel === 'placa') {
     openWindow(() => ui.openHotplate({ onFinish: () => afterChange(finishHeating(state)) }));
+  }
+  if (result.panel === 'muestras') {
+    openWindow(() => ui.openSamples({
+      getPh: () => state.ph,
+      onDrop: (i, kind) => { const finished = addDrop(state, i, kind); afterChange([]); return finished; },
+      onReset: (i) => { resetSample(state, i); afterChange([]); },
+    }));
   }
   afterChange(result.newNotes);
 }

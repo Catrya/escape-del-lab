@@ -88,6 +88,15 @@ pestillo de aleación de aluminio</div>
       <p class="hand">El zumo lleva ácido cítrico (C₆H₈O₇) y otros compuestos que, al secarse, no se ven. Con calor se transforman y se oscurecen antes de que el papel llegue a quemarse.</p>
       <p class="hand">Caliéntalo en la placa del mesón y léelo.</p>`,
   },
+  indicador: {
+    tag: 'Documentos',
+    title: 'Nota sobre las cinco muestras',
+    html: `
+      <p class="hand">Las cinco muestras ya llevan unas gotas de <b>indicador universal</b>: un tinte que cambia de color según lo ácido o lo básico que sea un líquido. Eso se mide con el <b>pH</b>, una escala que va de 0 a 14.</p>
+      <p class="hand">Rojo, naranja o amarillo: es ácido (pH bajo).<br>Verde: es neutro, cerca de pH 7, como el agua.<br>Azul o violeta: es básico (pH alto).</p>
+      <p class="hand">Un ácido y una base se contrarrestan. Si la muestra es ácida, añade base; si es básica, añade ácido. Los dos frascos están muy diluidos, así que cada gota cambia el color solo un poco.</p>
+      <p class="hand">Deja las cinco en verde. El armario de los ácidos no se abre hasta entonces.</p>`,
+  },
   tabla: {
     tag: 'Tablas de referencia',
     title: 'Tabla de referencia (mensaje oculto)',
@@ -103,9 +112,11 @@ export const LINES = {
   papelRecogido: 'Un papel en blanco. Qué raro: algunas zonas están rígidas, como si se hubiera mojado y secado.',
   placaSinPapel: 'Una placa calefactora. Funciona, pero no tengo nada que calentar.',
   placaHecha: 'La placa ya está fría. El mensaje que reveló está en el cuaderno.',
-  muestras: 'Cinco frascos con muestras, un cuentagotas de indicador universal, un frasco de ácido y otro de base. (Misión 2: en construcción.)',
+  muestrasHechas: 'Las cinco muestras están en verde. No hace falta tocarlas más.',
   armarioAcidos: 'Armario de ácidos, cerrado. Un letrero en la puerta: «Se desbloquea al neutralizar las cinco muestras del mesón central».',
+  armarioAbierto: 'El armario está abierto: ácido clorhídrico, sulfúrico, nítrico y fosfórico. (Misión 3: en construcción.)',
   cobre: 'Un frasco con un sólido azul pálido: hidróxido de cobre(II), Cu(OH)₂. Para trabajar con él necesito los ácidos del armario amarillo.',
+  cobreConAcidos: 'Hidróxido de cobre(II), Cu(OH)₂, y ya tengo acceso a los ácidos. (Misión 3: en construcción.)',
   frascosAE: 'Cinco frascos con líquidos transparentes, rotulados A, B, C, D y E. A simple vista son idénticos.',
   terminal: 'En pantalla: «Identifique las muestras A–E. Reactivo de prueba requerido: sulfato de cobre(II)». No tengo sulfato de cobre; quizá pueda prepararlo en el laboratorio principal.',
   vitrina: 'Dentro hay un frasco con un metal plateado, rotulado «Ga». La vitrina pide un código de cuatro cifras. Un rótulo: «El código se emite en el terminal de la sala de análisis».',
@@ -116,6 +127,12 @@ export const LINES = {
 export const MISSION_1_DONE = `
   <p>¡Ahí está! El calor oscureció lo que estaba escrito con zumo de limón antes de que el papel se quemara, y el mensaje apareció.</p>
   <p>Es una tabla de referencia: colores de sustancias y lo que se ve al mezclarlas. Ya está guardada en el cuaderno. Algo me dice que la vamos a necesitar.</p>`;
+
+// --- Misión 2 ----------------------------------------------------------------
+
+export const MISSION_2_DONE = `
+  <p>¡Cinco de cinco! Todas las muestras están en verde, cerca de pH 7: ya no son ni ácidas ni básicas. Conseguimos neutralizarlas.</p>
+  <p>Algo acaba de hacer clic en el armario amarillo de los ácidos. Ahora sí, podemos continuar.</p>`;
 
 // --- Objetivos y pistas ------------------------------------------------------
 // Cada paso: cuándo aplica, qué se muestra como objetivo y la pista completa.
@@ -152,9 +169,21 @@ export const STEPS = [
     hint: 'La placa calefactora está en el mesón largo de la pared norte, hacia la izquierda. Úsala con el papel en tu poder y pulsa «Encender la placa». Solo hay que esperar a que suba la temperatura.',
   },
   {
+    when: (s) => !s.flags.mision2 && !s.notes.includes('indicador'),
+    mission: 'Misión 2 · Cinco soluciones',
+    objective: 'En el mesón central hay cinco muestras de colores y una nota. Lee la nota.',
+    hint: 'El mesón central es la isla que está en medio del laboratorio principal. En uno de sus extremos hay una nota: explica qué significan los colores de las muestras y qué hay que conseguir.',
+  },
+  {
+    when: (s) => !s.flags.mision2,
+    mission: 'Misión 2 · Cinco soluciones',
+    objective: 'Deja las cinco muestras en verde (pH cercano a 7) añadiendo gotas de ácido o de base.',
+    hint: 'Usa las cinco muestras del mesón central y elige un frasco. Si está rojo, naranja o amarillo es ácido: añade gotas de base hasta que se ponga verde. Si está azul o violeta es básico: añade gotas de ácido. El que ya está verde no se toca. Si te pasas, añade unas gotas del contrario o pulsa «Reiniciar esta muestra».',
+  },
+  {
     when: () => true,
-    mission: 'Fin de la primera parte',
-    objective: 'Tienes la tabla de referencia. Puedes seguir explorando; las siguientes misiones están en construcción.',
-    hint: 'Por ahora no hay nada más que resolver. El siguiente paso será neutralizar las cinco muestras del mesón central para abrir el armario de ácidos.',
+    mission: 'Fin de esta parte',
+    objective: 'El armario de ácidos está abierto. Puedes seguir explorando; la misión 3 está en construcción.',
+    hint: 'Por ahora no hay nada más que resolver. El siguiente paso será preparar sulfato de cobre con el hidróxido de cobre del mesón norte y uno de los ácidos del armario.',
   },
 ];

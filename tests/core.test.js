@@ -5,6 +5,7 @@ import { INTERACTABLES, FURNITURE, START, buildColliders, roomAt } from '../src/
 import { NOTES, STEPS, MIX_SIGNALS } from '../src/content.js';
 import {
   freshState, loadSave, interact, finishHeating, isPresent, currentStep,
+  PH_START, PH_STEP, isNeutral, phColor, phColorName, addDrop, resetSample,
   blocked, moveCircle, pickTarget, REACH, PLAYER_RADIUS,
 } from '../src/core.js';
 
@@ -78,7 +79,7 @@ test('no se puede usar un objeto a través de una pared', () => {
 test('los objetos están sobre su mueble y los identificadores no se repiten', () => {
   const ids = INTERACTABLES.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length);
-  const onTop = { papel: 'escritorio', 'nota-limon': 'escritorio', placa: 'meson-norte', muestras: 'meson-central', cobre: 'meson-norte', 'frascos-ae': 'meson-analisis', terminal: 'mesa-terminal' };
+  const onTop = { papel: 'escritorio', 'nota-limon': 'escritorio', placa: 'meson-norte', muestras: 'meson-central', 'nota-ph': 'meson-central', cobre: 'meson-norte', 'frascos-ae': 'meson-analisis', terminal: 'mesa-terminal' };
   for (const [id, furnitureId] of Object.entries(onTop)) {
     const item = INTERACTABLES.find((i) => i.id === id);
     const f = FURNITURE.find((x) => x.id === furnitureId);
@@ -130,7 +131,7 @@ test('misión 1 completa: papel, nota, placa y tabla en el cuaderno', () => {
   assert.deepEqual(finishHeating(s), [], 'no se repite');
   assert.equal(interact(s, 'placa').panel, undefined);
   assert.equal(isPresent(s, 'papel'), false);
-  assert.match(currentStep(s).mission, /primera parte/);
+  assert.match(currentStep(s).mission, /Misión 2/);
 });
 
 test('la misión 1 se puede hacer sin haber leído antes la puerta ni la nota', () => {
@@ -165,4 +166,80 @@ test('la partida guardada se recupera y una dañada se descarta', () => {
   assert.equal(loadSave('{mal'), null);
   assert.equal(loadSave(null), null);
   assert.equal(loadSave('{"version":99}'), null);
+});
+
+// --- Misión 2 -------------------------------------------------------------------
+
+/** Juega como alguien que solo mira el color: ácido → base, básico → ácido. */
+function neutralizeByColor(s) {
+  let drops = 0;
+  for (let i = 0; i < s.ph.length; i++) {
+    while (phColorName(s.ph[i]) !== 'verde') {
+      const acidic = ['rojo', 'naranja', 'amarillo'].includes(phColorName(s.ph[i]));
+      addDrop(s, i, acidic ? 'base' : 'acido');
+      assert.ok(++drops < 100, 'no termina');
+    }
+  }
+  return drops;
+}
+
+test('misión 2: hay muestras ácidas, una neutra y básicas, y los colores lo dicen', () => {
+  assert.equal(PH_START.length, 5);
+  assert.equal(PH_START.filter(isNeutral).length, 1, 'una ya está verde');
+  assert.ok(PH_START.some((ph) => ph < 6.5) && PH_START.some((ph) => ph > 7.5));
+  const names = PH_START.map(phColorName);
+  assert.equal(new Set(names).size, 5, `cada muestra empieza de un color distinto: ${names}`);
+  for (const ph of PH_START) assert.ok(Number.isInteger((7 - ph) / PH_STEP), 'se puede llegar a 7 con gotas enteras');
+  // Correspondencia color ↔ acidez de la nota del indicador
+  for (let ph = 1; ph <= 13; ph += 0.5) {
+    const name = phColorName(ph);
+    if (ph < 6.5) assert.ok(['rojo', 'naranja', 'amarillo'].includes(name), `${ph} ${name}`);
+    else if (ph <= 7.5) assert.equal(name, 'verde');
+    else assert.ok(['azul', 'violeta'].includes(name), `${ph} ${name}`);
+    assert.match(phColor(ph), /^#[0-9a-f]{6}$/);
+  }
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(phColor(7).slice(k, k + 2), 16));
+  assert.ok(g > r && g > b, 'pH 7 se ve verde');
+});
+
+test('misión 2 completa guiándose solo por el color; abre el armario de ácidos', () => {
+  const s = freshState();
+  assert.match(interact(s, 'armario-acidos').line, /cerrado/);
+  const first = interact(s, 'muestras');
+  assert.equal(first.panel, 'muestras');
+  assert.deepEqual(first.newNotes, ['indicador'], 'la explicación llega aunque no se lea la nota');
+  assert.deepEqual(s.ph, PH_START);
+  const drops = neutralizeByColor(s);
+  assert.ok(drops >= 10 && drops <= 40, `gotas: ${drops}`);
+  assert.equal(s.flags.mision2, true);
+  assert.ok(s.ph.every(isNeutral));
+  assert.match(interact(s, 'armario-acidos').line, /abierto/);
+  assert.equal(interact(s, 'muestras').panel, undefined, 'ya no se pueden estropear');
+  const before = [...s.ph];
+  addDrop(s, 0, 'acido');
+  resetSample(s, 0);
+  assert.deepEqual(s.ph, before);
+});
+
+test('misión 2: pasarse se corrige con el reactivo contrario o reiniciando la muestra', () => {
+  const s = freshState();
+  interact(s, 'muestras');
+  for (let n = 0; n < 8; n++) addDrop(s, 0, 'base'); // de ácida a demasiado básica
+  assert.equal(phColorName(s.ph[0]), 'azul');
+  assert.equal(s.flags.mision2, undefined);
+  for (let n = 0; n < 4; n++) addDrop(s, 0, 'acido');
+  assert.equal(isNeutral(s.ph[0]), true);
+  for (let n = 0; n < 40; n++) addDrop(s, 1, 'base');
+  assert.ok(s.ph[1] <= 13, 'el pH no se sale de la escala');
+  resetSample(s, 1);
+  assert.equal(s.ph[1], PH_START[1]);
+  assert.deepEqual([s.ph[2], s.ph[3], s.ph[4]], [PH_START[2], PH_START[3], PH_START[4]], 'las demás no cambian');
+  assert.throws(() => addDrop(s, 0, 'agua'));
+});
+
+test('misión 2: el progreso a medias se guarda', () => {
+  const s = freshState();
+  interact(s, 'muestras');
+  addDrop(s, 3, 'base');
+  assert.deepEqual(loadSave(JSON.stringify(s)).ph, s.ph);
 });
