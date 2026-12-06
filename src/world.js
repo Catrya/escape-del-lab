@@ -105,8 +105,8 @@ function markerTexture() {
   return canvasTexture(64, 64, (g) => {
     const gradient = g.createRadialGradient(32, 32, 2, 32, 32, 30);
     gradient.addColorStop(0, 'rgba(255,255,255,1)');
-    gradient.addColorStop(0.35, 'rgba(120,225,255,0.9)');
-    gradient.addColorStop(1, 'rgba(120,225,255,0)');
+    gradient.addColorStop(0.3, 'rgba(70,255,120,0.95)');
+    gradient.addColorStop(1, 'rgba(70,255,120,0)');
     g.fillStyle = gradient;
     g.fillRect(0, 0, 64, 64);
   });
@@ -575,8 +575,10 @@ export class World {
     for (const [id, object] of this.objects) {
       const targeted = id === this.targetId;
       object.marker.position.y = object.baseY + Math.sin(time * 2 + object.phase) * 0.015;
-      object.marker.scale.setScalar(targeted ? 0.16 : 0.09);
-      object.marker.material.opacity = targeted ? 1 : 0.75;
+      // Late un poco para llamar la atención; crece cuando es lo que se tiene delante
+      const pulse = 1 + Math.sin(time * 3 + object.phase) * 0.12;
+      object.marker.scale.setScalar((targeted ? 0.3 : 0.19) * pulse);
+      object.marker.material.opacity = targeted ? 1 : 0.9;
     }
   }
 
