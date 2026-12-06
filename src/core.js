@@ -251,7 +251,7 @@ export function tryCode(s, code) {
   return { ok: true, newNotes };
 }
 
-/** El galio ya hizo su trabajo: el pestillo se quiebra y la salida queda libre. */
+/** El galio ya hizo su trabajo: el candado se quiebra y la salida queda libre. */
 export function breakLock(s) {
   if (s.flags.escapado) return;
   if (!s.inventory.includes('galio')) throw new Error('No hay galio');

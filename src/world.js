@@ -432,6 +432,16 @@ export class World {
     leaf.add(box(width - 0.3, 0.5, 0.012, lambert(0x4a545d), width / 2, 1.55, 0.052));
     leaf.add(box(width - 0.3, 0.7, 0.012, lambert(0x4a545d), width / 2, 0.6, 0.052));
     leaf.add(box(0.05, 0.3, 0.05, MAT.silver, width - 0.12, 1.05, 0.07));
+    // El candado de aluminio que cierra la puerta, colgado de un pasador
+    const padlock = new THREE.Group();
+    padlock.position.set(width - 0.12, 0.8, 0.075);
+    padlock.add(box(0.16, 0.035, 0.012, MAT.darkMetal, 0.04, 0.075, -0.015));
+    padlock.add(box(0.085, 0.075, 0.03, MAT.silver, 0, 0, 0.012));
+    const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 8, 16, Math.PI), MAT.metal);
+    shackle.position.set(0, 0.038, 0.012);
+    padlock.add(shackle);
+    leaf.add(padlock);
+    this.padlock = padlock;
     const exitSign = sign('SALIDA', { w: 0.7, h: 0.2, bg: '#0f3d24', fg: '#a8f5c4' });
     exitSign.position.set(0, DOOR_HEIGHT + 0.22, WALL_THICKNESS / 2 + 0.006);
     // La luz de fuera, que solo se ve con la puerta abierta
@@ -511,6 +521,7 @@ export class World {
   setExitOpen(open) {
     this.exitLeaf.rotation.y = open ? 1.9 : 0;
     this.exitOutside.visible = open;
+    this.padlock.visible = !open;
     const screen = this.objects.get('puerta').group.userData;
     screen.locked.visible = !open;
     screen.open.visible = open;

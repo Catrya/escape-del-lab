@@ -507,18 +507,56 @@ export class UI {
 
   /**
    * Una sola acción: usar el galio. Lo demás se narra y el tiempo pasa solo.
-   * onBreak(): el pestillo se quiebra. onLeave(): el jugador abre la puerta.
+   * onBreak(): el candado se quiebra. onLeave(): el jugador abre la puerta.
    */
   openExit({ onBreak, onLeave }) {
     const STEP_MS = 2600;
     const WAIT_MS = 5200;
     const body = this.showModal('Misión 5 · El último experimento', 'Puerta de salida', `
-      ${NOTES.puerta.html.split('<p class="thought">')[0]}
       ${EXIT_INTRO}
-      <div id="ex-actions" class="panel-actions"><button id="ex-use" class="primary">Usar el galio en el pestillo</button></div>
+      <figure class="padlock" data-stage="intacto" aria-label="Vista de cerca del candado">
+        <svg viewBox="0 0 240 215" role="img">
+          <defs>
+            <linearGradient id="pl-metal" gradientUnits="userSpaceOnUse" x1="48" y1="96" x2="192" y2="202">
+              <stop offset="0" stop-color="#e3e9ec"/><stop offset="1" stop-color="#9aa6ad"/>
+            </linearGradient>
+          </defs>
+          <path class="shackle" d="M78 104 V66 a42 42 0 0 1 84 0 V104" />
+          <g class="half left"><polygon points="48,96 124,96 113,121 129,146 111,171 125,202 48,202" /></g>
+          <!-- Cuerpo entero: tapa la línea por donde se partirá hasta que se rompe -->
+          <g class="half right">
+            <polygon points="124,96 192,96 192,202 125,202 111,171 129,146 113,121" />
+            <circle cx="160" cy="142" r="9" class="keyhole" /><rect x="156" y="146" width="8" height="20" class="keyhole" />
+          </g>
+          <rect class="whole" x="48" y="96" width="144" height="106" />
+          <circle cx="160" cy="142" r="9" class="keyhole whole-key" /><rect x="156" y="146" width="8" height="20" class="keyhole whole-key" />
+          <path class="crack main" d="M124 96 L113 121 L129 146 L111 171 L125 202" />
+          <path class="crack" d="M113 121 L92 128 L84 144" />
+          <path class="crack" d="M129 146 L150 151 L166 176" />
+          <path class="crack" d="M111 171 L90 180" />
+          <path class="gallium" d="M92 96 q28 -16 58 0 q6 14 -2 30 q-4 10 -9 -1 q-3 -10 -9 -9 q-6 2 -8 18 q-4 12 -8 -2 q-2 -16 -8 -18 q-8 -2 -6 -18 z" />
+          <circle class="drop" cx="120" cy="40" r="11" />
+        </svg>
+        <figcaption></figcaption>
+      </figure>
+      <div id="ex-actions" class="panel-actions"><button id="ex-use" class="primary">Usar el galio en el candado</button></div>
       <ol id="ex-steps" class="exit-steps"></ol>
       <div id="ex-result" role="status"></div>`);
 
+    const CAPTIONS = {
+      intacto: 'El candado, de cerca.',
+      fundido: 'Galio (Ga) líquido.',
+      aplicado: 'El galio (Ga) moja el aluminio (Al).',
+      agrietando: 'El galio (Ga) se va colando en el metal…',
+      roto: 'Partido en dos.',
+    };
+    const figure = body.querySelector('.padlock');
+    figure.style.setProperty('--wait', `${WAIT_MS}ms`);
+    const setStage = (stage) => {
+      figure.dataset.stage = stage;
+      figure.querySelector('figcaption').textContent = CAPTIONS[stage];
+    };
+    setStage('intacto');
     const list = body.querySelector('#ex-steps');
     let timer = 0;
 
@@ -535,6 +573,7 @@ export class UI {
     const show = (index) => {
       if (index >= EXIT_STEPS.length) { finish(); return; }
       const step = EXIT_STEPS[index];
+      setStage(step.stage);
       const item = document.createElement('li');
       item.textContent = step.text;
       if (step.wait) {
