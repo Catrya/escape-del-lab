@@ -102,18 +102,18 @@ export function candidatesHtml() {
 }
 
 export function resultsHtml() {
-  const label = (x) => (x === REAGENT ? 'sulfato de cobre' : `Frasco ${x}`);
+  const label = (x) => (x === REAGENT ? 'sulfato de cobre (CuSO₄)' : `Frasco ${x}`);
   const rows = testResults().map((t) => row(`${label(t.a)} + ${label(t.b)}`, t.result)).join('');
   return `<table class="ref results">${rows}</table>`;
 }
 
 // Por qué cada frasco es lo que es, en una frase.
 const REASONS = {
-  Na2CO3: 'con el sulfato de cobre dio un sólido azul verdoso (carbonato de cobre) y burbujeó con el ácido.',
-  KI: 'se puso marrón con el sulfato de cobre (yoduro de cobre) y dio el sólido amarillo pollito con el plomo.',
-  HCl: 'fue el único que no cambió con el sulfato de cobre, y el que hizo burbujear al carbonato.',
-  Pb: 'dio un sólido blanco con el sulfato de cobre (sulfato de plomo) y el amarillo pollito con el yoduro.',
-  NaOH: 'dio un sólido azul pálido con el sulfato de cobre: hidróxido de cobre, el mismo de la misión anterior.',
+  Na2CO3: 'con el sulfato de cobre (CuSO₄) dio un sólido azul verdoso, carbonato de cobre (CuCO₃), y burbujeó con el ácido.',
+  KI: 'se puso marrón con el sulfato de cobre (CuSO₄) por el yoduro de cobre (CuI), y con el plomo dio el sólido amarillo pollito, yoduro de plomo (PbI₂).',
+  HCl: 'fue el único que no cambió con el sulfato de cobre (CuSO₄), y el que hizo burbujear al carbonato: el gas es dióxido de carbono (CO₂).',
+  Pb: 'dio un sólido blanco con el sulfato de cobre (CuSO₄), sulfato de plomo (PbSO₄), y el amarillo pollito con el yoduro, yoduro de plomo (PbI₂).',
+  NaOH: 'dio un sólido azul pálido con el sulfato de cobre (CuSO₄): hidróxido de cobre, Cu(OH)₂, el mismo de la misión anterior.',
 };
 
 export function explanationHtml() {

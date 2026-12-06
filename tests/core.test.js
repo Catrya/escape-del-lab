@@ -384,6 +384,8 @@ test('misión 4: se explica qué son los iones y se da un ejemplo que no destrip
   assert.match(IONS_EXPLAINED, /libres/);
   assert.match(IONS_EXPLAINED, /Ejemplo/);
   assert.match(IONS_EXPLAINED, /cloruro de plata \(AgCl\)/);
+  assert.match(IONS_EXPLAINED, /nitrato de plata \(AgNO₃\) y el cloruro de sodio \(NaCl\)/, 'cada sustancia con su fórmula');
+  assert.match(IONS_EXPLAINED, /AgNO₃ \+ NaCl → AgCl \+ NaNO₃/, 'y la reacción escrita');
   assert.doesNotMatch(IONS_EXPLAINED, /plomo|yoduro|cobre/);
   assert.ok(NOTES['muestras-ae'].html.includes(IONS_EXPLAINED));
 });

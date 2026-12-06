@@ -49,7 +49,8 @@ export const TABLE_HTML = `
 // Explicación que acompaña a la misión 4.
 export const IONS_EXPLAINED = `
   <p>Cuando una sustancia se disuelve en agua, se separa en partes sueltas llamadas <b>iones</b>, que quedan libres en el líquido. Al mezclar dos disoluciones, los iones de una se encuentran con los de la otra y pueden combinarse. Si reaccionan, aparece una sustancia nueva, y eso se ve: un sólido, un color, burbujas.</p>
-  <p><b>Ejemplo:</b> el nitrato de plata y el cloruro de sodio son dos líquidos transparentes. Al mezclarlos, la plata de uno y el cloruro del otro se juntan y forman cloruro de plata (AgCl), un sólido blanco.</p>`;
+  <p><b>Ejemplo:</b> el nitrato de plata (AgNO₃) y el cloruro de sodio (NaCl) son dos líquidos transparentes. Al mezclarlos, la plata (Ag⁺) de uno y el cloruro (Cl⁻) del otro se juntan y forman cloruro de plata (AgCl), un sólido blanco.</p>
+  <p class="equation">AgNO₃ + NaCl → AgCl + NaNO₃</p>`;
 
 // --- Cuaderno de investigación ---------------------------------------------
 // tag = sección bajo la que aparece en el cuaderno.
@@ -294,7 +295,7 @@ export const STEPS = [
     when: (s) => !s.flags.mision4,
     mission: 'Misión 4 · Los cinco frascos sin etiqueta',
     objective: 'Usa los resultados de las pruebas y la tabla de referencia para saber qué hay en cada frasco.',
-    hint: 'En el terminal, asigna: A = carbonato de sodio, B = yoduro de potasio, C = ácido clorhídrico, D = nitrato de plomo, E = hidróxido de sodio. Por qué: busca en la tabla de referencia lo que se vio en cada prueba. A dio un sólido azul verdoso con el sulfato de cobre: es carbonato de cobre, así que A es el carbonato. B se puso marrón: yoduro de cobre, B es el yoduro. D dio un sólido blanco: sulfato de plomo, D es el plomo. E dio un sólido azul pálido: hidróxido de cobre, E es el hidróxido. C no cambió: es el que queda, el ácido.',
+    hint: 'En el terminal, asigna: A = carbonato de sodio (Na₂CO₃), B = yoduro de potasio (KI), C = ácido clorhídrico (HCl), D = nitrato de plomo, Pb(NO₃)₂, E = hidróxido de sodio (NaOH). Por qué: busca en la tabla de referencia lo que se vio en cada prueba. A dio un sólido azul verdoso con el sulfato de cobre (CuSO₄): es carbonato de cobre (CuCO₃), así que A es el carbonato. B se puso marrón: yoduro de cobre (CuI), B es el yoduro. D dio un sólido blanco: sulfato de plomo (PbSO₄), D es el plomo. E dio un sólido azul pálido: hidróxido de cobre, Cu(OH)₂, E es el hidróxido. C no cambió: es el que queda, el ácido.',
   },
   {
     when: () => true,
