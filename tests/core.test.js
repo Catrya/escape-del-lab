@@ -648,3 +648,16 @@ test('pistas: se piden de una en una, sin límite, y cada paso empieza de nuevo'
   assert.equal(moreHint(m2), 2);
   assert.equal(moreHint(m2), 3);
 });
+
+// --- Sonidos ----------------------------------------------------------------------
+
+test('sonidos: lo bloqueado, lo que se recoge y el armario dicen qué suena', () => {
+  const s = freshState();
+  assert.equal(interact(s, 'armario-acidos').sound, 'locked');
+  assert.equal(interact(s, 'placa').sound, 'locked');
+  assert.equal(interact(s, 'terminal').sound, 'locked');
+  assert.equal(interact(s, 'papel').sound, 'paper');
+  const m2 = afterMission2();
+  assert.equal(interact(m2, 'armario-acidos').sound, 'cabinet');
+  assert.equal(interact(m2, 'armario-acidos').sound, undefined, 'vacío ya no suena');
+});

@@ -11,8 +11,9 @@ La ambientación (tabla periódica, pizarra, material de vidrio, señales de
 seguridad, etc.) está en `src/decor.js`. Solo se ve: no añade colisiones ni
 objetos que se usen, así que se puede cambiar sin tocar el plano de `src/lab.js`.
 
-La música de fondo se genera con Web Audio en `src/audio.js` (sin archivos de
-sonido). Se silencia con la tecla M o con el botón ♪.
+La música de fondo y los efectos de sonido se generan con Web Audio en
+`src/audio.js` (sin archivos de sonido). La música se silencia con la tecla M o
+con el botón ♪; los efectos siguen sonando.
 
 ## Jugar
 

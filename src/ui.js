@@ -18,8 +18,9 @@ const ITEM_NAMES = {
 
 export class UI {
   /** onClose se llama cada vez que se cierra la ventana, para devolver el control al jugador. */
-  constructor({ onClose }) {
+  constructor({ onClose, play = () => {} }) {
     this.onClose = onClose;
+    this.play = play; // efectos de sonido, por nombre (ver audio.js)
     this.cleanup = null; // lo que haya que detener al cerrar (temporizadores de un experimento)
     this.subtitleTimer = 0;
     $('modal-close').addEventListener('click', () => this.closeModal());
@@ -189,6 +190,7 @@ export class UI {
 
     const finish = () => {
       onFinish();
+      this.play('success');
       const result = body.querySelector('#hp-result');
       result.classList.remove('panel-actions');
       result.innerHTML = `
@@ -215,6 +217,7 @@ export class UI {
     startButton.addEventListener('click', () => {
       startButton.disabled = true;
       startButton.textContent = 'Calentando…';
+      this.play('heat');
       heat(performance.now());
     });
     // Si se cierra a medias no pasa nada: se puede volver a intentar.
@@ -277,8 +280,12 @@ export class UI {
 
     const drop = (kind) => {
       const before = phColorName(getPh()[selected]);
+      const wasNeutral = isNeutral(getPh()[selected]);
       const finished = onDrop(selected, kind);
       const ph = getPh()[selected];
+      this.play('drop');
+      if (finished) this.play('success');
+      else if (isNeutral(ph) && !wasNeutral) this.play('ok');
       const after = phColorName(ph);
       const what = kind === 'acido' ? 'ácido' : 'base';
       const change = after === before ? `Sigue ${after}, pero el tono cambia un poco.` : `Pasa de ${before} a ${after}.`;
@@ -302,6 +309,7 @@ export class UI {
     body.querySelector('#ph-base').addEventListener('click', () => drop('base'));
     body.querySelector('#ph-reset').addEventListener('click', () => {
       onReset(selected);
+      this.play('reset');
       status.textContent = `Muestra ${selected + 1} reiniciada: vuelve a estar ${phColorName(getPh()[selected])}.`;
       render();
     });
@@ -344,6 +352,7 @@ export class UI {
 
     const react = (button) => {
       const { acid, correct } = onReact(button.dataset.acid);
+      this.play('fizz');
       buttons.forEach((b) => { b.disabled = true; });
       button.setAttribute('aria-pressed', 'true');
       if (acid.outcome === 'disuelve') {
@@ -361,6 +370,7 @@ export class UI {
       result.innerHTML = `<p>${acid.result}</p><p class="saved">${CRYSTALLIZING}</p>`;
       timer = setTimeout(() => {
         beaker.classList.add('dry');
+        this.play('crystals');
         result.innerHTML = `
           <div class="success">${MISSION_3_DONE}
             <div class="panel-actions"><button id="cu-done" class="primary">Seguir</button></div>
@@ -417,12 +427,13 @@ export class UI {
         return;
       }
       tests.innerHTML = '<div class="panel-actions"><button id="an-run" class="primary">Realizar pruebas</button></div>';
-      tests.querySelector('#an-run').addEventListener('click', () => { onTest(); showTests(); result.innerHTML = ''; });
+      tests.querySelector('#an-run').addEventListener('click', () => { onTest(); this.play('tests'); showTests(); result.innerHTML = ''; });
     };
 
     for (const select of body.querySelectorAll('select[data-flask]')) {
       select.addEventListener('change', () => {
         onAssign(select.dataset.flask, select.value || null);
+        this.play('tick');
         result.innerHTML = '';
       });
     }
@@ -438,6 +449,7 @@ export class UI {
         return;
       }
       const check = onCheck();
+      this.play(check.done ? 'success' : 'error');
       if (!check.done) {
         const count = check.right === 1 ? 'Hay 1 frasco bien identificado' : `Hay ${check.right} frascos bien identificados`;
         result.innerHTML = `<p><b>${count} de ${check.total}.</b> El terminal no dice cuáles. Revisa los resultados y vuelve a comprobar.</p>`;
@@ -544,6 +556,8 @@ export class UI {
       for (const button of shelf.querySelectorAll('[data-vial]')) {
         button.addEventListener('click', () => {
           const pick = onPick(button.dataset.vial);
+          this.play('clink');
+          if (pick.ok) this.play('ok');
           for (const other of shelf.querySelectorAll('.vial')) other.classList.remove('wrong');
           if (!pick.ok) {
             button.classList.add('wrong');
@@ -569,13 +583,16 @@ export class UI {
       else if (typed.length < LENGTH) typed += key;
       result.innerHTML = '';
       render();
+      this.play('key');
       if (typed.length < LENGTH) return;
       if (!onCode(typed).ok) {
+        this.play('error');
         result.innerHTML = '<p>Código incorrecto. La vitrina sigue cerrada; puedes probar otra vez.</p>';
         typed = '';
         render();
         return;
       }
+      this.play('unlock');
       showShelf(true);
     };
 
@@ -661,6 +678,7 @@ export class UI {
 
     const finish = () => {
       onBreak();
+      this.play('success');
       body.querySelector('#ex-result').innerHTML = `
         <div class="success">${MISSION_5_DONE}
           <div class="panel-actions"><button id="ex-open" class="primary">Abrir la puerta</button></div>
@@ -673,6 +691,7 @@ export class UI {
       if (index >= EXIT_STEPS.length) { finish(); return; }
       const step = EXIT_STEPS[index];
       setStage(step.stage);
+      this.play({ fundido: 'tick', aplicado: 'drip', agrietando: 'creak', roto: 'crack' }[step.stage]);
       const item = document.createElement('li');
       item.textContent = step.text;
       if (step.wait) {

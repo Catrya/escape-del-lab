@@ -122,6 +122,10 @@ async function main() {
   assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-musica')`), 'on');
   await delay(1200);
   assert.ok(await evaluate('__game.music.chordIndex >= 1 || __game.music.ctx.state !== "running"'), 'la música programa acordes');
+  // Todos los efectos que usa el juego existen y suenan sin errores
+  const used = ['paper', 'tick', 'locked', 'ok', 'success', 'error', 'heat', 'drop', 'reset', 'cabinet', 'fizz', 'crystals', 'tests', 'key', 'unlock', 'clink', 'drip', 'creak', 'crack', 'door', 'ending'];
+  assert.deepEqual(await evaluate(`(async () => { const { EFFECTS } = await import('./src/audio.js'); return ${JSON.stringify(used)}.filter((name) => !EFFECTS[name]); })()`), []);
+  assert.equal(await evaluate(`(() => { try { for (const name of ${JSON.stringify(used)}) __game.music.play(name); __game.music.silence(); return 'ok'; } catch (e) { return String(e); } })()`), 'ok');
   console.log('Audio:', await evaluate('__game.music.ctx.state + ", acordes " + __game.music.chordIndex'));
 
   // La pista empieza por la primera ayuda y da más solo si se pide

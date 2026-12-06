@@ -35,7 +35,10 @@ let autosaveTimer = 0;
 let lastFrame = performance.now();
 
 const music = new Music();
-const ui = new UI({ onClose: () => { input.lockPointer(); updateCaptureHint(); } });
+const ui = new UI({
+  onClose: () => { music.silence(); input.lockPointer(); updateCaptureHint(); },
+  play: (name) => music.play(name),
+});
 const input = new Input(canvas, {
   isActive: () => playing && !ui.isOpen && $('ending').hidden,
   onLockChange: updateCaptureHint,
@@ -101,6 +104,9 @@ function openWindow(open) {
 function use() {
   if (!playing || ui.isOpen || !target) return;
   const result = interact(state, target.id);
+  if (result.sound) music.play(result.sound);
+  else if (result.note) music.play('paper');
+  else if (result.panel) music.play('tick');
   if (result.note) openWindow(() => ui.openDocument(result.note, result.newNotes));
   if (result.line) ui.showLine(result.line);
   if (result.panel === 'placa') {
@@ -144,6 +150,8 @@ function use() {
 }
 
 function showEnding() {
+  music.play('door');
+  music.play('ending');
   input.release();
   input.unlockPointer();
   $('ending-text').innerHTML = ENDING;

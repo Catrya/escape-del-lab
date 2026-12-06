@@ -60,7 +60,7 @@ export function interact(s, id) {
     case 'papel':
       if (s.flags.mision1 || s.inventory.includes('papel')) return done({});
       s.inventory.push('papel');
-      return done({ line: LINES.papelRecogido });
+      return done({ line: LINES.papelRecogido, sound: 'paper' });
 
     case 'nota-limon':
       addNote(s, 'nota-limon', newNotes);
@@ -68,7 +68,7 @@ export function interact(s, id) {
 
     case 'placa':
       if (s.flags.mision1) return done({ line: LINES.placaHecha });
-      if (!s.inventory.includes('papel')) return done({ line: LINES.placaSinPapel });
+      if (!s.inventory.includes('papel')) return done({ line: LINES.placaSinPapel, sound: 'locked' });
       return done({ panel: 'placa' });
 
     case 'nota-ph':
@@ -83,10 +83,10 @@ export function interact(s, id) {
       return done({ panel: 'muestras' });
 
     case 'armario-acidos':
-      if (!s.flags.mision2) return done({ line: LINES.armarioAcidos });
+      if (!s.flags.mision2) return done({ line: LINES.armarioAcidos, sound: 'locked' });
       if (s.flags.acidos) return done({ line: LINES.armarioVacio });
       s.flags.acidos = true; // los ácidos pasan al mesón norte
-      return done({ line: LINES.armarioAbierto });
+      return done({ line: LINES.armarioAbierto, sound: 'cabinet' });
 
     case 'nota-sal':
       addNote(s, 'nota-sal', newNotes);
@@ -94,8 +94,8 @@ export function interact(s, id) {
 
     case 'cobre':
       if (s.flags.mision3) return done({ line: LINES.cobreHecho });
-      if (!s.flags.mision2) return done({ line: LINES.cobre });
-      if (!s.flags.acidos) return done({ line: LINES.cobreSinAcidos });
+      if (!s.flags.mision2) return done({ line: LINES.cobre, sound: 'locked' });
+      if (!s.flags.acidos) return done({ line: LINES.cobreSinAcidos, sound: 'locked' });
       addNote(s, 'nota-sal', newNotes);
       return done({ panel: 'cobre' });
     case 'frascos-ae':
@@ -103,8 +103,8 @@ export function interact(s, id) {
       return done({ note: 'muestras-ae' });
     case 'terminal':
       if (s.flags.mision4) return done({ line: LINES.terminalHecho });
-      if (!s.inventory.includes('sulfato-cobre')) return done({ line: LINES.terminal });
-      if (!s.notes.includes('tabla')) return done({ line: LINES.terminalSinTabla });
+      if (!s.inventory.includes('sulfato-cobre')) return done({ line: LINES.terminal, sound: 'locked' });
+      if (!s.notes.includes('tabla')) return done({ line: LINES.terminalSinTabla, sound: 'locked' });
       addNote(s, 'muestras-ae', newNotes);
       return done({ panel: 'terminal' });
     case 'vitrina':
