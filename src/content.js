@@ -65,8 +65,8 @@ export const NOTES = {
 ACCESO DENEGADO
 
 Cierre de la puerta:
-candado de aleación de aluminio</div>
-      <p class="thought">Aluminio… El galio líquido lo vuelve quebradizo. Si hubiera galio en este laboratorio, podría romper ese candado.</p>`,
+cerradura de aleación de aluminio</div>
+      <p class="thought">Aluminio… El galio líquido lo vuelve quebradizo. Si hubiera galio en este laboratorio, podría romper esa cerradura.</p>`,
   },
   galio: {
     tag: 'Sustancias',
@@ -74,7 +74,7 @@ candado de aleación de aluminio</div>
     html: `
       <p>El <b>galio (Ga)</b> es un metal plateado que se funde con muy poco calor: basta el de una mano.</p>
       <p>Cuando el galio líquido toca una pieza de <b>aluminio</b>, se cuela dentro del metal y lo vuelve quebradizo. No lo disuelve, pero al rato la pieza se rompe con un golpe pequeño.</p>
-      <p class="thought">El candado de la salida es de aluminio. Con galio, sale.</p>`,
+      <p class="thought">La cerradura de la salida es de aluminio (Al). Con galio (Ga), sale.</p>`,
   },
   inventario: {
     tag: 'Documentos',
@@ -185,7 +185,7 @@ export const LINES = {
   terminalSinTabla: 'Tengo el sulfato de cobre, pero sin una referencia no sabré interpretar lo que salga. Me falta revelar el papel en blanco del escritorio.',
   terminalHecho: `Identificación completa. En pantalla sigue el código de la vitrina: ${VITRINA_CODE}.`,
   vitrinaVacia: 'La vitrina está abierta y vacía. El galio (Ga) ya salió de aquí.',
-  puertaAbierta: 'La puerta está abierta. El candado de aluminio (Al) quedó en el suelo, partido en dos.',
+  puertaAbierta: 'La puerta está abierta. La cerradura de aluminio (Al) quedó partida en dos.',
 };
 
 // --- Misión 1 ----------------------------------------------------------------
@@ -242,19 +242,19 @@ export const VITRINA_OPEN = `
   <p>La cerradura hace clic y el cristal se desliza. Tomas el frasco de galio (Ga) y la ficha técnica que había debajo.</p>`;
 
 export const EXIT_INTRO = `
-  <p>La puerta está cerrada con un candado de aleación de aluminio (Al). Llevas un frasco de galio (Ga).</p>`;
+  <p>La cerradura de la puerta es de aleación de aluminio (Al). Llevas un frasco de galio (Ga).</p>`;
 
 // Lo que ocurre, paso a paso, al usar el galio. "wait" marca el paso en que pasa el tiempo;
-// "stage" es lo que muestra la vista de cerca del candado.
+// "stage" es lo que muestra la vista de cerca de la cerradura.
 export const EXIT_STEPS = [
   { text: 'Calientas el frasco en la mano cerrada. Por encima de 29,76 °C el galio (Ga) se funde: ya es un líquido plateado.', stage: 'fundido' },
-  { text: 'Raspas el candado para quitarle la capa que protege al aluminio (Al) y dejas caer el galio líquido encima.', stage: 'aplicado' },
+  { text: 'Raspas la cerradura para quitarle la capa que protege al aluminio (Al) y dejas caer el galio líquido encima.', stage: 'aplicado' },
   { text: 'Ahora, a esperar un momento…', wait: true, stage: 'agrietando' },
-  { text: 'El galio (Ga) se ha colado dentro del aluminio (Al) y lo ha vuelto quebradizo. Le das un tirón y el candado se quiebra con un chasquido.', stage: 'roto' },
+  { text: 'El galio (Ga) se ha colado dentro del aluminio (Al) y lo ha vuelto quebradizo. Empujas la puerta y la cerradura se quiebra con un chasquido.', stage: 'roto' },
 ];
 
 export const MISSION_5_DONE = `
-  <p>¡Lo conseguiste! El galio no disolvió el candado: lo debilitó por dentro hasta que se partió con un simple tirón. La salida está libre.</p>`;
+  <p>¡Lo conseguiste! El galio no disolvió la cerradura: la debilitó por dentro hasta que se partió con un simple empujón. La salida está libre.</p>`;
 
 export const ENDING = `
   <p>La puerta se abre. Entra aire fresco.</p>
@@ -346,8 +346,8 @@ export const STEPS = [
   {
     when: (s) => !s.flags.escapado,
     mission: 'Misión 5 · El último experimento',
-    objective: 'Tienes el galio (Ga). Llévalo a la puerta de salida y úsalo en el candado de aluminio (Al).',
-    hint: 'Vuelve al laboratorio principal y ve a la puerta con el rótulo SALIDA, en la pared sur. Usa la pantalla que está a su derecha y pulsa «Usar el galio en el candado». Después solo hay que esperar.',
+    objective: 'Tienes el galio (Ga). Llévalo a la puerta de salida y úsalo en la cerradura de aluminio (Al).',
+    hint: 'Vuelve al laboratorio principal y ve a la puerta con el rótulo SALIDA, en la pared sur. Usa la pantalla que está a su derecha y pulsa «Usar el galio en la cerradura». Después solo hay que esperar.',
   },
   {
     when: () => true,

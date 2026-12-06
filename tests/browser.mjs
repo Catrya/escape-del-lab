@@ -120,7 +120,7 @@ async function main() {
   await shot('03-puerta');
   await key('KeyE');
   assert.equal(await hidden('modal'), false);
-  assert.match(await text('modal-body'), /candado de aleación de aluminio/);
+  assert.match(await text('modal-body'), /cerradura de aleación de aluminio/);
   assert.match(await text('modal-body'), /Galio y aluminio/);
   await shot('04-pantalla-puerta');
   await key('Escape');
@@ -365,8 +365,7 @@ async function main() {
   assert.equal(await lookAt(5.95, 0.12), 'puerta');
   await key('KeyE');
   assert.match(await text('modal-title'), /Puerta de salida/);
-  assert.equal(await evaluate(`document.querySelector('.padlock').dataset.stage`), 'intacto');
-  assert.equal(await evaluate('__game.world.padlock.visible'), true, 'el candado cuelga de la puerta');
+  assert.equal(await evaluate(`document.querySelector('.lock-view').dataset.stage`), 'intacto');
   await shot('40-salida-inicio');
   // Cerrar a medias no gasta el galio
   await click('#ex-use');
@@ -378,15 +377,18 @@ async function main() {
   await delay(6500);
   assert.match(await text('ex-steps'), /Ahora, a esperar un momento/);
   assert.equal(await evaluate('!!__game.state.flags.escapado'), false, 'todavía esperando');
-  assert.equal(await evaluate(`document.querySelector('.padlock').dataset.stage`), 'agrietando');
+  assert.equal(await evaluate(`document.querySelector('.lock-view').dataset.stage`), 'agrietando');
   await delay(2600);
   await shot('41-salida-esperando');
   await delay(4900);
   assert.match(await text('ex-steps'), /se quiebra con un chasquido/);
-  assert.equal(await evaluate(`document.querySelector('.padlock').dataset.stage`), 'roto');
+  assert.equal(await evaluate(`document.querySelector('.lock-view').dataset.stage`), 'roto');
   await delay(700);
-  const gap = await evaluate(`(() => { const l = document.querySelector('.half.left').getBoundingClientRect(), r = document.querySelector('.half.right').getBoundingClientRect(); return r.left - l.right; })()`);
-  assert.ok(gap > 10, `las dos mitades se separan (${gap}px)`);
+  // Las dos mitades de la placa se separan: sus centros quedan más lejos que el ancho de media placa
+  const gap = await evaluate(`(() => { const mid = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+    const plate = document.querySelector('.lock-view svg').getBoundingClientRect().width * 132 / 240;
+    return (mid(document.querySelector('.half.right polygon')) - mid(document.querySelector('.half.left polygon'))) / plate; })()`);
+  assert.ok(gap > 0.62, `las dos mitades se separan (${gap})`);
   assert.match(await text('ex-result'), /Lo conseguiste/);
   assert.equal(await evaluate('__game.state.flags.escapado'), true);
   await delay(500);
@@ -397,7 +399,7 @@ async function main() {
   await shot('43-final');
   await click('#ending-explore');
   assert.equal(await hidden('ending'), true);
-  assert.equal(await evaluate('__game.world.exitOutside.visible && __game.world.exitLeaf.rotation.y > 1 && !__game.world.padlock.visible'), true);
+  assert.equal(await evaluate('__game.world.exitOutside.visible && __game.world.exitLeaf.rotation.y > 1'), true);
   assert.equal(await evaluate(`__game.world.objects.get('puerta').group.userData.open.visible`), true, 'la pantalla de la puerta dice ABIERTO');
   await evaluate('__game.setPose(5, 2.4, Math.PI)');
   await shot('44-puerta-abierta');

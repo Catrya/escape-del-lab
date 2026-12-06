@@ -501,11 +501,11 @@ test('misión 5: sin galio la puerta solo informa; con galio se usa, se espera y
   assert.match(EXIT_STEPS.find((x) => x.wait).text, /Ahora, a esperar un momento/);
   assert.match(story, /quebradizo/);
   assert.match(story, /se quiebra/);
-  assert.match(story, /candado/);
+  assert.match(story, /cerradura/);
   assert.deepEqual(EXIT_STEPS.map((x) => x.stage), ['fundido', 'aplicado', 'agrietando', 'roto'], 'la vista de cerca sigue la narración');
-  assert.doesNotMatch(JSON.stringify([NOTES.puerta, NOTES.galio, EXIT_STEPS]), /pestillo/);
+  assert.doesNotMatch(JSON.stringify([NOTES.puerta, NOTES.galio, EXIT_STEPS]), /pestillo|candado/);
   assert.doesNotMatch(story, /disuelve el aluminio|derrite el aluminio/);
-  assert.match(MISSION_5_DONE, /no disolvió el candado/);
+  assert.match(MISSION_5_DONE, /no disolvió la cerradura/);
   assert.equal(s.flags.escapado, undefined, 'abrir el panel no cambia nada: se puede cerrar y repetir');
   breakLock(s);
   assert.equal(s.flags.escapado, true);

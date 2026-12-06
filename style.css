@@ -375,8 +375,8 @@ table.ref td:first-child { width: 55%; }
   background: #13261c;
 }
 
-/* Misión 5: vista de cerca del candado. data-stage: intacto → fundido → aplicado → agrietando → roto */
-.padlock {
+/* Misión 5: vista de cerca de la cerradura. data-stage: intacto → fundido → aplicado → agrietando → roto */
+.lock-view {
   position: sticky;
   top: -1rem;
   z-index: 1;
@@ -385,37 +385,37 @@ table.ref td:first-child { width: 55%; }
   background: var(--panel);
   text-align: center;
 }
-.padlock svg { width: 11.5rem; max-width: 60%; height: auto; overflow: visible; }
-.padlock figcaption { min-height: 1.4em; color: var(--muted); font-size: 0.88rem; }
-.padlock .shackle { fill: none; stroke: #b4bec4; stroke-width: 15; stroke-linecap: round; transition: transform 0.5s; }
-.padlock .half { transition: transform 0.55s cubic-bezier(0.3, 1.5, 0.6, 1); transform-box: fill-box; transform-origin: center; }
-.padlock .half polygon, .padlock .whole { fill: url(#pl-metal); transition: filter var(--wait); }
-.padlock .whole { stroke: #7d8a91; stroke-width: 1.5; }
-.padlock[data-stage='roto'] .whole, .padlock[data-stage='roto'] .whole-key { display: none; }
-.padlock .keyhole { fill: #2b3237; }
-.padlock .crack { fill: none; stroke: #20262a; stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 150; stroke-dashoffset: 150; }
-.padlock .crack.main { stroke-width: 3; }
-.padlock .gallium { fill: #eef3f5; stroke: #a9b4ba; stroke-width: 1; opacity: 0; transform: translateY(-14px); transition: opacity 0.6s, transform 0.6s; }
-.padlock .drop { fill: #eef3f5; stroke: #a9b4ba; opacity: 0; transition: opacity 0.5s, transform 0.7s ease-in; }
+.lock-view svg { width: 12rem; max-width: 60%; height: auto; overflow: visible; }
+.lock-view figcaption { min-height: 1.4em; color: var(--muted); font-size: 0.88rem; }
+.lock-view .frame { fill: #3b464d; }
+.lock-view .bolt { fill: #cdd5d9; stroke: #7d8a91; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: transform 0.6s ease-in; }
+.lock-view .half { transition: transform 0.55s cubic-bezier(0.3, 1.5, 0.6, 1); transform-box: fill-box; transform-origin: center; }
+.lock-view .half polygon, .lock-view .plate { fill: url(#lk-metal); transition: filter var(--wait); }
+.lock-view .plate { stroke: #7d8a91; stroke-width: 1.5; }
+.lock-view .lever { fill: #aeb8be; stroke: #7d8a91; stroke-width: 1.5; }
+.lock-view .rosette { fill: #c3ccd1; stroke: #7d8a91; stroke-width: 1.5; }
+.lock-view .keyhole { fill: #2b3237; }
+.lock-view[data-stage='roto'] .whole { display: none; }
+.lock-view .crack { fill: none; stroke: #20262a; stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 200; stroke-dashoffset: 200; }
+.lock-view .crack.main { stroke-width: 3; }
+.lock-view .gallium { fill: #eef3f5; stroke: #a9b4ba; stroke-width: 1; opacity: 0; transform: translateY(-14px); transition: opacity 0.6s, transform 0.6s; }
+.lock-view .drop { fill: #eef3f5; stroke: #a9b4ba; opacity: 0; transition: opacity 0.5s, transform 0.7s ease-in; }
 
-.padlock[data-stage='fundido'] .drop { opacity: 1; }
-.padlock[data-stage='aplicado'] .drop,
-.padlock[data-stage='agrietando'] .drop,
-.padlock[data-stage='roto'] .drop { opacity: 0; transform: translateY(60px); }
-.padlock[data-stage='aplicado'] .gallium,
-.padlock[data-stage='agrietando'] .gallium,
-.padlock[data-stage='roto'] .gallium { opacity: 1; transform: none; }
+.lock-view[data-stage='fundido'] .drop { opacity: 1; }
+.lock-view[data-stage='aplicado'] .drop,
+.lock-view[data-stage='agrietando'] .drop,
+.lock-view[data-stage='roto'] .drop { opacity: 0; transform: translateY(40px); }
+.lock-view[data-stage='aplicado'] .gallium,
+.lock-view[data-stage='agrietando'] .gallium { opacity: 1; transform: none; }
 /* Las grietas avanzan mientras dura la espera */
-.padlock[data-stage='agrietando'] .crack { stroke-dashoffset: 0; transition: stroke-dashoffset var(--wait) linear; }
-.padlock[data-stage='agrietando'] .crack:not(.main) { transition-delay: calc(var(--wait) * 0.35); transition-duration: calc(var(--wait) * 0.65); }
-.padlock[data-stage='agrietando'] .half polygon, .padlock[data-stage='agrietando'] .whole,
-.padlock[data-stage='roto'] .half polygon { filter: brightness(0.82) saturate(0.6); }
-.padlock[data-stage='roto'] .crack:not(.main) { stroke-dashoffset: 0; opacity: 0; }
-.padlock[data-stage='roto'] .crack.main { opacity: 0; }
-.padlock[data-stage='roto'] .gallium { opacity: 0; }
-.padlock[data-stage='roto'] .half.left { transform: translate(-26px, 16px) rotate(-14deg); }
-.padlock[data-stage='roto'] .half.right { transform: translate(28px, 22px) rotate(11deg); }
-.padlock[data-stage='roto'] .shackle { transform: translateY(-8px); }
+.lock-view[data-stage='agrietando'] .crack { stroke-dashoffset: 0; transition: stroke-dashoffset var(--wait) linear; }
+.lock-view[data-stage='agrietando'] .crack:not(.main) { transition-delay: calc(var(--wait) * 0.35); transition-duration: calc(var(--wait) * 0.65); }
+.lock-view[data-stage='agrietando'] .half polygon, .lock-view[data-stage='agrietando'] .plate,
+.lock-view[data-stage='roto'] .half polygon { filter: brightness(0.82) saturate(0.6); }
+.lock-view[data-stage='roto'] .crack { opacity: 0; }
+.lock-view[data-stage='roto'] .half.left { transform: translate(-24px, 10px) rotate(-11deg); }
+.lock-view[data-stage='roto'] .half.right { transform: translate(14px, 26px) rotate(13deg); }
+.lock-view[data-stage='roto'] .bolt { transform: translate(-8px, 52px) rotate(38deg); }
 
 /* Misión 5: vitrina y salida */
 .keypad { display: grid; justify-items: center; gap: 0.9rem; margin: 0.6rem 0 0.4rem; }

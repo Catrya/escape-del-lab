@@ -507,50 +507,61 @@ export class UI {
 
   /**
    * Una sola acción: usar el galio. Lo demás se narra y el tiempo pasa solo.
-   * onBreak(): el candado se quiebra. onLeave(): el jugador abre la puerta.
+   * onBreak(): la cerradura se quiebra. onLeave(): el jugador abre la puerta.
    */
   openExit({ onBreak, onLeave }) {
     const STEP_MS = 2600;
     const WAIT_MS = 5200;
     const body = this.showModal('Misión 5 · El último experimento', 'Puerta de salida', `
       ${EXIT_INTRO}
-      <figure class="padlock" data-stage="intacto" aria-label="Vista de cerca del candado">
+      <figure class="lock-view" data-stage="intacto" aria-label="Vista de cerca de la cerradura">
         <svg viewBox="0 0 240 215" role="img">
           <defs>
-            <linearGradient id="pl-metal" gradientUnits="userSpaceOnUse" x1="48" y1="96" x2="192" y2="202">
+            <linearGradient id="lk-metal" gradientUnits="userSpaceOnUse" x1="60" y1="20" x2="192" y2="200">
               <stop offset="0" stop-color="#e3e9ec"/><stop offset="1" stop-color="#9aa6ad"/>
             </linearGradient>
           </defs>
-          <path class="shackle" d="M78 104 V66 a42 42 0 0 1 84 0 V104" />
-          <g class="half left"><polygon points="48,96 124,96 113,121 129,146 111,171 125,202 48,202" /></g>
-          <!-- Cuerpo entero: tapa la línea por donde se partirá hasta que se rompe -->
-          <g class="half right">
-            <polygon points="124,96 192,96 192,202 125,202 111,171 129,146 113,121" />
-            <circle cx="160" cy="142" r="9" class="keyhole" /><rect x="156" y="146" width="8" height="20" class="keyhole" />
+          <!-- Marco de la puerta y cerrojo que entra en él -->
+          <rect class="frame" x="208" y="0" width="32" height="215" />
+          <rect class="bolt" x="186" y="128" width="34" height="24" rx="3" />
+          <!-- Las dos mitades en que se partirá la placa -->
+          <g class="half left">
+            <polygon points="60,20 128,20 117,55 133,95 115,140 129,200 60,200" />
+            <rect class="lever" x="26" y="70" width="80" height="17" rx="8.5" /><circle class="rosette" cx="98" cy="78" r="17" />
           </g>
-          <rect class="whole" x="48" y="96" width="144" height="106" />
-          <circle cx="160" cy="142" r="9" class="keyhole whole-key" /><rect x="156" y="146" width="8" height="20" class="keyhole whole-key" />
-          <path class="crack main" d="M124 96 L113 121 L129 146 L111 171 L125 202" />
-          <path class="crack" d="M113 121 L92 128 L84 144" />
-          <path class="crack" d="M129 146 L150 151 L166 176" />
-          <path class="crack" d="M111 171 L90 180" />
-          <path class="gallium" d="M92 96 q28 -16 58 0 q6 14 -2 30 q-4 10 -9 -1 q-3 -10 -9 -9 q-6 2 -8 18 q-4 12 -8 -2 q-2 -16 -8 -18 q-8 -2 -6 -18 z" />
-          <circle class="drop" cx="120" cy="40" r="11" />
+          <g class="half right">
+            <polygon points="128,20 192,20 192,200 129,200 115,140 133,95 117,55" />
+            <circle cx="160" cy="140" r="9" class="keyhole" /><rect x="156" y="144" width="8" height="20" class="keyhole" />
+          </g>
+          <!-- Placa entera: tapa la línea de rotura hasta que se parte -->
+          <g class="whole">
+            <rect class="plate" x="60" y="20" width="132" height="180" rx="5" />
+            <rect class="lever" x="26" y="70" width="80" height="17" rx="8.5" /><circle class="rosette" cx="98" cy="78" r="17" />
+            <circle cx="160" cy="140" r="9" class="keyhole" /><rect x="156" y="144" width="8" height="20" class="keyhole" />
+          </g>
+          <path class="crack main" d="M128 20 L117 55 L133 95 L115 140 L129 200" />
+          <path class="crack" d="M117 55 L94 62 L84 50" />
+          <path class="crack" d="M133 95 L156 100 L172 118" />
+          <path class="crack" d="M115 140 L92 150 L86 172" />
+          <g transform="translate(30 -58)">
+            <path class="gallium" d="M92 96 q28 -16 58 0 q6 14 -2 30 q-4 10 -9 -1 q-3 -10 -9 -9 q-6 2 -8 18 q-4 12 -8 -2 q-2 -16 -8 -18 q-8 -2 -6 -18 z" />
+          </g>
+          <circle class="drop" cx="150" cy="4" r="10" />
         </svg>
         <figcaption></figcaption>
       </figure>
-      <div id="ex-actions" class="panel-actions"><button id="ex-use" class="primary">Usar el galio en el candado</button></div>
+      <div id="ex-actions" class="panel-actions"><button id="ex-use" class="primary">Usar el galio en la cerradura</button></div>
       <ol id="ex-steps" class="exit-steps"></ol>
       <div id="ex-result" role="status"></div>`);
 
     const CAPTIONS = {
-      intacto: 'El candado, de cerca.',
+      intacto: 'La cerradura, de cerca.',
       fundido: 'Galio (Ga) líquido.',
       aplicado: 'El galio (Ga) moja el aluminio (Al).',
       agrietando: 'El galio (Ga) se va colando en el metal…',
-      roto: 'Partido en dos.',
+      roto: 'Partida en dos.',
     };
-    const figure = body.querySelector('.padlock');
+    const figure = body.querySelector('.lock-view');
     figure.style.setProperty('--wait', `${WAIT_MS}ms`);
     const setStage = (stage) => {
       figure.dataset.stage = stage;
