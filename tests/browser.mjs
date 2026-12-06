@@ -284,13 +284,57 @@ async function main() {
   await click('#cu-done');
   assert.equal(await evaluate(`__game.world.objects.get('cobre').group.userData.crystals.visible`), true);
   await shot('33-cristales-meson');
+  assert.match(await text('mission'), /Misión 4/);
+
+  // --- Misión 4
+  await walkTo(9.4, 6); await walkTo(11.5, 6); await walkTo(12, 6.9);
+  assert.equal(await lookAt(12, 7.6, -0.5), 'frascos-ae');
+  await key('KeyE');
+  assert.match(await text('modal-body'), /Yoduro de potasio, KI/);
+  await key('Escape');
+  await walkTo(12.6, 6);
+  assert.equal(await lookAt(13.5, 6), 'terminal');
+  await key('KeyE');
+  assert.match(await text('modal-title'), /Terminal de análisis/);
+  await shot('34-terminal-inicio');
+  await click('#an-check');
+  assert.match(await text('an-result'), /Realizar pruebas/);
+  await click('#an-run');
+  assert.match(await text('an-tests'), /B \+ D/);
+  assert.match(await text('an-tests'), /sólido amarillo pollito/);
+  assert.equal(await evaluate(`document.querySelectorAll('#an-tests table.results tr').length`), 15);
+  await evaluate(`document.getElementById('an-tests').scrollIntoView()`);
+  await shot('35-terminal-resultados');
+  const choose = (flask, id) => evaluate(`(() => { const e = document.querySelector('select[data-flask="${flask}"]'); e.value = '${id}'; e.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await choose('A', 'NaOH'); await choose('B', 'KI'); await choose('C', 'HCl');
+  await click('#an-check');
+  assert.match(await text('an-result'), /sin asignar/);
+  await choose('D', 'Pb'); await choose('E', 'Na2CO3');
+  await click('#an-check');
+  assert.match(await text('an-result'), /Hay 3 frascos bien identificados de 5/);
+  await evaluate(`document.getElementById('an-result').scrollIntoView({ block: 'end' })`);
+  await shot('36-terminal-intento');
+  // Cerrar y volver: la asignación y los resultados siguen ahí
+  await key('Escape');
+  await key('KeyE');
+  assert.equal(await evaluate(`document.querySelector('select[data-flask="D"]').value`), 'Pb');
+  assert.equal(await evaluate(`document.querySelectorAll('#an-tests table.results tr').length`), 15);
+  await choose('A', 'Na2CO3'); await choose('E', 'NaOH');
+  await click('#an-check');
+  assert.match(await text('an-result'), /2976/);
+  assert.equal(await evaluate('__game.state.flags.mision4'), true);
+  await delay(600);
+  await shot('37-terminal-codigo');
+  await click('#an-done');
   assert.match(await text('mission'), /Fin de esta parte/);
-  await walkTo(2.6, 6.8);
+  await key('KeyE');
+  assert.match(await text('subtitle'), /2976/);
+  await walkTo(11.5, 6); await walkTo(9.4, 6); await walkTo(2.6, 6.8);
 
   // --- Cuaderno y pista
   await key('KeyC');
   assert.match(await text('modal-tag'), /Cuaderno/);
-  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 8);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 11);
   assert.match(await text('modal-body'), /Llevas contigo: cristales de sulfato de cobre/);
   await shot('15-cuaderno');
   await evaluate(`document.querySelector('[data-note="galio"]').click()`);
@@ -306,7 +350,7 @@ async function main() {
   await load();
   assert.equal(await hidden('continue'), false);
   await evaluate(`document.getElementById('continue').click()`);
-  assert.equal(await evaluate('__game.state.flags.mision3 && __game.state.notes.length'), 8);
+  assert.equal(await evaluate('__game.state.flags.mision4 && __game.state.notes.length'), 11);
   assert.ok(await evaluate('Math.hypot(__game.pos[0] - 2.6, __game.pos[1] - 6.8) < 0.3'), 'conserva la posición');
 
   // --- Móvil: controles táctiles con eventos reales
@@ -361,6 +405,16 @@ async function main() {
   assert.match(await text('cu-result'), /nitrato de cobre/);
   await delay(1600);
   await shot('19b-movil-cobre');
+  await evaluate(`document.getElementById('modal-close').click()`);
+  await evaluate(`(() => { const s = __game.state; s.flags.mision3 = true; s.inventory.push('sulfato-cobre'); s.notes.push('tabla'); __game.setPose(12.6, 6, -Math.PI / 2); })()`);
+  await tap('#use-btn');
+  assert.match(await text('modal-title'), /Terminal de análisis/);
+  await tap('#an-run');
+  assert.equal(await evaluate('__game.state.flags.pruebas'), true);
+  await evaluate(`document.getElementById('an-tests').scrollIntoView()`);
+  await shot('19c-movil-terminal');
+  await evaluate(`document.querySelector('.assign').scrollIntoView()`);
+  await shot('19d-movil-asignar');
   await evaluate(`document.getElementById('modal-close').click()`);
   await evaluate(`document.getElementById('btn-notebook').click()`);
   await shot('19-movil-cuaderno');

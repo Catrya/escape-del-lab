@@ -375,6 +375,40 @@ table.ref td:first-child { width: 55%; }
   background: #13261c;
 }
 
+/* Misión 4: los cinco frascos sin etiqueta */
+details { margin: 0 0 0.6rem; border: 1px solid var(--panel-edge); border-radius: 10px; padding: 0.5rem 0.8rem; }
+details summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 0.5rem; }
+.candidates { margin: 0; padding-left: 1.2rem; }
+.candidates li { margin-bottom: 0.25rem; }
+.chip {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.45em;
+  border: 1px solid rgba(160, 175, 185, 0.7);
+  border-radius: 50%;
+  vertical-align: -0.05em;
+}
+table.results td:first-child { width: 42%; white-space: nowrap; }
+.assign { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.5rem 0.9rem; }
+.assign label { display: flex; align-items: center; gap: 0.6rem; }
+.assign label b { flex: none; width: 5rem; }
+.assign select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--text);
+  background: #0f171c;
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  padding: 0.45em 0.5em;
+}
+.assign select:disabled { opacity: 0.8; }
+#an-result { margin-top: 0.8rem; }
+.code-line { font-size: 1.1rem; }
+.code-line b { font: 700 1.5em ui-monospace, monospace; letter-spacing: 0.15em; color: var(--accent); }
+
 /* Misión 3: la sal azul */
 .reaction { display: grid; grid-template-columns: 9rem 1fr; gap: 1.2rem; align-items: center; margin: 0.4rem 0 1rem; }
 .beaker {

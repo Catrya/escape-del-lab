@@ -1,9 +1,10 @@
 // Interfaz HTML sobre el 3D: objetivo, avisos, documentos, cuaderno, pista y experimentos.
 import {
   NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE,
-  ACIDS, CRYSTALLIZING, MISSION_3_DONE,
+  ACIDS, CRYSTALLIZING, MISSION_3_DONE, MISSION_4_DONE, MIX_SIGNALS,
 } from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
+import { FLASKS, SUBSTANCES, VITRINA_CODE, candidatesHtml, resultsHtml, explanationHtml } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -347,5 +348,87 @@ export class UI {
 
     buttons.forEach((button) => button.addEventListener('click', () => react(button)));
     this.cleanup = () => clearTimeout(timer);
+  }
+
+  // --- Misión 4: los cinco frascos sin etiqueta ----------------------------------
+
+  /**
+   * getState(): { tested, assignment } — si ya se hicieron las pruebas y qué se asignó a cada frasco.
+   * onTest(): «Realizar pruebas». onAssign(frasco, sustancia | null). onCheck(): { right, total, done }.
+   */
+  openTerminal({ getState, onTest, onAssign, onCheck }) {
+    const options = (current) => ['<option value="">— elegir —</option>']
+      .concat(SUBSTANCES.map((s) => `<option value="${s.id}"${s.id === current ? ' selected' : ''}>${s.name}, ${s.formula}</option>`))
+      .join('');
+    const reference = MIX_SIGNALS.map(([mix, sign]) => `<tr><td>${mix}</td><td>${sign}</td></tr>`).join('');
+    const { assignment } = getState();
+
+    const body = this.showModal('Misión 4 · Los cinco frascos sin etiqueta', 'Terminal de análisis', `
+      <p>Los frascos A–E contienen cinco líquidos transparentes. El terminal mezcla unas gotas de cada uno, con tu sulfato de cobre y entre sí, y anota lo que se ve. <b>Con esos resultados, di qué hay en cada frasco.</b></p>
+      <details>
+        <summary>Qué puede haber en los frascos</summary>
+        ${candidatesHtml()}
+      </details>
+      <details>
+        <summary>Tabla de referencia (de tu cuaderno)</summary>
+        <table class="ref">${reference}</table>
+      </details>
+      <div id="an-tests"></div>
+      <h3>Tu identificación</h3>
+      <div class="assign">
+        ${FLASKS.map((flask) => `<label><b>Frasco ${flask}</b><select data-flask="${flask}">${options(assignment[flask])}</select></label>`).join('')}
+      </div>
+      <div class="panel-actions"><button id="an-check" class="primary">Comprobar</button></div>
+      <div id="an-result" role="status"></div>`);
+
+    const tests = body.querySelector('#an-tests');
+    const result = body.querySelector('#an-result');
+
+    const showTests = () => {
+      if (getState().tested) {
+        tests.innerHTML = resultsHtml();
+        return;
+      }
+      tests.innerHTML = '<div class="panel-actions"><button id="an-run" class="primary">Realizar pruebas</button></div>';
+      tests.querySelector('#an-run').addEventListener('click', () => { onTest(); showTests(); });
+    };
+
+    for (const select of body.querySelectorAll('select[data-flask]')) {
+      select.addEventListener('change', () => {
+        onAssign(select.dataset.flask, select.value || null);
+        result.innerHTML = '';
+      });
+    }
+
+    body.querySelector('#an-check').addEventListener('click', () => {
+      const state = getState();
+      if (!state.tested) {
+        result.innerHTML = '<p>Primero pulsa «Realizar pruebas»: sin resultados no hay nada que interpretar.</p>';
+        return;
+      }
+      if (FLASKS.some((flask) => !state.assignment[flask])) {
+        result.innerHTML = '<p>Todavía hay frascos sin asignar.</p>';
+        return;
+      }
+      const check = onCheck();
+      if (!check.done) {
+        const count = check.right === 1 ? 'Hay 1 frasco bien identificado' : `Hay ${check.right} frascos bien identificados`;
+        result.innerHTML = `<p><b>${count} de ${check.total}.</b> El terminal no dice cuáles. Revisa los resultados y vuelve a comprobar.</p>`;
+        return;
+      }
+      body.querySelector('#an-check').remove();
+      for (const select of body.querySelectorAll('select[data-flask]')) select.disabled = true;
+      result.innerHTML = `
+        <div class="success">${MISSION_4_DONE}
+          ${explanationHtml()}
+          <p class="code-line">El terminal emite el código de la vitrina del galio: <b>${VITRINA_CODE}</b></p>
+          <p>Ya está apuntado en el cuaderno.</p>
+          <div class="panel-actions"><button id="an-done" class="primary">Seguir</button></div>
+        </div>`;
+      body.querySelector('#an-done').addEventListener('click', () => this.closeModal());
+      result.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+
+    showTests();
   }
 }

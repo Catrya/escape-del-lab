@@ -66,7 +66,7 @@ export const INTERACTABLES = [
   { id: 'armario-acidos', prop: null, room: 'lab', x: 0.62, y: 3.15, z: 1.3, label: 'Armario de ácidos', verb: 'Examinar' },
   { id: 'nota-sal', prop: 'nota', room: 'lab', x: 6.35, y: 7.6, z: 0.9, label: 'Nota sobre la sal azul', verb: 'Leer' },
   { id: 'cobre', prop: 'frasco-cobre', room: 'lab', x: 7, y: 7.6, z: 0.9, label: 'Frasco de hidróxido de cobre', verb: 'Usar' },
-  { id: 'frascos-ae', prop: 'frascos-ae', room: 'analisis', x: 12, y: 7.6, z: 0.9, label: 'Frascos A–E', verb: 'Examinar' },
+  { id: 'frascos-ae', prop: 'frascos-ae', room: 'analisis', x: 12, y: 7.6, z: 0.9, label: 'Frascos A–E y su lista', verb: 'Examinar' },
   { id: 'terminal', face: 'west', prop: 'terminal', room: 'analisis', x: 13.5, y: 6, z: 0.76, label: 'Terminal de análisis', verb: 'Usar' },
   { id: 'vitrina', prop: null, room: 'almacen', x: 13.33, y: 2, z: 1.2, label: 'Vitrina del galio', verb: 'Examinar' },
 ];

@@ -1,6 +1,8 @@
 // Todos los textos del juego: documentos, cuaderno, observaciones, objetivos y pistas.
 // Mantenerlos aquí permite pulir la redacción sin tocar la lógica.
 
+import { candidatesHtml, resultsHtml, explanationHtml, VITRINA_CODE } from './analysis.js';
+
 export const GAME_TITLE = 'Escape del lab'; // título provisional
 
 // --- Tabla de referencia (mensaje oculto de la misión 1) -------------------
@@ -115,6 +117,27 @@ pestillo de aleación de aluminio</div>
       <p>El sólido azul pálido se deshizo y quedó un líquido azul. Al evaporarse el agua sobrante, la sal apareció en forma de cristales azules. Esos cristales todavía guardan algo de agua dentro (CuSO₄·5H₂O).</p>
       <p class="thought">Tengo sulfato de cobre: el reactivo de prueba que pide el terminal de la sala de análisis.</p>`,
   },
+  'muestras-ae': {
+    tag: 'Documentos',
+    title: 'Lista de las muestras A–E',
+    html: `
+      <p>Una hoja pegada junto a los frascos:</p>
+      <p>«Las etiquetas se perdieron. Los cinco frascos contienen estas cinco sustancias, una en cada uno, pero no sé en qué orden. Todas son líquidos transparentes.»</p>
+      ${candidatesHtml()}`,
+  },
+  pruebas: {
+    tag: 'Resultados',
+    title: 'Resultados de las pruebas A–E',
+    html: `<p>Lo que registró el terminal al mezclar unas gotas de cada frasco.</p>${resultsHtml()}`,
+  },
+  codigo: {
+    tag: 'Resultados',
+    title: 'Frascos identificados y código de la vitrina',
+    html: `
+      ${explanationHtml()}
+      <p class="code-line">Código de la vitrina del galio: <b>${VITRINA_CODE}</b></p>
+      <p class="thought">Con ese código puedo abrir la vitrina del almacén.</p>`,
+  },
   tabla: {
     tag: 'Tablas de referencia',
     title: 'Tabla de referencia (mensaje oculto)',
@@ -137,9 +160,10 @@ export const LINES = {
   cobre: 'Un frasco con un sólido azul pálido: hidróxido de cobre(II), Cu(OH)₂. Para trabajar con él necesito los ácidos del armario amarillo, que sigue cerrado.',
   cobreSinAcidos: 'Hidróxido de cobre(II), Cu(OH)₂. El armario amarillo ya está abierto: primero voy por los ácidos.',
   cobreHecho: 'Ya tengo los cristales azules de sulfato de cobre. Aquí no queda nada por hacer.',
-  frascosAE: 'Cinco frascos con líquidos transparentes, rotulados A, B, C, D y E. A simple vista son idénticos.',
   terminal: 'En pantalla: «Identifique las muestras A–E. Reactivo de prueba requerido: sulfato de cobre(II)». No tengo sulfato de cobre; quizá pueda prepararlo en el laboratorio principal.',
-  terminalConSulfato: 'En pantalla: «Identifique las muestras A–E. Reactivo de prueba requerido: sulfato de cobre(II)». Ya lo tengo. (Misión 4: en construcción.)',
+  terminalSinTabla: 'Tengo el sulfato de cobre, pero sin una referencia no sabré interpretar lo que salga. Me falta revelar el papel en blanco del escritorio.',
+  terminalHecho: `Identificación completa. En pantalla sigue el código de la vitrina: ${VITRINA_CODE}.`,
+  vitrinaConCodigo: `Dentro está el frasco de galio. Tengo el código: ${VITRINA_CODE}. (Misión 5: en construcción.)`,
   vitrina: 'Dentro hay un frasco con un metal plateado, rotulado «Ga». La vitrina pide un código de cuatro cifras. Un rótulo: «El código se emite en el terminal de la sala de análisis».',
 };
 
@@ -183,6 +207,11 @@ export const CRYSTALLIZING = 'Dejas la disolución azul en un plato, cerca del c
 export const MISSION_3_DONE = `
   <p>¡Muy bien! Has conseguido sulfato de cobre. Al evaporarse el agua sobrante, la sal quedó en forma de cristales azules.</p>
   <p>Ahora tenemos una sustancia que nos servirá para identificar otros compuestos.</p>`;
+
+// --- Misión 4 ----------------------------------------------------------------
+
+export const MISSION_4_DONE = `
+  <p>¡Las cinco identificadas! Nadie nos dijo qué había en cada frasco: lo dedujimos de lo que pasó al mezclarlos.</p>`;
 
 // --- Objetivos y pistas ------------------------------------------------------
 // Cada paso: cuándo aplica, qué se muestra como objetivo y la pista completa.
@@ -249,9 +278,21 @@ export const STEPS = [
     hint: 'Usa el frasco de hidróxido de cobre del mesón norte y elige el ácido sulfúrico, H₂SO₄. El nombre lo dice: el ácido sulfúrico da sulfatos. Si pruebas otro ácido no pasa nada: pulsa «Probar con otra porción» y vuelve a elegir.',
   },
   {
+    when: (s) => !s.flags.mision4 && !s.flags.pruebas,
+    mission: 'Misión 4 · Los cinco frascos sin etiqueta',
+    objective: 'Lleva el sulfato de cobre al terminal de la sala de análisis y realiza las pruebas.',
+    hint: 'La sala de análisis está al este del laboratorio principal, por el paso con el rótulo SALA DE ANÁLISIS. El terminal es la pantalla de la mesa del fondo. Úsalo y pulsa «Realizar pruebas».',
+  },
+  {
+    when: (s) => !s.flags.mision4,
+    mission: 'Misión 4 · Los cinco frascos sin etiqueta',
+    objective: 'Usa los resultados de las pruebas y la tabla de referencia para saber qué hay en cada frasco.',
+    hint: 'En el terminal, asigna: A = carbonato de sodio, B = yoduro de potasio, C = ácido clorhídrico, D = nitrato de plomo(II), E = hidróxido de sodio. Por qué: B + D dan el sólido amarillo pollito, que solo sale con plomo y yoduro; de los dos, el que se pone marrón con el cobre es el yoduro (B), así que D es el plomo. C es el único que no cambia con el sulfato de cobre: es el ácido. A burbujea con el ácido: es el carbonato. Queda E, que da el sólido azul pálido con el cobre: es la base.',
+  },
+  {
     when: () => true,
     mission: 'Fin de esta parte',
-    objective: 'Tienes sulfato de cobre. Puedes seguir explorando; la misión 4 está en construcción.',
-    hint: 'Por ahora no hay nada más que resolver. El siguiente paso será identificar los cinco frascos de la sala de análisis usando el sulfato de cobre y la tabla de referencia.',
+    objective: `Tienes el código de la vitrina del galio: ${VITRINA_CODE}. La misión 5 está en construcción.`,
+    hint: 'Por ahora no hay nada más que resolver. El siguiente paso será abrir la vitrina del almacén con el código y usar el galio en la puerta de salida.',
   },
 ];

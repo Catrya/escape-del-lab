@@ -6,7 +6,7 @@ import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES } from './content.js';
 import {
   SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep,
-  PH_START, phColor, addDrop, resetSample, reactCopper,
+  PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks,
   blocked, moveCircle, pickTarget,
 } from './core.js';
 
@@ -111,6 +111,14 @@ function use() {
   if (result.panel === 'cobre') {
     openWindow(() => ui.openCopper({
       onReact: (acidId) => { const reaction = reactCopper(state, acidId); afterChange(reaction.newNotes); return reaction; },
+    }));
+  }
+  if (result.panel === 'terminal') {
+    openWindow(() => ui.openTerminal({
+      getState: () => ({ tested: Boolean(state.flags.pruebas), assignment: state.frascos || {} }),
+      onTest: () => afterChange(runTests(state)),
+      onAssign: (flask, substanceId) => { assignFlask(state, flask, substanceId); save(); },
+      onCheck: () => { const check = checkFlasks(state); afterChange(check.newNotes); return check; },
     }));
   }
   afterChange(result.newNotes);

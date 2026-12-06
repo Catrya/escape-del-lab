@@ -1,6 +1,7 @@
 // Reglas del juego. Sin Three.js ni DOM: se puede probar con `node --test`.
 import { START } from './lab.js';
 import { NOTES, LINES, STEPS, ACIDS } from './content.js';
+import { FLASKS, SUBSTANCES, countRight } from './analysis.js';
 
 export const SAVE_KEY = 'escape-del-lab-v1';
 export const PLAYER_RADIUS = 0.22;
@@ -93,12 +94,17 @@ export function interact(s, id) {
       addNote(s, 'nota-sal', newNotes);
       return done({ panel: 'cobre' });
     case 'frascos-ae':
-      return done({ line: LINES.frascosAE });
+      addNote(s, 'muestras-ae', newNotes);
+      return done({ note: 'muestras-ae' });
     case 'terminal':
-      return done({ line: s.inventory.includes('sulfato-cobre') ? LINES.terminalConSulfato : LINES.terminal });
+      if (s.flags.mision4) return done({ line: LINES.terminalHecho });
+      if (!s.inventory.includes('sulfato-cobre')) return done({ line: LINES.terminal });
+      if (!s.notes.includes('tabla')) return done({ line: LINES.terminalSinTabla });
+      addNote(s, 'muestras-ae', newNotes);
+      return done({ panel: 'terminal' });
     case 'vitrina':
       s.flags.vitrinaVista = true;
-      return done({ line: LINES.vitrina });
+      return done({ line: s.flags.mision4 ? LINES.vitrinaConCodigo : LINES.vitrina });
 
     default:
       throw new Error(`Objeto desconocido: ${id}`);
@@ -193,6 +199,40 @@ export function reactCopper(s, acidId) {
     addNote(s, 'sulfato', newNotes);
   }
   return { acid, correct: Boolean(acid.correct), newNotes };
+}
+
+// ---------------------------------------------------------------------------
+// Misión 4: los cinco frascos sin etiqueta. La química está en analysis.js.
+
+/** «Realizar pruebas»: el terminal muestra los resultados y el cuaderno los guarda. */
+export function runTests(s) {
+  const newNotes = [];
+  s.flags.pruebas = true;
+  addNote(s, 'pruebas', newNotes);
+  return newNotes;
+}
+
+/** El jugador dice qué sustancia cree que hay en un frasco (o null para dejarlo vacío). */
+export function assignFlask(s, flask, substanceId) {
+  if (!FLASKS.includes(flask)) throw new Error(`Frasco desconocido: ${flask}`);
+  if (substanceId !== null && !SUBSTANCES.some((x) => x.id === substanceId)) throw new Error(`Sustancia desconocida: ${substanceId}`);
+  if (s.flags.mision4) return;
+  s.frascos = { ...s.frascos, [flask]: substanceId };
+}
+
+/**
+ * Comprueba la identificación. Dice cuántos frascos están bien, no cuáles.
+ * Equivocarse no cuesta nada: se corrige y se vuelve a comprobar.
+ */
+export function checkFlasks(s) {
+  const newNotes = [];
+  const right = countRight(s.frascos || {});
+  const done = right === FLASKS.length;
+  if (done && !s.flags.mision4) {
+    s.flags.mision4 = true;
+    addNote(s, 'codigo', newNotes);
+  }
+  return { right, total: FLASKS.length, done, newNotes };
 }
 
 /** ¿Sigue este objeto en el mundo? (los recogidos desaparecen) */

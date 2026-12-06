@@ -4,9 +4,8 @@ Juego educativo de química en primera persona. Despiertas encerrado en un
 laboratorio y solo puedes salir usando la química que vas aprendiendo dentro.
 El título es provisional.
 
-**Estado:** hechas la escena inicial y las misiones 1, 2 y 3. Se puede recorrer
-todo el laboratorio; las misiones 4 y 5 tienen su lugar, pero todavía no se
-pueden jugar.
+**Estado:** hechas la escena inicial y las misiones 1 a 4. Falta la misión 5
+(abrir la vitrina con el código, usar el galio y escapar).
 
 ## Jugar
 
@@ -36,6 +35,7 @@ Three.js sin motor ni compilación: son archivos estáticos.
 | `src/lab.js` | El plano: salas, paredes, muebles y objetos, en metros |
 | `src/content.js` | Todos los textos: documentos, cuaderno, objetivos y pistas |
 | `src/core.js` | Reglas del juego y colisiones, sin 3D (se prueban con Node) |
+| `src/analysis.js` | Química de la misión 4: sustancias, reacciones y resultados |
 | `src/world.js` | Dibuja el laboratorio en 3D a partir del plano |
 | `src/ui.js` | Ventanas: documentos, cuaderno, pista y experimentos |
 | `src/input.js` | Teclado, ratón y controles táctiles |
@@ -71,7 +71,7 @@ y dónde buscarlo.
 | 1 · El mensaje oculto | Papel escrito con zumo de limón; se revela en la placa calefactora. | Tabla de referencia (con más datos de los necesarios) |
 | 2 · Cinco soluciones | Llevar cinco muestras a pH ≈ 7 con indicador universal. Cada gota mueve medio punto de pH; vale el rango 6,5–7,5. Empiezan en pH 5, 11, 7, 3 y 8,5; solo se ve el color, nunca el número. | Abre el armario de ácidos |
 | 3 · La sal azul | Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O. Los otros ácidos también reaccionan y dan otra sal («obtuviste cloruro de cobre, no sulfato»). El fosfórico deja otro sólido (fosfato de cobre, insoluble). Los ácidos se sacan del armario tras la misión 2. Cristaliza solo: «al evaporarse el agua sobrante». | Sulfato de cobre |
-| 4 · Cinco frascos sin etiqueta | Cinco líquidos incoloros: KI, Pb(NO₃)₂, NaOH, Na₂CO₃ y HCl. Se asignan leyendo resultados de mezclas ya hechas, con el CuSO₄ propio como reactivo de prueba. El terminal dice cuántos están bien. | Código de la vitrina: 2976 |
+| 4 · Cinco frascos sin etiqueta | Cinco líquidos incoloros: KI, Pb(NO₃)₂, NaOH, Na₂CO₃ y HCl. Reparto: A carbonato, B yoduro, C ácido, D plomo, E base. Se asignan leyendo resultados de mezclas ya hechas («Realizar pruebas»), con el CuSO₄ propio como reactivo de prueba. El terminal dice cuántos están bien, no cuáles. Requiere la tabla de la misión 1. | Código de la vitrina: 2976 |
 | 5 · El último experimento | Ficha del galio (funde a 29,76 °C). Una sola acción: usarlo en la cerradura. Se narra que se fundió, «Ahora, a esperar un momento…», pasa el tiempo y el pestillo se quiebra. | Salida |
 
 Señales de la misión 4 (todas reales): Pb²⁺ + I⁻ da un sólido **amarillo

@@ -4,8 +4,12 @@ import assert from 'node:assert/strict';
 import { INTERACTABLES, FURNITURE, START, buildColliders, roomAt } from '../src/lab.js';
 import { NOTES, STEPS, MIX_SIGNALS, ACIDS } from '../src/content.js';
 import {
+  FLASKS, SUBSTANCES, ANSWER, VITRINA_CODE, OBSERVATIONS, observe, testResults, countRight, consistentAssignments,
+} from '../src/analysis.js';
+import {
   freshState, loadSave, interact, finishHeating, isPresent, currentStep,
   PH_START, PH_STEP, isNeutral, phColor, phColorName, addDrop, resetSample, reactCopper,
+  runTests, assignFlask, checkFlasks,
   blocked, moveCircle, pickTarget, REACH, PLAYER_RADIUS,
 } from '../src/core.js';
 
@@ -314,7 +318,110 @@ test('misión 3 completa: equivocarse no cuesta nada y el sulfúrico da los cris
   assert.deepEqual(reactCopper(s, 'H2SO4').newNotes, [], 'no se duplica');
   assert.deepEqual(s.inventory, ['sulfato-cobre']);
   assert.match(interact(s, 'cobre').line, /cristales azules/);
-  assert.match(interact(s, 'terminal').line, /Ya lo tengo/, 'el sulfato sirve en la sala de análisis');
-  assert.match(currentStep(s).objective, /sulfato de cobre/);
+  assert.equal(interact(s, 'terminal').panel, 'terminal', 'el sulfato sirve en la sala de análisis');
+  assert.match(currentStep(s).mission, /Misión 4/);
   assert.deepEqual(loadSave(JSON.stringify(s)).inventory, ['sulfato-cobre']);
+});
+
+// --- Misión 4 -------------------------------------------------------------------
+
+function afterMission3() {
+  const s = afterMission2();
+  interact(s, 'armario-acidos');
+  reactCopper(s, 'H2SO4');
+  return s;
+}
+
+test('misión 4: las sustancias son las cinco acordadas y la química es la real', () => {
+  assert.deepEqual(SUBSTANCES.map((x) => x.id).sort(), ['HCl', 'KI', 'Na2CO3', 'NaOH', 'Pb']);
+  assert.deepEqual(Object.keys(ANSWER), FLASKS);
+  assert.deepEqual(Object.values(ANSWER).sort(), SUBSTANCES.map((x) => x.id).sort(), 'una sustancia distinta por frasco');
+  assert.equal(VITRINA_CODE, '2976');
+  // Reacciones acordadas
+  assert.equal(observe('KI', 'Pb'), 'amarillo');
+  assert.equal(OBSERVATIONS.amarillo.text, 'sólido amarillo pollito');
+  assert.equal(observe('KI', 'CuSO4'), 'marron');
+  assert.equal(observe('NaOH', 'CuSO4'), 'azul-palido');
+  assert.equal(observe('Na2CO3', 'CuSO4'), 'azul-verdoso');
+  assert.equal(observe('Na2CO3', 'HCl'), 'burbujas');
+  assert.equal(observe('HCl', 'CuSO4'), 'nada');
+  for (const other of ['NaOH', 'Na2CO3', 'HCl', 'CuSO4']) assert.equal(observe('Pb', other), 'blanco');
+  // Parejas que de verdad no dan nada a la vista
+  for (const [a, b] of [['KI', 'NaOH'], ['KI', 'Na2CO3'], ['KI', 'HCl'], ['NaOH', 'Na2CO3']]) assert.equal(observe(a, b), 'nada');
+  assert.equal(observe('NaOH', 'HCl'), 'tibio');
+  assert.equal(observe('HCl', 'NaOH'), observe('NaOH', 'HCl'), 'el orden no importa');
+});
+
+test('misión 4: los resultados solo admiten una identificación', () => {
+  const { withReagent, pairs } = testResults();
+  assert.equal(withReagent.length, 5);
+  assert.equal(pairs.length, 10);
+  assert.deepEqual(consistentAssignments(), [ANSWER], 'sin ambigüedad entre los 120 repartos posibles');
+  // Incluso solo con las pruebas del sulfato de cobre más el amarillo pollito queda resuelto
+  const seen = new Set(withReagent.map((t) => t.result));
+  assert.ok(seen.has('marron') && seen.has('azul-palido') && seen.has('azul-verdoso') && seen.has('nada') && seen.has('blanco'));
+});
+
+test('misión 4: cada señal que aparece está explicada en la tabla de referencia', () => {
+  const table = MIX_SIGNALS.map(([, sign]) => sign).join(' | ');
+  const { withReagent, pairs } = testResults();
+  for (const { result } of [...withReagent, ...pairs]) {
+    if (result === 'nada') continue;
+    const text = OBSERVATIONS[result].text;
+    const key = { tibio: 'entibia', burbujas: 'burbujas', marron: 'marrón' }[result] ?? text;
+    assert.ok(table.includes(key), `la tabla no explica «${text}»`);
+  }
+  for (const x of SUBSTANCES) assert.ok(NOTES['muestras-ae'].html.includes(x.name) && NOTES['muestras-ae'].html.includes(x.clue));
+});
+
+test('misión 4: el terminal pide primero el sulfato de cobre y la tabla', () => {
+  const s = freshState();
+  assert.match(interact(s, 'terminal').line, /No tengo sulfato de cobre/);
+  assert.equal(interact(s, 'frascos-ae').note, 'muestras-ae');
+  // Sin la tabla de la misión 1 no se puede interpretar nada
+  const noTable = freshState();
+  interact(noTable, 'muestras'); neutralizeByColor(noTable);
+  interact(noTable, 'armario-acidos'); reactCopper(noTable, 'H2SO4');
+  assert.match(interact(noTable, 'terminal').line, /papel en blanco del escritorio/);
+});
+
+test('misión 4 completa: pruebas, intentos sin castigo y código de la vitrina', () => {
+  const s = afterMission3();
+  assert.match(currentStep(s).objective, /realiza las pruebas/);
+  assert.match(interact(s, 'vitrina').line, /código de cuatro cifras/);
+  assert.equal(interact(s, 'terminal').panel, 'terminal');
+  assert.equal(checkFlasks(s).right, 0, 'sin asignar nada');
+  assert.deepEqual(runTests(s), ['pruebas']);
+  assert.deepEqual(runTests(s), []);
+  assert.match(currentStep(s).objective, /qué hay en cada frasco/);
+  // Un intento con dos frascos cambiados
+  const wrong = { ...ANSWER, A: ANSWER.E, E: ANSWER.A };
+  for (const flask of FLASKS) assignFlask(s, flask, wrong[flask]);
+  let check = checkFlasks(s);
+  assert.deepEqual([check.right, check.total, check.done], [3, 5, false]);
+  assert.equal(s.flags.mision4, undefined);
+  assert.equal(s.notes.includes('codigo'), false);
+  assert.throws(() => assignFlask(s, 'Z', 'KI'));
+  assert.throws(() => assignFlask(s, 'A', 'agua'));
+  assert.deepEqual(loadSave(JSON.stringify(s)).frascos, s.frascos, 'la asignación a medias se guarda');
+  // Corregir
+  assignFlask(s, 'A', ANSWER.A);
+  assignFlask(s, 'E', ANSWER.E);
+  check = checkFlasks(s);
+  assert.equal(check.done, true);
+  assert.deepEqual(check.newNotes, ['codigo']);
+  assert.equal(s.flags.mision4, true);
+  assert.match(NOTES.codigo.html, /2976/);
+  assert.match(interact(s, 'terminal').line, /2976/);
+  assert.match(interact(s, 'vitrina').line, /2976/);
+  assert.match(currentStep(s).objective, /2976/);
+  assert.equal(countRight(s.frascos), 5);
+  assignFlask(s, 'A', 'KI');
+  assert.equal(s.frascos.A, ANSWER.A, 'ya no se puede deshacer');
+});
+
+test('la pista de la misión 4 da la solución correcta', () => {
+  const hint = STEPS.find((x) => /qué hay en cada frasco/.test(x.objective)).hint;
+  const words = { Na2CO3: 'carbonato de sodio', KI: 'yoduro de potasio', HCl: 'ácido clorhídrico', Pb: 'nitrato de plomo(II)', NaOH: 'hidróxido de sodio' };
+  for (const flask of FLASKS) assert.ok(hint.includes(`${flask} = ${words[ANSWER[flask]]}`), `frasco ${flask}`);
 });
