@@ -308,6 +308,10 @@ body.touch #subtitle { bottom: calc(10.5rem + var(--safe-bottom)); }
 .panel-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
 .saved { color: var(--muted); font-size: 0.85rem; margin-top: 1rem; }
 
+.hint-parts { margin: 0.8rem 0; padding-left: 1.4rem; }
+.hint-parts li { margin-bottom: 0.6rem; }
+.hint-parts li:last-child { color: #fff; }
+.hint-parts li:not(:last-child) { color: var(--muted); }
 .thought { color: #cfe9f2; font-style: italic; border-left: 3px solid var(--accent); padding-left: 0.8rem; }
 
 /* Papel escrito a mano */

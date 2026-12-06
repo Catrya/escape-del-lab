@@ -110,6 +110,21 @@ async function main() {
   assert.match(await text('objective'), /puerta/);
   assert.equal(await hidden('subtitle'), false, 'frase al despertar');
   await shot('02-despertar');
+  // La pista empieza por la primera ayuda y da más solo si se pide
+  const parts = () => evaluate(`document.querySelectorAll('#hint-parts li').length`);
+  await key('KeyP');
+  assert.equal(await parts(), 1);
+  assert.doesNotMatch(await text('hint-parts'), /pared sur/);
+  await shot('02b-pista-primera');
+  await evaluate(`document.getElementById('hint-more').click()`);
+  assert.equal(await parts(), 2);
+  assert.match(await text('hint-parts'), /pared sur/);
+  assert.equal(await evaluate(`!!document.getElementById('hint-more')`), false);
+  await shot('02c-pista-completa');
+  await key('Escape');
+  await key('KeyP');
+  assert.equal(await parts(), 2, 'al volver a abrirla sigue lo ya pedido');
+  await key('Escape');
   const info = await evaluate('({calls: __game.world.renderer.info.render.calls, triangles: __game.world.renderer.info.render.triangles})');
   console.log('Render:', info);
 
@@ -472,6 +487,8 @@ async function main() {
   await key('KeyC');
   await key('KeyP');
   assert.match(await text('modal-tag'), /Pista/);
+  assert.equal(await evaluate(`document.querySelectorAll('#hint-parts li').length`), 1);
+  assert.equal(await evaluate(`!!document.getElementById('hint-more')`), false, 'al final no queda más ayuda que pedir');
   await shot('16-pista');
   await key('Escape');
 

@@ -140,8 +140,24 @@ export class UI {
     }
   }
 
-  openHint(step) {
-    this.showModal('Pista', step.mission, `<p><b>Objetivo:</b> ${step.objective}</p><p>${step.hint}</p>`);
+/**
+   * Pista del paso actual, por partes: primero orienta y, si se pide más, lo va diciendo todo.
+   * getLevel(): cuántas ayudas se han pedido ya. onMore(): pide la siguiente.
+   */
+  openHint(step, { getLevel, onMore }) {
+    const body = this.showModal('Pista', step.mission, `
+      <p><b>Objetivo:</b> ${step.objective}</p>
+      <ol id="hint-parts" class="hint-parts"></ol>
+      <div id="hint-more-box" class="panel-actions"></div>`);
+    const render = () => {
+      const level = getLevel();
+      body.querySelector('#hint-parts').innerHTML = step.hints.slice(0, level).map((hint) => `<li>${hint}</li>`).join('');
+      body.querySelector('#hint-more-box').innerHTML = level < step.hints.length
+        ? '<button id="hint-more">Dame más ayuda</button>'
+        : (step.hints.length > 1 ? '<p class="micro">Esa es toda la ayuda para este paso.</p>' : '');
+      body.querySelector('#hint-more')?.addEventListener('click', () => { onMore(); render(); });
+    };
+    render();
   }
 
   // --- Misión 1: placa calefactora -------------------------------------------

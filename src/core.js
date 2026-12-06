@@ -8,7 +8,7 @@ export const PLAYER_RADIUS = 0.22;
 export const REACH = 2.1; // distancia máxima para usar un objeto, en metros
 
 export function freshState() {
-  return { version: 1, flags: {}, inventory: [], notes: [], pos: [...START.pos], yaw: START.yaw };
+  return { version: 1, flags: {}, inventory: [], notes: [], hints: {}, pos: [...START.pos], yaw: START.yaw };
 }
 
 /** Recupera una partida guardada; devuelve null si no existe o no es válida. */
@@ -16,7 +16,7 @@ export function loadSave(raw) {
   try {
     const s = JSON.parse(raw);
     if (!s || s.version !== 1 || !Array.isArray(s.notes) || !Array.isArray(s.inventory)) return null;
-    const state = { ...freshState(), ...s, flags: { ...s.flags } };
+    const state = { ...freshState(), ...s, flags: { ...s.flags }, hints: { ...s.hints } };
     // Partidas anteriores: abrir la vitrina ya daba el galio
     if (state.flags.vitrinaAbierta && state.flags.galioTomado === undefined) state.flags.galioTomado = true;
     return state;
@@ -286,6 +286,18 @@ export function isPresent(s, id) {
 
 export function currentStep(s) {
   return STEPS.find((step) => step.when(s));
+}
+
+/** Cuántas ayudas del paso actual se han pedido ya (como mínimo, la primera). */
+export function hintLevel(s) {
+  const step = currentStep(s);
+  return Math.min(step.hints.length, Math.max(1, s.hints[STEPS.indexOf(step)] ?? 1));
+}
+
+/** Pide una ayuda más para el paso actual. No hay límite de uso ni penalización. */
+export function moreHint(s) {
+  s.hints[STEPS.indexOf(currentStep(s))] = Math.min(currentStep(s).hints.length, hintLevel(s) + 1);
+  return hintLevel(s);
 }
 
 // ---------------------------------------------------------------------------

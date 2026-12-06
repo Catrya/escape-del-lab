@@ -9,7 +9,7 @@ import {
   FLASKS, SUBSTANCES, ANSWER, VITRINA_CODE, OBSERVATIONS, TESTS, REAGENT, observe, testResults, countRight, consistentAssignments,
 } from '../src/analysis.js';
 import {
-  freshState, loadSave, interact, finishHeating, isPresent, currentStep,
+  freshState, loadSave, interact, finishHeating, isPresent, currentStep, hintLevel, moreHint,
   PH_START, PH_STEP, isNeutral, phColor, phColorName, addDrop, resetSample, reactCopper,
   runTests, assignFlask, checkFlasks, tryCode, takeVial, breakLock,
   blocked, moveCircle, pickTarget, REACH, PLAYER_RADIUS,
@@ -608,4 +608,43 @@ test('la tabla periódica solo se consulta: no cambia la partida', () => {
   assert.equal(result.panel, 'tabla-periodica');
   assert.deepEqual(result.newNotes, []);
   assert.equal(JSON.stringify(s), before);
+});
+
+// --- Pistas por partes ------------------------------------------------------------
+
+test('pistas: cada paso ayuda por partes, la primera orienta sin dar la solución', () => {
+  for (const step of STEPS) {
+    assert.ok(step.hints.length >= 1 && step.hints.every((h) => h.length > 40), step.objective);
+    assert.equal(step.hint, step.hints.at(-1));
+  }
+  // Todos los pasos menos el final tienen al menos dos ayudas
+  for (const step of STEPS.slice(0, -1)) assert.ok(step.hints.length >= 2, step.objective);
+  const first = (pattern) => STEPS.find((x) => pattern.test(x.objective)).hints[0];
+  assert.doesNotMatch(first(/ácido correcto/), /sulfúrico|H₂SO₄/);
+  assert.doesNotMatch(first(/qué hay en cada frasco/), /A = |B = /);
+  assert.doesNotMatch(first(/Ve al almacén y ábrela/), /2976/);
+  assert.doesNotMatch(first(/Coge el frasco de galio/), /«Ga»/);
+  assert.doesNotMatch(first(/Deja las cinco muestras/), /añade gotas de base/);
+});
+
+test('pistas: se piden de una en una, sin límite, y cada paso empieza de nuevo', () => {
+  const s = freshState();
+  assert.equal(hintLevel(s), 1);
+  assert.equal(moreHint(s), 2);
+  assert.equal(moreHint(s), 2, 'no pasa de la última');
+  assert.equal(loadSave(JSON.stringify(s)).hints[0], 2, 'se guarda con la partida');
+  interact(s, 'puerta');
+  assert.equal(hintLevel(s), 1, 'al avanzar, el paso siguiente empieza por su primera ayuda');
+  // Una partida guardada antes de este cambio sigue cargando
+  const old = freshState();
+  delete old.hints;
+  assert.equal(hintLevel(loadSave(JSON.stringify(old))), 1);
+
+  const m2 = afterMission2();
+  interact(m2, 'armario-acidos');
+  interact(m2, 'nota-sal');
+  assert.match(currentStep(m2).objective, /ácido correcto/);
+  assert.equal(currentStep(m2).hints.length, 3);
+  assert.equal(moreHint(m2), 2);
+  assert.equal(moreHint(m2), 3);
 });

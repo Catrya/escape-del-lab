@@ -282,101 +282,156 @@ export const ENDING = `
 // --- Objetivos y pistas ------------------------------------------------------
 // Cada paso: cuándo aplica, qué se muestra como objetivo y la pista completa.
 
+// "hints" son las ayudas de ese paso, de menos a más: primero orientan sin decir cómo
+// y la última lo dice todo. El botón de pista las va mostrando de una en una.
 export const STEPS = [
   {
     when: (s) => !s.flags.puertaVista,
     mission: 'Encerrado',
     objective: 'Averigua cómo salir. Examina la puerta de salida.',
-    hint: 'La puerta de salida está en la pared sur del laboratorio principal, la que tiene el rótulo SALIDA. A su derecha hay una pantalla pequeña: acércate, mírala y pulsa E (o «Usar»).',
+    hints: [
+      'Antes de nada, mira bien la puerta por la que deberías salir. Tiene algo al lado.',
+      'La puerta de salida está en la pared sur del laboratorio principal, la que tiene el rótulo SALIDA. A su derecha hay una pantalla pequeña: acércate, mírala y pulsa E (o «Usar»).',
+    ],
   },
   {
     when: (s) => !s.flags.inventarioVisto,
     mission: 'Encerrado',
     objective: 'Necesitas galio. Busca algún registro de lo que se guarda en este laboratorio.',
-    hint: 'En la pared este del laboratorio principal, entre los dos pasos (ALMACÉN y SALA DE ANÁLISIS), cuelga un portapapeles con el inventario de reactivos. Léelo.',
+    hints: [
+      'Un laboratorio lleva un registro de lo que guarda. Busca una lista colgada en alguna pared del laboratorio principal.',
+      'En la pared este del laboratorio principal, entre los dos pasos (ALMACÉN y SALA DE ANÁLISIS), cuelga un portapapeles con el inventario de reactivos. Léelo.',
+    ],
   },
   {
     when: (s) => !s.flags.mision1 && !s.inventory.includes('papel'),
     mission: 'Misión 1 · El mensaje oculto',
     objective: 'El galio está en el almacén, bajo llave. Empieza por el escritorio: hay un papel extraño.',
-    hint: 'El escritorio está junto a la pared oeste, cerca de donde despertaste. Recoge el papel en blanco y lee la nota manuscrita que hay a su lado.',
+    hints: [
+      'Hay algo raro sobre el escritorio. Acércate y recógelo.',
+      'El escritorio está junto a la pared oeste, cerca de donde despertaste. Recoge el papel en blanco y lee la nota manuscrita que hay a su lado.',
+    ],
   },
   {
     when: (s) => !s.flags.mision1 && !s.notes.includes('nota-limon'),
     mission: 'Misión 1 · El mensaje oculto',
     objective: 'Tienes un papel en blanco. Lee la nota que había junto a él.',
-    hint: 'La nota manuscrita sigue sobre el escritorio, junto a la pared oeste. Explica que el papel está escrito con zumo de limón y que el calor lo hace visible.',
+    hints: [
+      'Junto al papel había una nota. Léela: explica qué tiene de especial ese papel.',
+      'La nota manuscrita sigue sobre el escritorio, junto a la pared oeste. Explica que el papel está escrito con zumo de limón y que el calor lo hace visible.',
+    ],
   },
   {
     when: (s) => !s.flags.mision1,
     mission: 'Misión 1 · El mensaje oculto',
     objective: 'Calienta el papel para revelar lo que tiene escrito.',
-    hint: 'La placa calefactora está en el mesón largo de la pared norte, hacia la izquierda. Úsala con el papel en tu poder y pulsa «Encender la placa». Solo hay que esperar a que suba la temperatura.',
+    hints: [
+      'La nota dice que el calor hace visible lo que está escrito. Busca en el laboratorio algo que caliente.',
+      'La placa calefactora está en el mesón largo de la pared norte, hacia la izquierda. Úsala con el papel en tu poder y pulsa «Encender la placa». Solo hay que esperar a que suba la temperatura.',
+    ],
   },
   {
     when: (s) => !s.flags.mision2 && !s.notes.includes('indicador'),
     mission: 'Misión 2 · Cinco soluciones',
     objective: 'En el mesón central hay cinco muestras de colores y una nota. Lee la nota.',
-    hint: 'El mesón central es la isla que está en medio del laboratorio principal. En uno de sus extremos hay una nota: explica qué significan los colores de las muestras y qué hay que conseguir.',
+    hints: [
+      'Lo siguiente está en la mesa del centro del laboratorio principal. Hay una nota: léela antes de tocar nada.',
+      'El mesón central es la isla que está en medio del laboratorio principal. En uno de sus extremos hay una nota: explica qué significan los colores de las muestras y qué hay que conseguir.',
+    ],
   },
   {
     when: (s) => !s.flags.mision2,
     mission: 'Misión 2 · Cinco soluciones',
     objective: 'Deja las cinco muestras en verde (pH cercano a 7) añadiendo gotas de ácido o de base.',
-    hint: 'Usa las cinco muestras del mesón central y elige un frasco. Si está rojo, naranja o amarillo es ácido: añade gotas de base hasta que se ponga verde. Si está azul o violeta es básico: añade gotas de ácido. El que ya está verde no se toca. Si te pasas, añade unas gotas del contrario o pulsa «Reiniciar esta muestra».',
+    hints: [
+      'La nota del mesón central lo explica: el color dice si una muestra es ácida o básica, y el verde es el punto medio. Fíjate en el color de cada frasco.',
+      'Un ácido y una base se contrarrestan. A una muestra ácida hay que añadirle base, y a una básica, ácido, gota a gota, hasta que quede verde.',
+      'Usa las cinco muestras del mesón central y elige un frasco. Si está rojo, naranja o amarillo es ácido: añade gotas de base hasta que se ponga verde. Si está azul o violeta es básico: añade gotas de ácido. El que ya está verde no se toca. Si te pasas, añade unas gotas del contrario o pulsa «Reiniciar esta muestra».',
+    ],
   },
   {
     when: (s) => !s.flags.mision3 && !s.flags.acidos,
     mission: 'Misión 3 · La sal azul',
     objective: 'El armario amarillo de los ácidos se desbloqueó. Ve a buscarlos.',
-    hint: 'El armario amarillo con el rótulo ÁCIDOS está contra la pared oeste del laboratorio principal, entre el escritorio y la puerta de salida. Su luz ahora es verde. Úsalo para sacar los cuatro frascos.',
+    hints: [
+      'Al terminar con las muestras se desbloqueó algo en el laboratorio principal. Busca un armario cuya luz pasó de roja a verde.',
+      'El armario amarillo con el rótulo ÁCIDOS está contra la pared oeste del laboratorio principal, entre el escritorio y la puerta de salida. Su luz ahora es verde. Úsalo para sacar los cuatro frascos.',
+    ],
   },
   {
     when: (s) => !s.flags.mision3 && !s.notes.includes('nota-sal'),
     mission: 'Misión 3 · La sal azul',
     objective: 'En el mesón norte hay un frasco con un sólido azul y una nota. Lee la nota.',
-    hint: 'El mesón norte es el largo, pegado a la pared del fondo. Hacia la derecha están el frasco de hidróxido de cobre y, a su lado, una nota que explica qué sal necesitas y cómo se prepara.',
+    hints: [
+      'En el mesón largo del fondo hay una nota junto a un frasco con un sólido azul. Léela.',
+      'El mesón norte es el largo, pegado a la pared del fondo. Hacia la derecha están el frasco de hidróxido de cobre y, a su lado, una nota que explica qué sal necesitas y cómo se prepara.',
+    ],
   },
   {
     when: (s) => !s.flags.mision3,
     mission: 'Misión 3 · La sal azul',
     objective: 'Prepara sulfato de cobre: añade el ácido correcto al hidróxido de cobre.',
-    hint: 'Usa el frasco de hidróxido de cobre del mesón norte y elige el ácido sulfúrico, H₂SO₄. El nombre lo dice: el ácido sulfúrico da sulfatos. Si pruebas otro ácido no pasa nada: pulsa «Probar con otra porción» y vuelve a elegir.',
+    hints: [
+      'La nota junto al frasco dice qué sal necesitas. Fíjate en los nombres: cada ácido da una sal que se llama parecido a él.',
+      'El ácido clorhídrico da cloruros, el nítrico da nitratos y el fosfórico da fosfatos. Tú necesitas un sulfato.',
+      'Usa el frasco de hidróxido de cobre del mesón norte y elige el ácido sulfúrico, H₂SO₄. El nombre lo dice: el ácido sulfúrico da sulfatos. Si pruebas otro ácido no pasa nada: pulsa «Probar con otra porción» y vuelve a elegir.',
+    ],
   },
   {
     when: (s) => !s.flags.mision4 && !s.flags.pruebas,
     mission: 'Misión 4 · Los cinco frascos sin etiqueta',
     objective: 'Lleva el sulfato de cobre al terminal de la sala de análisis y realiza las pruebas.',
-    hint: 'La sala de análisis está al este del laboratorio principal, por el paso con el rótulo SALA DE ANÁLISIS. El terminal es la pantalla de la mesa del fondo. Úsalo y pulsa «Realizar pruebas».',
+    hints: [
+      'Ya tienes el sulfato de cobre (CuSO₄). En el laboratorio hay una sala donde sirve para analizar muestras: búscala.',
+      'La sala de análisis está al este del laboratorio principal, por el paso con el rótulo SALA DE ANÁLISIS. El terminal es la pantalla de la mesa del fondo. Úsalo y pulsa «Realizar pruebas».',
+    ],
   },
   {
     when: (s) => !s.flags.mision4,
     mission: 'Misión 4 · Los cinco frascos sin etiqueta',
     objective: 'Usa los resultados de las pruebas y la tabla de referencia para saber qué hay en cada frasco.',
-    hint: 'En el terminal, asigna: A = carbonato de sodio (Na₂CO₃), B = yoduro de potasio (KI), C = ácido clorhídrico (HCl), D = nitrato de plomo, Pb(NO₃)₂, E = hidróxido de sodio (NaOH). Por qué: busca en la tabla de referencia lo que se vio en cada prueba. A dio un sólido azul verdoso con el sulfato de cobre (CuSO₄): es carbonato de cobre (CuCO₃), así que A es el carbonato. B se puso marrón: yoduro de cobre (CuI), B es el yoduro. D dio un sólido blanco: sulfato de plomo (PbSO₄), D es el plomo. E dio un sólido azul pálido: hidróxido de cobre, Cu(OH)₂, E es el hidróxido. C no cambió: es el que queda, el ácido.',
+    hints: [
+      'Todo lo que se vio en las pruebas aparece en la tabla de referencia que revelaste con calor. Busca en ella cada color o sólido y mira qué sustancia es.',
+      'Empieza por las pruebas con el sulfato de cobre (CuSO₄). El nombre de lo que se forma delata el frasco: si se forma carbonato de cobre (CuCO₃), el frasco tenía un carbonato; si se forma sulfato de plomo (PbSO₄), tenía plomo. El frasco que no cambia es el que queda al final.',
+      'En el terminal, asigna: A = carbonato de sodio (Na₂CO₃), B = yoduro de potasio (KI), C = ácido clorhídrico (HCl), D = nitrato de plomo, Pb(NO₃)₂, E = hidróxido de sodio (NaOH). Por qué: busca en la tabla de referencia lo que se vio en cada prueba. A dio un sólido azul verdoso con el sulfato de cobre (CuSO₄): es carbonato de cobre (CuCO₃), así que A es el carbonato. B se puso marrón: yoduro de cobre (CuI), B es el yoduro. D dio un sólido blanco: sulfato de plomo (PbSO₄), D es el plomo. E dio un sólido azul pálido: hidróxido de cobre, Cu(OH)₂, E es el hidróxido. C no cambió: es el que queda, el ácido.',
+    ],
   },
   {
     when: (s) => !s.flags.vitrinaAbierta,
     mission: 'Misión 5 · El último experimento',
     objective: 'El terminal emitió el código de la vitrina (está en tu cuaderno). Ve al almacén y ábrela.',
-    hint: `El almacén está al este del laboratorio principal, por el paso con el rótulo ALMACÉN. La vitrina de reactivos especiales está en la pared del fondo. Úsala y marca el código ${VITRINA_CODE}.`,
+    hints: [
+      'El código que emitió el terminal abre algo en el almacén. Lo tienes apuntado en el cuaderno.',
+      `El almacén está al este del laboratorio principal, por el paso con el rótulo ALMACÉN. La vitrina de reactivos especiales está en la pared del fondo. Úsala y marca el código ${VITRINA_CODE}.`,
+    ],
   },
   {
     when: (s) => !s.flags.galioTomado,
     mission: 'Misión 5 · El último experimento',
     objective: 'La vitrina está abierta. Coge el frasco de galio.',
-    hint: 'Usa la vitrina del almacén y elige el frasco rotulado «Ga», que es el símbolo del galio. Si coges otro no pasa nada: lo devuelves y eliges de nuevo.',
+    hints: [
+      'Cada frasco lleva el símbolo de un elemento. ¿Cuál es el del galio? Está en tu cuaderno y en la tabla periódica de la pared.',
+      'Usa la vitrina del almacén y elige el frasco rotulado «Ga», que es el símbolo del galio. Si coges otro no pasa nada: lo devuelves y eliges de nuevo.',
+    ],
   },
   {
     when: (s) => !s.flags.escapado,
     mission: 'Misión 5 · El último experimento',
     objective: 'Tienes el galio (Ga). Llévalo a la puerta de salida y úsalo en la cerradura de aluminio (Al).',
-    hint: 'Vuelve al laboratorio principal y ve a la puerta con el rótulo SALIDA, en la pared sur. Usa la pantalla que está a su derecha y pulsa «Usar el galio en la cerradura». Después solo hay que esperar.',
+    hints: [
+      'Ya tienes lo que hacía falta. Vuelve a donde empezó todo: la puerta de salida.',
+      'Vuelve al laboratorio principal y ve a la puerta con el rótulo SALIDA, en la pared sur. Usa la pantalla que está a su derecha y pulsa «Usar el galio en la cerradura». Después solo hay que esperar.',
+    ],
   },
   {
     when: () => true,
     mission: 'Fuera',
     objective: 'Has escapado. Puedes seguir recorriendo el laboratorio si quieres.',
-    hint: 'Ya no queda nada por resolver: la puerta de salida está abierta.',
+    hints: [
+      'Ya no queda nada por resolver: la puerta de salida está abierta.',
+    ],
   },
 ];
+// La pista completa de cada paso es la última ayuda de su lista.
+for (const step of STEPS) step.hint = step.hints.at(-1);
+

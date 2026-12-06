@@ -5,7 +5,7 @@ import { Input } from './input.js';
 import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES, ENDING } from './content.js';
 import {
-  SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep,
+  SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep, hintLevel, moreHint,
   PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks, tryCode, takeVial, breakLock,
   blocked, moveCircle, pickTarget,
 } from './core.js';
@@ -155,7 +155,10 @@ function openNotebook() {
 
 function openHint() {
   if (!playing) return;
-  openWindow(() => ui.openHint(currentStep(state)));
+  openWindow(() => ui.openHint(currentStep(state), {
+    getLevel: () => hintLevel(state),
+    onMore: () => { moreHint(state); save(); },
+  }));
 }
 
 /** En computadora, recuerda que hay que hacer clic para mirar con el ratón. */
