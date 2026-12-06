@@ -443,7 +443,7 @@ export class UI {
 
     // En pantallas anchas la nota queda a la izquierda y el acertijo a la derecha;
     // en el móvil, la nota arriba y el acertijo debajo (lo decide style.css).
-    const body = this.showModal(t('Misión 4 · Los cinco frascos sin etiqueta', 'Mission 4 · The five unlabelled flasks'), t('Terminal de análisis', 'Analysis terminal'), `
+    const body = this.showModal(t('Misión 4 · Los cinco frascos sin etiqueta', 'Mission 4 · The five unlabeled flasks'), t('Terminal de análisis', 'Analysis terminal'), `
       <div class="with-note">
         <aside class="side-note" aria-label="${t('La nota que revelaste con calor', 'The note you revealed with heat')}">
           <div class="sheet">${TABLE_HTML}</div>
@@ -710,7 +710,7 @@ export class UI {
     const CAPTIONS = {
       intacto: t('La cerradura, de cerca.', 'The lock, up close.'),
       fundido: t('Galio (Ga) líquido.', 'Liquid gallium (Ga).'),
-      aplicado: t('El galio (Ga) moja el aluminio (Al).', 'The gallium (Ga) wets the aluminium (Al).'),
+      aplicado: t('El galio (Ga) moja el aluminio (Al).', 'The gallium (Ga) wets the aluminum (Al).'),
       agrietando: t('El galio (Ga) se va colando en el metal…', 'The gallium (Ga) is seeping into the metal…'),
       roto: t('Partida en dos.', 'Split in two.'),
     };

@@ -16,7 +16,7 @@ export const SECRETS = [
     id: 'elemento-119', // nota adhesiva en el hueco vacío de la tabla periódica
     x: 2.52, y: 0.1, z: 2.19,
     text: t('El elemento 119 todavía no tiene un nombre oficial reconocido. Quizás algún día alguien encuentre la forma de incorporarlo a esta tabla.',
-      'Element 119 does not have an officially recognised name yet. Maybe one day someone will find a way to add it to this table.'),
+      'Element 119 does not have an officially recognized name yet. Maybe one day someone will find a way to add it to this table.'),
   },
   {
     id: 'gato', // dibujo en la pizarra blanca

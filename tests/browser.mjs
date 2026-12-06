@@ -98,6 +98,10 @@ async function main() {
 
   await send('Runtime.enable');
   await send('Page.enable');
+  // Idioma del navegador: español para toda la partida de prueba; al final se prueban los demás
+  const userAgent = (await send('Browser.getVersion')).userAgent;
+  const browserLanguage = (acceptLanguage) => send('Emulation.setUserAgentOverride', { userAgent, acceptLanguage });
+  await browserLanguage('es-ES,es');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   await load();
   await evaluate('localStorage.clear()');
@@ -761,6 +765,18 @@ async function main() {
   for (let i = 0; i < 80 && !(await evaluate(`!!window.__game && document.readyState === 'complete' && localStorage.getItem('escape-del-lab-idioma') === 'es'`).catch(() => false)); i++) await delay(250);
   assert.equal(await text('game-title'), 'Escape del lab');
   assert.equal(await hidden('title'), false, 'desde el inicio se vuelve al inicio');
+
+  // Sin idioma elegido, el juego arranca en el del navegador (inglés para los que no son español)
+  for (const [accept, title] of [['en-US,en', 'Escape the Lab'], ['fr-FR,fr', 'Escape the Lab'], ['es-MX,es', 'Escape del lab'], ['ca,es,en', 'Escape del lab']]) {
+    await evaluate(`localStorage.removeItem('escape-del-lab-idioma')`);
+    await browserLanguage(accept);
+    await load();
+    assert.equal(await text('game-title'), title, `navegador en ${accept}`);
+  }
+  // Lo elegido en Ajustes manda sobre el navegador
+  await evaluate(`localStorage.setItem('escape-del-lab-idioma', 'en')`);
+  await load();
+  assert.equal(await text('game-title'), 'Escape the Lab');
 
   assert.deepEqual(errors, [], 'sin errores en la consola');
   console.log('Prueba de navegador: todo correcto. Capturas en tests/artifacts/');

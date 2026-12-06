@@ -12,7 +12,7 @@ export const ION_COLORS = [
   ['Fe³⁺', 'iron', 'yellow to brown', '#c9962b'],
   ['Ni²⁺', 'nickel', 'green', '#3fae5a'],
   ['MnO₄⁻', 'permanganate', 'deep violet', '#6a1fa0'],
-  ['I⁻', 'iodide', 'colourless', 'transparent'],
+  ['I⁻', 'iodide', 'colorless', 'transparent'],
 ];
 
 export const MIX_SIGNALS = [
@@ -36,7 +36,7 @@ export const MIX_TABLE_HTML = `<table class="ref">${rows(MIX_SIGNALS)}</table>`;
 
 export const TABLE_HTML = `
   <p class="hand">To whoever gets locked in here: keep this. You are going to need it.</p>
-  <h3>Colours in solution</h3>
+  <h3>Colors in solution</h3>
   <table class="ref">${rows(ION_COLORS)}</table>
   <h3>Substances that can appear when you mix</h3>
   ${MIX_TABLE_HTML}
@@ -45,7 +45,7 @@ export const TABLE_HTML = `
 const more = (html) => `<details class="more"><summary>Read more</summary>${html}</details>`;
 
 export const IONS_EXPLAINED = `
-  <p>When you mix two liquids, what is dissolved in them can combine and form a new substance, and you can see it: a solid, a colour, bubbles.</p>
+  <p>When you mix two liquids, what is dissolved in them can combine and form a new substance, and you can see it: a solid, a color, bubbles.</p>
   ${more(`
     <p>When a substance dissolves in water, it splits into loose parts called <b>ions</b>, which float free in the liquid. When you mix two solutions, the ions of one meet the ions of the other and, if they react, the new substance appears.</p>
     <p><b>Example:</b> silver nitrate (AgNO₃) and sodium chloride (NaCl) are two clear liquids. When you mix them, the silver (Ag⁺) from one and the chloride (Cl⁻) from the other join and form silver chloride (AgCl), a white solid.</p>
@@ -63,16 +63,16 @@ export const NOTES = {
 ACCESS DENIED
 
 Door lock:
-aluminium alloy lock</div>
-      <p class="thought">Aluminium… Liquid gallium makes it brittle. If there were gallium in this lab, I could break that lock.</p>`,
+aluminum alloy lock</div>
+      <p class="thought">Aluminum… Liquid gallium makes it brittle. If there were gallium in this lab, I could break that lock.</p>`,
   },
   galio: {
     tag: 'Substances',
-    title: 'Gallium and aluminium',
+    title: 'Gallium and aluminum',
     html: `
       <p><b>Gallium (Ga)</b> is a silvery metal that melts with very little heat: the warmth of a hand is enough.</p>
-      <p>When liquid gallium touches a piece of <b>aluminium</b>, it seeps into the metal and makes it brittle. It does not dissolve it, but after a while the piece breaks with a light knock.</p>
-      <p class="thought">The lock on the exit is aluminium (Al). With gallium (Ga), I get out.</p>`,
+      <p>When liquid gallium touches a piece of <b>aluminum</b>, it seeps into the metal and makes it brittle. It does not dissolve it, but after a while the piece breaks with a light knock.</p>
+      <p class="thought">The lock on the exit is aluminum (Al). With gallium (Ga), I get out.</p>`,
   },
   inventario: {
     tag: 'Documents',
@@ -99,11 +99,11 @@ aluminium alloy lock</div>
     tag: 'Documents',
     title: 'Note about the five samples',
     html: `
-      <p class="hand">The five samples contain a dye that changes colour: <b>red, orange or yellow</b> is acidic; <b>green</b> is neutral; <b>blue or violet</b> is basic.</p>
+      <p class="hand">The five samples contain a dye that changes color: <b>red, orange or yellow</b> is acidic; <b>green</b> is neutral; <b>blue or violet</b> is basic.</p>
       <p class="hand">Get all five to green: add base to the acidic ones, and acid to the basic ones. The acid cabinet will not open until then.</p>
       ${more(`
         <p class="hand">The dye is called <b>universal indicator</b>. How acidic or basic a liquid is gets measured with <b>pH</b>, a scale from 0 to 14: below 7 is acidic, 7 is neutral (like water) and above 7 is basic.</p>
-        <p class="hand">An acid and a base cancel each other out. Both bottles are very dilute, so each drop changes the colour only a little.</p>`)}`,
+        <p class="hand">An acid and a base cancel each other out. Both bottles are very dilute, so each drop changes the color only a little.</p>`)}`,
   },
   'nota-sal': {
     tag: 'Documents',
@@ -112,7 +112,7 @@ aluminium alloy lock</div>
       <p class="hand">To identify the samples in the analysis room you need <b>copper(II) sulfate, CuSO₄</b>. You make it by adding an acid to the pale blue solid in the jar, which is copper(II) hydroxide, Cu(OH)₂.</p>
       <p class="hand">Each acid gives a different salt, and the name gives it away:<br>hydrochloric → chloride · nitric → nitrate · phosphoric → phosphate</p>
       ${more(`
-        <p class="hand">Copper(II) hydroxide is a base. When a base and an acid meet, they neutralise each other: water and a <b>salt</b> are formed.</p>
+        <p class="hand">Copper(II) hydroxide is a base. When a base and an acid meet, they neutralize each other: water and a <b>salt</b> are formed.</p>
         <p class="hand">Copper sulfate is made with sulfuric acid:<br>Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O</p>`)}`,
   },
   sulfato: {
@@ -120,7 +120,7 @@ aluminium alloy lock</div>
     title: 'How I made copper sulfate',
     html: `
       <p><b>Cu(OH)₂ + H₂SO₄ → CuSO₄ + 2H₂O</b></p>
-      <p>Copper(II) hydroxide (a base) plus sulfuric acid gives copper(II) sulfate (a salt) and water. A base and an acid that neutralise each other always give a salt and water.</p>
+      <p>Copper(II) hydroxide (a base) plus sulfuric acid gives copper(II) sulfate (a salt) and water. A base and an acid that neutralize each other always give a salt and water.</p>
       <p>The pale blue solid broke up and left a blue liquid. As the excess water evaporated, the salt appeared as blue crystals. Those crystals still hold some water inside (CuSO₄·5H₂O).</p>
       <p class="thought">I have copper sulfate: the test reagent the terminal in the analysis room asks for.</p>`,
   },
@@ -155,7 +155,7 @@ aluminium alloy lock</div>
         <tr><td>Atomic number</td><td>31</td></tr>
         <tr><td>Appearance</td><td>silvery metal</td></tr>
         <tr><td>Melting point</td><td><b>29.76 °C</b>: it melts with the warmth of a hand</td></tr>
-        <tr><td>Caution</td><td>liquid gallium (Ga) makes aluminium (Al) brittle. It does not dissolve it: it seeps into the metal and, after a while, the piece breaks with little effort.</td></tr>
+        <tr><td>Caution</td><td>liquid gallium (Ga) makes aluminum (Al) brittle. It does not dissolve it: it seeps into the metal and, after a while, the piece breaks with little effort.</td></tr>
       </table>
       <p class="thought">29.76 °C… 2976. The code for the case was its melting point.</p>`,
   },
@@ -175,7 +175,7 @@ export const LINES = {
   placaSinPapel: 'A hot plate. It works, but I have nothing to heat.',
   placaHecha: 'The hot plate is cold now. The message it revealed is in the notebook.',
   muestrasHechas: 'All five samples are green. No need to touch them again.',
-  armarioAcidos: 'Acid cabinet, locked. A sign on the door: “Unlocks when the five samples on the central bench are neutralised”.',
+  armarioAcidos: 'Acid cabinet, locked. A sign on the door: “Unlocks when the five samples on the central bench are neutralized”.',
   armarioAbierto: 'The cabinet opens. I take out the four bottles: hydrochloric, sulfuric, nitric and phosphoric acid, and leave them on the north bench, next to the blue solid.',
   armarioVacio: 'The acid cabinet is open and empty: the four bottles are already on the north bench.',
   cobre: 'A jar with a pale blue solid: copper(II) hydroxide, Cu(OH)₂. To work with it I need the acids from the yellow cabinet, which is still locked.',
@@ -185,19 +185,19 @@ export const LINES = {
   terminalSinTabla: 'I have the copper sulfate, but without a reference I will not know how to read the results. I still need to reveal the blank paper from the desk.',
   terminalHecho: `Identification complete. The case code is still on screen: ${VITRINA_CODE}.`,
   vitrinaVacia: 'The case is still open. I already have the vial of gallium (Ga); the others are better left alone.',
-  puertaAbierta: 'The door is open. The aluminium (Al) lock ended up split in two.',
+  puertaAbierta: 'The door is open. The aluminum (Al) lock ended up split in two.',
 };
 
 // --- Mission 1 ------------------------------------------------------------------
 
 export const MISSION_1_DONE = `
   <p>There it is! The heat darkened what was written in lemon juice before the paper burned, and the message appeared.</p>
-  <p>It is a reference table: colours of substances and what you see when you mix them. It is saved in the notebook. Something tells me we are going to need it.</p>`;
+  <p>It is a reference table: colors of substances and what you see when you mix them. It is saved in the notebook. Something tells me we are going to need it.</p>`;
 
 // --- Mission 2 ------------------------------------------------------------------
 
 export const MISSION_2_DONE = `
-  <p>Five out of five! All the samples are green, close to pH 7: they are no longer acidic or basic. We neutralised them.</p>
+  <p>Five out of five! All the samples are green, close to pH 7: they are no longer acidic or basic. We neutralized them.</p>
   <p>Something just clicked in the yellow acid cabinet. Now we can carry on.</p>`;
 
 // --- Mission 3 ------------------------------------------------------------------
@@ -213,7 +213,7 @@ export const ACIDS = [
   },
   {
     id: 'HNO3', formula: 'HNO₃', name: 'Nitric acid', outcome: 'disuelve', liquid: '#3a94dc',
-    result: 'The solid breaks up and the liquid turns blue. It looks a lot like what we want, but it is <b>copper(II) nitrate, Cu(NO₃)₂</b>: nitric acid gives nitrates. Colour alone is not enough to tell which salt it is.',
+    result: 'The solid breaks up and the liquid turns blue. It looks a lot like what we want, but it is <b>copper(II) nitrate, Cu(NO₃)₂</b>: nitric acid gives nitrates. Color alone is not enough to tell which salt it is.',
   },
   {
     id: 'H3PO4', formula: 'H₃PO₄', name: 'Phosphoric acid', outcome: 'solido', solid: '#63b9ae',
@@ -234,7 +234,7 @@ export const MISSION_4_DONE = `
 
 // --- Mission 5 ------------------------------------------------------------------
 
-export const VITRINA_TEXT = 'A case of special reagents: inside there are six small vials, each labelled with a symbol. It asks for a four-digit code. A sign says: “The code is issued by the terminal in the analysis room”.';
+export const VITRINA_TEXT = 'A case of special reagents: inside there are six small vials, each labeled with a symbol. It asks for a four-digit code. A sign says: “The code is issued by the terminal in the analysis room”.';
 
 export const VITRINA_OPEN = '<p>The lock clicks and the glass slides aside. The six vials are within reach.</p>';
 export const VITRINA_PICK = 'Take the vial you need.';
@@ -250,19 +250,19 @@ export const VIALS = [
   { symbol: 'S', name: 'sulfur', hex: 0xe3c62f, level: 50, fill: '#e3c62f',
     wrong: 'That is sulfur (S): a yellow powder. Not the one I am looking for.' },
   { symbol: 'I', name: 'iodine', hex: 0x3a3344, level: 35, fill: '#3a3344',
-    wrong: 'That is iodine (I): dark grey crystals that give off a violet vapour. Not the one I am looking for.' },
+    wrong: 'That is iodine (I): dark gray crystals that give off a violet vapor. Not the one I am looking for.' },
 ];
 export const VIAL_TARGET = 'Ga';
-export const VIAL_TAKEN = '<p>You take the vial labelled “Ga” and the data sheet that was under it.</p>';
+export const VIAL_TAKEN = '<p>You take the vial labeled “Ga” and the data sheet that was under it.</p>';
 
 export const EXIT_INTRO = `
-  <p>The door lock is made of aluminium (Al) alloy. You are carrying a vial of gallium (Ga).</p>`;
+  <p>The door lock is made of aluminum (Al) alloy. You are carrying a vial of gallium (Ga).</p>`;
 
 export const EXIT_STEPS = [
   { text: 'You warm the vial in your closed hand. Above 29.76 °C the gallium (Ga) melts: it is now a silvery liquid.', stage: 'fundido' },
-  { text: 'You scrape the lock to remove the layer that protects the aluminium (Al) and let the liquid gallium fall on it.', stage: 'aplicado' },
+  { text: 'You scrape the lock to remove the layer that protects the aluminum (Al) and let the liquid gallium fall on it.', stage: 'aplicado' },
   { text: 'Now, wait a moment…', wait: true, stage: 'agrietando' },
-  { text: 'The gallium (Ga) has seeped into the aluminium (Al) and made it brittle. You push the door and the lock breaks with a snap.', stage: 'roto' },
+  { text: 'The gallium (Ga) has seeped into the aluminum (Al) and made it brittle. You push the door and the lock breaks with a snap.', stage: 'roto' },
 ];
 
 export const MISSION_5_DONE = `
@@ -270,7 +270,7 @@ export const MISSION_5_DONE = `
 
 export const ENDING = `
   <p>The door opens. Fresh air comes in.</p>
-  <p>Nobody gave you the key. You revealed a message with heat, neutralised five samples, made a blue salt, identified five unlabelled flasks and broke a lock with a metal that melts in your hand.</p>
+  <p>Nobody gave you the key. You revealed a message with heat, neutralized five samples, made a blue salt, identified five unlabeled flasks and broke a lock with a metal that melts in your hand.</p>
   <p>You got out using chemistry.</p>`;
 
 // --- Objectives and hints -------------------------------------------------------
@@ -324,10 +324,10 @@ export const STEPS = [
   {
     when: (s) => !s.flags.mision2 && !s.notes.includes('indicador'),
     mission: 'Mission 2 · Five solutions',
-    objective: 'On the central bench there are five coloured samples and a note. Read the note.',
+    objective: 'On the central bench there are five colored samples and a note. Read the note.',
     hints: [
       'The next thing is on the table in the middle of the main laboratory. There is a note: read it before touching anything.',
-      'The central bench is the island in the middle of the main laboratory. At one end there is a note: it explains what the colours of the samples mean and what you have to achieve.',
+      'The central bench is the island in the middle of the main laboratory. At one end there is a note: it explains what the colors of the samples mean and what you have to achieve.',
     ],
   },
   {
@@ -335,7 +335,7 @@ export const STEPS = [
     mission: 'Mission 2 · Five solutions',
     objective: 'Get all five samples to green (pH close to 7) by adding drops of acid or base.',
     hints: [
-      'The note on the central bench explains it: the colour tells you whether a sample is acidic or basic, and green is the midpoint. Look at the colour of each flask.',
+      'The note on the central bench explains it: the color tells you whether a sample is acidic or basic, and green is the midpoint. Look at the color of each flask.',
       'An acid and a base cancel each other out. An acidic sample needs base, and a basic one needs acid, drop by drop, until it turns green.',
       'Use the five samples on the central bench and choose a flask. If it is red, orange or yellow it is acidic: add drops of base until it turns green. If it is blue or violet it is basic: add drops of acid. Leave the one that is already green alone. If you overshoot, add a few drops of the opposite or press “Reset this sample”.',
     ],
@@ -370,7 +370,7 @@ export const STEPS = [
   },
   {
     when: (s) => !s.flags.mision4 && !s.flags.pruebas,
-    mission: 'Mission 4 · The five unlabelled flasks',
+    mission: 'Mission 4 · The five unlabeled flasks',
     objective: 'Take the copper sulfate to the terminal in the analysis room and run the tests.',
     hints: [
       'You now have copper sulfate (CuSO₄). There is a room in the laboratory where it is used to analyse samples: find it.',
@@ -379,10 +379,10 @@ export const STEPS = [
   },
   {
     when: (s) => !s.flags.mision4,
-    mission: 'Mission 4 · The five unlabelled flasks',
+    mission: 'Mission 4 · The five unlabeled flasks',
     objective: 'Use the test results and the reference table to work out what is in each flask.',
     hints: [
-      'Everything seen in the tests appears in the reference table you revealed with heat. Look up each colour or solid in it and see which substance it is.',
+      'Everything seen in the tests appears in the reference table you revealed with heat. Look up each color or solid in it and see which substance it is.',
       'Start with the tests with copper sulfate (CuSO₄). The name of what forms gives the flask away: if copper carbonate (CuCO₃) forms, the flask held a carbonate; if lead sulfate (PbSO₄) forms, it held lead. The flask that does not change is the one left at the end.',
       'On the terminal, assign: A = sodium carbonate (Na₂CO₃), B = potassium iodide (KI), C = hydrochloric acid (HCl), D = lead nitrate, Pb(NO₃)₂, E = sodium hydroxide (NaOH). Why: look up in the reference table what was seen in each test. A gave a blue-green solid with copper sulfate (CuSO₄): that is copper carbonate (CuCO₃), so A is the carbonate. B turned brown: copper iodide (CuI), so B is the iodide. D gave a white solid: lead sulfate (PbSO₄), so D is the lead. E gave a pale blue solid: copper hydroxide, Cu(OH)₂, so E is the hydroxide. C did not change: it is the one left over, the acid.',
     ],
@@ -402,13 +402,13 @@ export const STEPS = [
     objective: 'The case is open. Take the vial of gallium.',
     hints: [
       'Each vial carries the symbol of an element. Which one is gallium? It is in your notebook and on the periodic table on the wall.',
-      'Use the case in the storeroom and choose the vial labelled “Ga”, the symbol for gallium. If you take another one nothing bad happens: you put it back and choose again.',
+      'Use the case in the storeroom and choose the vial labeled “Ga”, the symbol for gallium. If you take another one nothing bad happens: you put it back and choose again.',
     ],
   },
   {
     when: (s) => !s.flags.escapado,
     mission: 'Mission 5 · The last experiment',
-    objective: 'You have the gallium (Ga). Take it to the exit door and use it on the aluminium (Al) lock.',
+    objective: 'You have the gallium (Ga). Take it to the exit door and use it on the aluminum (Al) lock.',
     hints: [
       'You now have what you needed. Go back to where it all began: the exit door.',
       'Go back to the main laboratory and to the door with the EXIT sign, on the south wall. Use the screen to its right and press “Use the gallium on the lock”. After that you only have to wait.',

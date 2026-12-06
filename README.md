@@ -93,7 +93,8 @@ Three.js 0.170 está en `vendor/` con su licencia MIT.
 
 ## Idiomas
 
-El juego está en español y en inglés. Se cambia en Ajustes (la tuerca, arriba a la
+El juego está en español y en inglés (estadounidense). Arranca en el idioma del
+navegador (inglés si no es español) y se cambia en Ajustes (la tuerca, arriba a la
 derecha, también en la pantalla de inicio); al cambiarlo la página se recarga y la
 partida sigue donde estaba.
 
