@@ -2,6 +2,7 @@
 import { World } from './world.js';
 import { UI } from './ui.js';
 import { Input } from './input.js';
+import { Music } from './audio.js';
 import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
 import { GAME_TITLE, LINES, ENDING } from './content.js';
 import {
@@ -33,6 +34,7 @@ let walkTime = 0;
 let autosaveTimer = 0;
 let lastFrame = performance.now();
 
+const music = new Music();
 const ui = new UI({ onClose: () => { input.lockPointer(); updateCaptureHint(); } });
 const input = new Input(canvas, {
   isActive: () => playing && !ui.isOpen && $('ending').hidden,
@@ -61,6 +63,7 @@ function begin(saved) {
   // Si el plano cambió y la posición guardada quedó dentro de algo, se vuelve al inicio.
   if (blocked(pos[0], pos[1], colliders)) { pos = [...START.pos]; yaw = START.yaw; }
   playing = true;
+  music.start(); // empieza con el clic de «Empezar» o «Continuar»
   $('title').hidden = true;
   $('hud').hidden = false;
   $('touch').hidden = !input.touch;
@@ -146,6 +149,10 @@ function showEnding() {
   $('ending-text').innerHTML = ENDING;
   $('ending').hidden = false;
   updateCaptureHint();
+}
+
+function toggleMusic() {
+  $('btn-music').setAttribute('aria-pressed', String(music.toggle()));
 }
 
 function openNotebook() {
@@ -245,11 +252,15 @@ function setup() {
 
   $('btn-notebook').addEventListener('click', openNotebook);
   $('btn-hint').addEventListener('click', openHint);
+  $('btn-music').addEventListener('click', toggleMusic);
+  $('btn-music').setAttribute('aria-pressed', String(music.enabled));
   $('use-btn').addEventListener('click', use);
   $('capture').addEventListener('click', () => input.lockPointer());
 
   window.addEventListener('keydown', (event) => {
-    if (!playing || event.repeat || !$('ending').hidden) return;
+    if (!playing || event.repeat) return;
+    if (event.code === 'KeyM') { toggleMusic(); return; }
+    if (!$('ending').hidden) return;
     if (ui.isOpen) {
       if (['Escape', 'KeyC', 'KeyP'].includes(event.code)) ui.closeModal();
       return;
@@ -265,7 +276,7 @@ function setup() {
   // Con ?test=1 se exponen los controles para las pruebas automáticas.
   if (new URLSearchParams(location.search).has('test')) {
     window.__game = {
-      world, ui, input, begin, use, step, save, refresh,
+      world, ui, input, music, begin, use, step, save, refresh,
       get state() { return state; },
       get target() { return target; },
       get pos() { return pos; },

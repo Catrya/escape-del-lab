@@ -110,6 +110,20 @@ async function main() {
   assert.match(await text('objective'), /puerta/);
   assert.equal(await hidden('subtitle'), false, 'frase al despertar');
   await shot('02-despertar');
+  // Música de fondo: arranca al empezar, se silencia con M o con su botón y se recuerda
+  assert.equal(await evaluate('__game.music.started && __game.music.enabled'), true);
+  assert.equal(await evaluate(`document.getElementById('btn-music').getAttribute('aria-pressed')`), 'true');
+  await key('KeyM');
+  assert.equal(await evaluate('__game.music.enabled'), false);
+  assert.equal(await evaluate(`document.getElementById('btn-music').getAttribute('aria-pressed')`), 'false');
+  assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-musica')`), 'off');
+  await evaluate(`document.getElementById('btn-music').click()`);
+  assert.equal(await evaluate('__game.music.enabled'), true);
+  assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-musica')`), 'on');
+  await delay(1200);
+  assert.ok(await evaluate('__game.music.chordIndex >= 1 || __game.music.ctx.state !== "running"'), 'la música programa acordes');
+  console.log('Audio:', await evaluate('__game.music.ctx.state + ", acordes " + __game.music.chordIndex'));
+
   // La pista empieza por la primera ayuda y da más solo si se pide
   const parts = () => evaluate(`document.querySelectorAll('#hint-parts li').length`);
   await key('KeyP');
