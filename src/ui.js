@@ -291,7 +291,8 @@ export class UI {
   openCopper({ onReact }) {
     const CRYSTAL_DELAY = 2600; // milisegundos entre la disolución y los cristales
     const body = this.showModal('Misión 3 · La sal azul', 'Hidróxido de cobre', `
-      <p>En el vaso hay agua con un poco de hidróxido de cobre(II): un sólido azul pálido que no se disuelve. ¿Qué ácido le añades?</p>
+      <p>En el vaso hay agua con un poco de hidróxido de cobre(II): un sólido azul pálido que no se disuelve.</p>
+      <p><b>Elige el ácido que, combinado con el hidróxido de cobre, forma sulfato de cobre.</b></p>
       <div class="reaction">
         <div class="beaker"><div class="liquid"></div><div class="solid"></div><div class="crystals"></div></div>
         <div class="acids">

@@ -259,6 +259,7 @@ async function main() {
   assert.equal(await lookAt(7, 7.6, -0.6), 'cobre');
   await key('KeyE');
   assert.match(await text('modal-title'), /Hidróxido de cobre/);
+  assert.match(await text('modal-body'), /Elige el ácido que, combinado con el hidróxido de cobre, forma sulfato de cobre/);
   await shot('28-cobre-inicio');
   // Un ácido equivocado: hay reacción, se explica y se repite sin castigo
   await click('[data-acid="HCl"]');
