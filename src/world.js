@@ -197,11 +197,14 @@ const FURNITURE_BUILDERS = {
     group.add(box(w, 0.03, d, MAT.metal, 0, h - 0.015, 0));
     // La muestra de galio, a la vista pero fuera de alcance
     group.add(cylinder(0.09, 0.05, MAT.white, 0, base + 0.025, 0));
-    group.add(cylinder(0.03, 0.045, MAT.silver, 0, base + 0.075, 0));
-    group.add(cylinder(0.038, 0.11, MAT.glass, 0, base + 0.105, 0));
+    const sample = new THREE.Group();
+    sample.add(cylinder(0.03, 0.045, MAT.silver, 0, base + 0.075, 0));
+    sample.add(cylinder(0.038, 0.11, MAT.glass, 0, base + 0.105, 0));
     const tag = sign('Ga', { w: 0.12, h: 0.07, bg: '#f4f4ee', fg: '#1b1b1b' });
     tag.position.set(0, base + 0.04, d / 2 - 0.04);
-    group.add(tag);
+    sample.add(tag);
+    group.add(sample);
+    group.userData.sample = sample;
     // Teclado del código
     const keypad = sign(['1 2 3', '4 5 6', '7 8 9'], { w: 0.14, h: 0.16, bg: '#11181c', fg: '#7ee0a3', mono: true });
     keypad.position.set(w / 2 - 0.16, base - 0.14, d / 2 + 0.012);
@@ -219,7 +222,13 @@ const PROP_BUILDERS = {
     group.add(box(0.34, 0.26, 0.04, MAT.darkMetal, 0, 0, 0.02));
     const screen = sign(['BLOQUEADO', 'ACCESO DENEGADO'], { w: 0.3, h: 0.22, bg: '#190707', fg: '#ff5a4a', mono: true });
     screen.position.z = 0.042;
-    group.add(screen);
+    // Lo que muestra cuando la salida queda libre
+    const open = sign(['ABIERTO'], { w: 0.3, h: 0.22, bg: '#06190d', fg: '#6fe39a', mono: true });
+    open.position.z = 0.042;
+    open.visible = false;
+    group.add(screen, open);
+    group.userData.locked = screen;
+    group.userData.open = open;
   },
 
   portapapeles(group) {
@@ -415,15 +424,24 @@ export class World {
     const door = new THREE.Group();
     door.position.copy(to3(EXIT_DOOR.center, EXIT_DOOR.line, 0));
     door.rotation.y = FACE_ANGLE.north;
-    door.add(box(EXIT_DOOR.width, DOOR_HEIGHT, 0.1, lambert(0x56616b), 0, DOOR_HEIGHT / 2, 0));
-    door.add(box(EXIT_DOOR.width - 0.3, 0.5, 0.012, lambert(0x4a545d), 0, 1.55, 0.052));
-    door.add(box(EXIT_DOOR.width - 0.3, 0.7, 0.012, lambert(0x4a545d), 0, 0.6, 0.052));
-    door.add(box(0.05, 0.3, 0.05, MAT.silver, EXIT_DOOR.width / 2 - 0.12, 1.05, 0.07));
+    // La hoja cuelga de una bisagra en su borde, para poder abrirla al final
+    const width = EXIT_DOOR.width;
+    const leaf = new THREE.Group();
+    leaf.position.x = -width / 2;
+    leaf.add(box(width, DOOR_HEIGHT, 0.1, lambert(0x56616b), width / 2, DOOR_HEIGHT / 2, 0));
+    leaf.add(box(width - 0.3, 0.5, 0.012, lambert(0x4a545d), width / 2, 1.55, 0.052));
+    leaf.add(box(width - 0.3, 0.7, 0.012, lambert(0x4a545d), width / 2, 0.6, 0.052));
+    leaf.add(box(0.05, 0.3, 0.05, MAT.silver, width - 0.12, 1.05, 0.07));
     const exitSign = sign('SALIDA', { w: 0.7, h: 0.2, bg: '#0f3d24', fg: '#a8f5c4' });
     exitSign.position.set(0, DOOR_HEIGHT + 0.22, WALL_THICKNESS / 2 + 0.006);
-    door.add(exitSign);
+    // La luz de fuera, que solo se ve con la puerta abierta
+    const outside = new THREE.Mesh(new THREE.PlaneGeometry(width, DOOR_HEIGHT), new THREE.MeshBasicMaterial({ color: 0xf4fbff }));
+    outside.position.set(0, DOOR_HEIGHT / 2, -0.09);
+    outside.visible = false;
+    door.add(leaf, exitSign, outside);
     this.scene.add(door);
-    this.exitDoor = door;
+    this.exitLeaf = leaf;
+    this.exitOutside = outside;
   }
 
   buildFurniture() {
@@ -482,6 +500,20 @@ export class World {
     const data = this.objects.get('cobre').group.userData;
     data.acids.visible = acids;
     data.crystals.visible = crystals;
+  }
+
+  /** Misión 5: la vitrina abierta ya no tiene el frasco de galio. */
+  setVitrinaOpen(open) {
+    this.furniture.get('vitrina').userData.sample.visible = !open;
+  }
+
+  /** Final: la hoja de la puerta gira hacia fuera y entra la luz. */
+  setExitOpen(open) {
+    this.exitLeaf.rotation.y = open ? 1.9 : 0;
+    this.exitOutside.visible = open;
+    const screen = this.objects.get('puerta').group.userData;
+    screen.locked.visible = !open;
+    screen.open.visible = open;
   }
 
   setTarget(id) {

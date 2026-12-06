@@ -375,6 +375,34 @@ table.ref td:first-child { width: 55%; }
   background: #13261c;
 }
 
+/* Misión 5: vitrina y salida */
+.keypad { display: grid; justify-items: center; gap: 0.9rem; margin: 0.6rem 0 0.4rem; }
+.code-display { display: flex; gap: 0.5rem; }
+.code-display span {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3.6rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  background: #0b1216;
+  color: #7ee0a3;
+  font: 700 1.8rem ui-monospace, monospace;
+}
+.code-display.ok span { border-color: #2f6b4a; }
+.keys { display: grid; grid-template-columns: repeat(3, 4.2rem); gap: 0.5rem; }
+.keys button { padding: 0.75rem 0; font: 600 1.2rem ui-monospace, monospace; touch-action: manipulation; }
+.keys button.quiet { font: inherit; font-size: 0.85rem; margin: 0; }
+.exit-steps { margin: 1rem 0 0; padding-left: 1.4rem; }
+.exit-steps li { margin-bottom: 0.7rem; animation: appear 0.6s ease-out; }
+.exit-steps li.waiting { font-style: italic; color: #cfe9f2; }
+.wait-bar { display: block; height: 6px; margin-top: 0.5rem; border-radius: 999px; background: #0f171c; overflow: hidden; }
+.wait-bar i { display: block; height: 100%; background: var(--accent); animation: fill linear forwards; }
+@keyframes fill { from { width: 0; } to { width: 100%; } }
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+#ending .lead { max-width: 32rem; }
+#ending .lead p { margin: 0 0 0.8em; }
+
 /* Experimento con una nota al lado (misión 4) */
 .panel.wide { width: min(76rem, 100%); }
 .with-note { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.3rem; align-items: start; }

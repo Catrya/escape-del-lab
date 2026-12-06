@@ -1,7 +1,7 @@
 // Reglas del juego. Sin Three.js ni DOM: se puede probar con `node --test`.
 import { START } from './lab.js';
 import { NOTES, LINES, STEPS, ACIDS } from './content.js';
-import { FLASKS, SUBSTANCES, countRight } from './analysis.js';
+import { FLASKS, SUBSTANCES, VITRINA_CODE, countRight } from './analysis.js';
 
 export const SAVE_KEY = 'escape-del-lab-v1';
 export const PLAYER_RADIUS = 0.22;
@@ -42,9 +42,11 @@ export function interact(s, id) {
 
   switch (id) {
     case 'puerta':
+      if (s.flags.escapado) return done({ line: LINES.puertaAbierta });
       s.flags.puertaVista = true;
       addNote(s, 'puerta', newNotes);
       addNote(s, 'galio', newNotes);
+      if (s.inventory.includes('galio')) return done({ panel: 'salida' });
       return done({ note: 'puerta' });
 
     case 'inventario':
@@ -103,8 +105,9 @@ export function interact(s, id) {
       addNote(s, 'muestras-ae', newNotes);
       return done({ panel: 'terminal' });
     case 'vitrina':
+      if (s.flags.vitrinaAbierta) return done({ line: LINES.vitrinaVacia });
       s.flags.vitrinaVista = true;
-      return done({ line: s.flags.mision4 ? LINES.vitrinaConCodigo : LINES.vitrina });
+      return done({ panel: 'vitrina' });
 
     default:
       throw new Error(`Objeto desconocido: ${id}`);
@@ -233,6 +236,28 @@ export function checkFlasks(s) {
     addNote(s, 'codigo', newNotes);
   }
   return { right, total: FLASKS.length, done, newNotes };
+}
+
+// ---------------------------------------------------------------------------
+// Misión 5: el último experimento.
+
+/** Marca un código en la vitrina. Fallar no cuesta nada. Devuelve { ok, newNotes }. */
+export function tryCode(s, code) {
+  const newNotes = [];
+  if (s.flags.vitrinaAbierta || String(code) !== VITRINA_CODE) return { ok: false, newNotes };
+  s.flags.vitrinaAbierta = true;
+  s.inventory.push('galio');
+  addNote(s, 'ficha-galio', newNotes);
+  return { ok: true, newNotes };
+}
+
+/** El galio ya hizo su trabajo: el pestillo se quiebra y la salida queda libre. */
+export function breakLock(s) {
+  if (s.flags.escapado) return;
+  if (!s.inventory.includes('galio')) throw new Error('No hay galio');
+  s.inventory = s.inventory.filter((item) => item !== 'galio');
+  s.flags.mision5 = true;
+  s.flags.escapado = true;
 }
 
 /** ¿Sigue este objeto en el mundo? (los recogidos desaparecen) */

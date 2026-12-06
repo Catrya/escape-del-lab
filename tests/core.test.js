@@ -2,14 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INTERACTABLES, FURNITURE, START, buildColliders, roomAt } from '../src/lab.js';
-import { NOTES, STEPS, MIX_SIGNALS, ION_COLORS, TABLE_HTML, IONS_EXPLAINED, ACIDS } from '../src/content.js';
+import {
+  NOTES, STEPS, MIX_SIGNALS, ION_COLORS, TABLE_HTML, IONS_EXPLAINED, ACIDS, VITRINA_TEXT, EXIT_STEPS, MISSION_5_DONE,
+} from '../src/content.js';
 import {
   FLASKS, SUBSTANCES, ANSWER, VITRINA_CODE, OBSERVATIONS, TESTS, REAGENT, observe, testResults, countRight, consistentAssignments,
 } from '../src/analysis.js';
 import {
   freshState, loadSave, interact, finishHeating, isPresent, currentStep,
   PH_START, PH_STEP, isNeutral, phColor, phColorName, addDrop, resetSample, reactCopper,
-  runTests, assignFlask, checkFlasks,
+  runTests, assignFlask, checkFlasks, tryCode, breakLock,
   blocked, moveCircle, pickTarget, REACH, PLAYER_RADIUS,
 } from '../src/core.js';
 
@@ -404,7 +406,7 @@ test('misión 4: el terminal pide primero el sulfato de cobre y la tabla', () =>
 test('misión 4 completa: pruebas, intentos sin castigo y código de la vitrina', () => {
   const s = afterMission3();
   assert.match(currentStep(s).objective, /realiza las pruebas/);
-  assert.match(interact(s, 'vitrina').line, /código de cuatro cifras/);
+  assert.equal(interact(s, 'vitrina').panel, 'vitrina');
   assert.equal(interact(s, 'terminal').panel, 'terminal');
   assert.equal(checkFlasks(s).right, 0, 'sin asignar nada');
   assert.deepEqual(runTests(s), ['pruebas']);
@@ -429,8 +431,8 @@ test('misión 4 completa: pruebas, intentos sin castigo y código de la vitrina'
   assert.equal(s.flags.mision4, true);
   assert.match(NOTES.codigo.html, /2976/);
   assert.match(interact(s, 'terminal').line, /2976/);
-  assert.match(interact(s, 'vitrina').line, /2976/);
-  assert.match(currentStep(s).objective, /2976/);
+  assert.match(currentStep(s).mission, /Misión 5/);
+  assert.match(currentStep(s).hint, /2976/);
   assert.equal(countRight(s.frascos), 5);
   assignFlask(s, 'A', 'KI');
   assert.equal(s.frascos.A, ANSWER.A, 'ya no se puede deshacer');
@@ -440,4 +442,83 @@ test('la pista de la misión 4 da la solución correcta', () => {
   const hint = STEPS.find((x) => /qué hay en cada frasco/.test(x.objective)).hint;
   const words = { Na2CO3: 'carbonato de sodio', KI: 'yoduro de potasio', HCl: 'ácido clorhídrico', Pb: 'nitrato de plomo', NaOH: 'hidróxido de sodio' };
   for (const flask of FLASKS) assert.ok(hint.includes(`${flask} = ${words[ANSWER[flask]]}`), `frasco ${flask}`);
+});
+
+// --- Misión 5 -------------------------------------------------------------------
+
+function afterMission4() {
+  const s = afterMission3();
+  interact(s, 'terminal');
+  runTests(s);
+  for (const flask of FLASKS) assignFlask(s, flask, ANSWER[flask]);
+  checkFlasks(s);
+  return s;
+}
+
+test('misión 5: la vitrina dice dónde conseguir el código y solo se abre con 2976', () => {
+  assert.match(VITRINA_TEXT, /terminal de la sala de análisis/);
+  const s = afterMission4();
+  assert.match(currentStep(s).objective, /almacén/);
+  assert.equal(interact(s, 'vitrina').panel, 'vitrina');
+  for (const wrong of ['0000', '2977', '297', '', '29760']) {
+    assert.equal(tryCode(s, wrong).ok, false, wrong);
+    assert.equal(s.flags.vitrinaAbierta, undefined);
+  }
+  assert.equal(s.inventory.includes('galio'), false);
+  const attempt = tryCode(s, '2976');
+  assert.equal(attempt.ok, true);
+  assert.deepEqual(attempt.newNotes, ['ficha-galio']);
+  assert.ok(s.inventory.includes('galio'));
+  assert.equal(tryCode(s, '2976').ok, false, 'no se repite');
+  assert.equal(s.inventory.filter((x) => x === 'galio').length, 1);
+  assert.match(interact(s, 'vitrina').line, /vacía/);
+  assert.match(currentStep(s).objective, /puerta de salida/);
+});
+
+test('misión 5: la ficha del galio tiene los datos reales', () => {
+  const ficha = NOTES['ficha-galio'].html;
+  assert.match(ficha, /<b>Ga<\/b>/);
+  assert.match(ficha, /Número atómico<\/td><td>31/);
+  assert.match(ficha, /metal plateado/);
+  assert.match(ficha, /29,76 °C/);
+  assert.match(ficha, /quebradizo el aluminio \(Al\)/);
+  assert.match(ficha, /No lo disuelve/);
+});
+
+test('misión 5: sin galio la puerta solo informa; con galio se usa, se espera y se escapa', () => {
+  const before = afterMission4();
+  assert.equal(interact(before, 'puerta').note, 'puerta');
+  assert.throws(() => breakLock(before));
+
+  const s = afterMission4();
+  tryCode(s, '2976');
+  assert.equal(interact(s, 'puerta').panel, 'salida');
+  // La narración: fundir a 29,76 °C, aplicar, esperar y quebrarse (no disolverse)
+  const story = EXIT_STEPS.map((x) => x.text).join(' ');
+  assert.match(story, /29,76 °C/);
+  assert.match(story, /se funde/);
+  assert.equal(EXIT_STEPS.filter((x) => x.wait).length, 1);
+  assert.match(EXIT_STEPS.find((x) => x.wait).text, /Ahora, a esperar un momento/);
+  assert.match(story, /quebradizo/);
+  assert.match(story, /se quiebra/);
+  assert.doesNotMatch(story, /disuelve el aluminio|derrite el aluminio/);
+  assert.match(MISSION_5_DONE, /no disolvió el pestillo/);
+  assert.equal(s.flags.escapado, undefined, 'abrir el panel no cambia nada: se puede cerrar y repetir');
+  breakLock(s);
+  assert.equal(s.flags.escapado, true);
+  assert.equal(s.flags.mision5, true);
+  assert.equal(s.inventory.includes('galio'), false);
+  assert.match(interact(s, 'puerta').line, /abierta/);
+  assert.match(currentStep(s).objective, /Has escapado/);
+  assert.equal(loadSave(JSON.stringify(s)).flags.escapado, true);
+});
+
+test('partida completa de principio a fin, en el orden previsto', () => {
+  const s = afterMission4();
+  tryCode(s, '2976');
+  breakLock(s);
+  for (const flag of ['mision1', 'mision2', 'mision3', 'mision4', 'mision5', 'escapado']) assert.equal(s.flags[flag], true, flag);
+  assert.equal(new Set(s.notes).size, s.notes.length, 'ninguna entrada repetida en el cuaderno');
+  for (const id of ['puerta', 'galio', 'inventario', 'tabla', 'indicador', 'sulfato', 'muestras-ae', 'pruebas', 'codigo', 'ficha-galio']) assert.ok(s.notes.includes(id), id);
+  assert.deepEqual(s.inventory, ['sulfato-cobre']);
 });

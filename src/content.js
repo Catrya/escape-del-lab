@@ -146,6 +146,19 @@ pestillo de aleación de aluminio</div>
       <p class="code-line">Código de la vitrina del galio: <b>${VITRINA_CODE}</b></p>
       <p class="thought">Con ese código puedo abrir la vitrina del almacén.</p>`,
   },
+  'ficha-galio': {
+    tag: 'Sustancias',
+    title: 'Ficha técnica del galio (Ga)',
+    html: `
+      <table class="ref">
+        <tr><td>Símbolo químico</td><td><b>Ga</b></td></tr>
+        <tr><td>Número atómico</td><td>31</td></tr>
+        <tr><td>Aspecto</td><td>metal plateado</td></tr>
+        <tr><td>Punto de fusión</td><td><b>29,76 °C</b>: se derrite con el calor de la mano</td></tr>
+        <tr><td>Precaución</td><td>el galio (Ga) líquido vuelve quebradizo el aluminio (Al). No lo disuelve: se cuela dentro del metal y, al rato, la pieza se rompe con poco esfuerzo.</td></tr>
+      </table>
+      <p class="thought">29,76 °C… 2976. El código de la vitrina era su punto de fusión.</p>`,
+  },
   tabla: {
     tag: 'Tablas de referencia',
     title: 'Tabla de referencia (mensaje oculto)',
@@ -171,8 +184,8 @@ export const LINES = {
   terminal: 'En pantalla: «Identifique las muestras A–E. Reactivo de prueba requerido: sulfato de cobre(II)». No tengo sulfato de cobre; quizá pueda prepararlo en el laboratorio principal.',
   terminalSinTabla: 'Tengo el sulfato de cobre, pero sin una referencia no sabré interpretar lo que salga. Me falta revelar el papel en blanco del escritorio.',
   terminalHecho: `Identificación completa. En pantalla sigue el código de la vitrina: ${VITRINA_CODE}.`,
-  vitrinaConCodigo: `Dentro está el frasco de galio. Tengo el código: ${VITRINA_CODE}. (Misión 5: en construcción.)`,
-  vitrina: 'Dentro hay un frasco con un metal plateado, rotulado «Ga». La vitrina pide un código de cuatro cifras. Un rótulo: «El código se emite en el terminal de la sala de análisis».',
+  vitrinaVacia: 'La vitrina está abierta y vacía. El galio (Ga) ya salió de aquí.',
+  puertaAbierta: 'La puerta está abierta. El pestillo de aluminio (Al) quedó partido en dos.',
 };
 
 // --- Misión 1 ----------------------------------------------------------------
@@ -220,6 +233,32 @@ export const MISSION_3_DONE = `
 
 export const MISSION_4_DONE = `
   <p>¡Las cinco identificadas! Nadie nos dijo qué había en cada frasco: lo dedujimos de lo que pasó al mezclarlos.</p>`;
+
+// --- Misión 5 ----------------------------------------------------------------
+
+export const VITRINA_TEXT = 'Dentro hay un frasco con un metal plateado, rotulado «Ga». La vitrina pide un código de cuatro cifras. Un rótulo dice: «El código se emite en el terminal de la sala de análisis».';
+
+export const VITRINA_OPEN = `
+  <p>La cerradura hace clic y el cristal se desliza. Tomas el frasco de galio (Ga) y la ficha técnica que había debajo.</p>`;
+
+export const EXIT_INTRO = `
+  <p>El pestillo que bloquea la puerta es de aleación de aluminio (Al). Llevas un frasco de galio (Ga).</p>`;
+
+// Lo que ocurre, paso a paso, al usar el galio. "wait" marca el paso en que pasa el tiempo.
+export const EXIT_STEPS = [
+  { text: 'Calientas el frasco en la mano cerrada. Por encima de 29,76 °C el galio (Ga) se funde: ya es un líquido plateado.' },
+  { text: 'Raspas el pestillo para quitarle la capa que protege al aluminio (Al) y dejas caer el galio líquido encima.' },
+  { text: 'Ahora, a esperar un momento…', wait: true },
+  { text: 'El galio (Ga) se ha colado dentro del aluminio (Al) y lo ha vuelto quebradizo. Empujas la puerta y el pestillo se quiebra con un chasquido.' },
+];
+
+export const MISSION_5_DONE = `
+  <p>¡Lo conseguiste! El galio no disolvió el pestillo: lo debilitó por dentro hasta que se rompió solo con un empujón. La salida está libre.</p>`;
+
+export const ENDING = `
+  <p>La puerta se abre. Entra aire fresco.</p>
+  <p>Nadie te dio la llave. Revelaste un mensaje con calor, neutralizaste cinco muestras, fabricaste una sal azul, identificaste cinco frascos sin etiqueta y rompiste una cerradura con un metal que se derrite en la mano.</p>
+  <p>Saliste usando química.</p>`;
 
 // --- Objetivos y pistas ------------------------------------------------------
 // Cada paso: cuándo aplica, qué se muestra como objetivo y la pista completa.
@@ -298,9 +337,21 @@ export const STEPS = [
     hint: 'En el terminal, asigna: A = carbonato de sodio (Na₂CO₃), B = yoduro de potasio (KI), C = ácido clorhídrico (HCl), D = nitrato de plomo, Pb(NO₃)₂, E = hidróxido de sodio (NaOH). Por qué: busca en la tabla de referencia lo que se vio en cada prueba. A dio un sólido azul verdoso con el sulfato de cobre (CuSO₄): es carbonato de cobre (CuCO₃), así que A es el carbonato. B se puso marrón: yoduro de cobre (CuI), B es el yoduro. D dio un sólido blanco: sulfato de plomo (PbSO₄), D es el plomo. E dio un sólido azul pálido: hidróxido de cobre, Cu(OH)₂, E es el hidróxido. C no cambió: es el que queda, el ácido.',
   },
   {
+    when: (s) => !s.flags.vitrinaAbierta,
+    mission: 'Misión 5 · El último experimento',
+    objective: 'El terminal emitió el código de la vitrina (está en tu cuaderno). Ve al almacén y ábrela.',
+    hint: `El almacén está al este del laboratorio principal, por el paso con el rótulo ALMACÉN. La vitrina del galio está en la pared del fondo. Úsala y marca el código ${VITRINA_CODE}.`,
+  },
+  {
+    when: (s) => !s.flags.escapado,
+    mission: 'Misión 5 · El último experimento',
+    objective: 'Tienes el galio (Ga). Llévalo a la puerta de salida y úsalo en el pestillo de aluminio (Al).',
+    hint: 'Vuelve al laboratorio principal y ve a la puerta con el rótulo SALIDA, en la pared sur. Usa la pantalla que está a su derecha y pulsa «Usar el galio en el pestillo». Después solo hay que esperar.',
+  },
+  {
     when: () => true,
-    mission: 'Fin de esta parte',
-    objective: `Tienes el código de la vitrina del galio: ${VITRINA_CODE}. La misión 5 está en construcción.`,
-    hint: 'Por ahora no hay nada más que resolver. El siguiente paso será abrir la vitrina del almacén con el código y usar el galio en la puerta de salida.',
+    mission: 'Fuera',
+    objective: 'Has escapado. Puedes seguir recorriendo el laboratorio si quieres.',
+    hint: 'Ya no queda nada por resolver: la puerta de salida está abierta.',
   },
 ];

@@ -2,13 +2,18 @@
 import {
   NOTES, TABLE_HTML, MISSION_1_DONE, MISSION_2_DONE,
   ACIDS, CRYSTALLIZING, MISSION_3_DONE, MISSION_4_DONE, IONS_EXPLAINED,
+  VITRINA_TEXT, VITRINA_OPEN, EXIT_INTRO, EXIT_STEPS, MISSION_5_DONE,
 } from './content.js';
 import { phColor, phColorName, isNeutral } from './core.js';
 import { FLASKS, SUBSTANCES, VITRINA_CODE, candidatesHtml, resultsHtml, explanationHtml } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
 
-const ITEM_NAMES = { papel: 'un papel en blanco', 'sulfato-cobre': 'cristales de sulfato de cobre' };
+const ITEM_NAMES = {
+  papel: 'un papel en blanco',
+  'sulfato-cobre': 'cristales de sulfato de cobre (CuSO₄)',
+  galio: 'un frasco de galio (Ga)',
+};
 
 export class UI {
   /** onClose se llama cada vez que se cierra la ventana, para devolver el control al jugador. */
@@ -435,5 +440,117 @@ export class UI {
     });
 
     showTests();
+  }
+
+  // --- Misión 5: la vitrina y la salida --------------------------------------------
+
+  /** onCode(código) devuelve { ok }. Fallar no cuesta nada. */
+  openVitrina({ onCode }) {
+    const LENGTH = VITRINA_CODE.length;
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Borrar', '0'];
+    const body = this.showModal('Almacén', 'Vitrina del galio', `
+      <p>${VITRINA_TEXT}</p>
+      <div class="keypad">
+        <div class="code-display" id="vt-display" aria-live="polite"></div>
+        <div class="keys">
+          ${keys.map((key) => `<button data-key="${key}"${key === 'Borrar' ? ' class="quiet"' : ''}>${key}</button>`).join('')}
+        </div>
+      </div>
+      <div id="vt-result" role="status"></div>`);
+
+    const display = body.querySelector('#vt-display');
+    const result = body.querySelector('#vt-result');
+    let typed = '';
+    let open = false;
+
+    const render = () => {
+      display.innerHTML = Array.from({ length: LENGTH }, (_, i) => `<span>${typed[i] ?? '·'}</span>`).join('');
+    };
+
+    const press = (key) => {
+      if (open) return;
+      if (key === 'Borrar') typed = typed.slice(0, -1);
+      else if (typed.length < LENGTH) typed += key;
+      result.innerHTML = '';
+      render();
+      if (typed.length < LENGTH) return;
+      if (!onCode(typed).ok) {
+        result.innerHTML = '<p>Código incorrecto. La vitrina sigue cerrada; puedes probar otra vez.</p>';
+        typed = '';
+        render();
+        return;
+      }
+      open = true;
+      body.querySelector('.keys').remove();
+      display.classList.add('ok');
+      result.innerHTML = `
+        <div class="success">${VITRINA_OPEN}
+          ${NOTES['ficha-galio'].html}
+          <p class="saved">Guardado en el cuaderno: «${NOTES['ficha-galio'].title}».</p>
+          <div class="panel-actions"><button id="vt-done" class="primary">Seguir</button></div>
+        </div>`;
+      body.querySelector('#vt-done').addEventListener('click', () => this.closeModal());
+    };
+
+    for (const button of body.querySelectorAll('[data-key]')) {
+      button.addEventListener('click', () => press(button.dataset.key));
+    }
+    // También se puede teclear en computadora
+    const onKey = (event) => {
+      if (/^[0-9]$/.test(event.key)) press(event.key);
+      else if (event.key === 'Backspace') press('Borrar');
+    };
+    window.addEventListener('keydown', onKey);
+    this.cleanup = () => window.removeEventListener('keydown', onKey);
+    render();
+  }
+
+  /**
+   * Una sola acción: usar el galio. Lo demás se narra y el tiempo pasa solo.
+   * onBreak(): el pestillo se quiebra. onLeave(): el jugador abre la puerta.
+   */
+  openExit({ onBreak, onLeave }) {
+    const STEP_MS = 2600;
+    const WAIT_MS = 5200;
+    const body = this.showModal('Misión 5 · El último experimento', 'Puerta de salida', `
+      ${NOTES.puerta.html.split('<p class="thought">')[0]}
+      ${EXIT_INTRO}
+      <div id="ex-actions" class="panel-actions"><button id="ex-use" class="primary">Usar el galio en el pestillo</button></div>
+      <ol id="ex-steps" class="exit-steps"></ol>
+      <div id="ex-result" role="status"></div>`);
+
+    const list = body.querySelector('#ex-steps');
+    let timer = 0;
+
+    const finish = () => {
+      onBreak();
+      body.querySelector('#ex-result').innerHTML = `
+        <div class="success">${MISSION_5_DONE}
+          <div class="panel-actions"><button id="ex-open" class="primary">Abrir la puerta</button></div>
+        </div>`;
+      body.querySelector('#ex-open').addEventListener('click', () => { this.closeModal(); onLeave(); });
+      body.querySelector('#ex-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+
+    const show = (index) => {
+      if (index >= EXIT_STEPS.length) { finish(); return; }
+      const step = EXIT_STEPS[index];
+      const item = document.createElement('li');
+      item.textContent = step.text;
+      if (step.wait) {
+        item.classList.add('waiting');
+        item.insertAdjacentHTML('beforeend', `<span class="wait-bar"><i style="animation-duration:${WAIT_MS}ms"></i></span>`);
+      }
+      list.append(item);
+      item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      timer = setTimeout(() => show(index + 1), step.wait ? WAIT_MS : STEP_MS);
+    };
+
+    body.querySelector('#ex-use').addEventListener('click', () => {
+      body.querySelector('#ex-actions').remove();
+      show(0);
+    });
+    // Si se cierra a medias no pasa nada: el galio sigue en el frasco y se repite.
+    this.cleanup = () => clearTimeout(timer);
   }
 }

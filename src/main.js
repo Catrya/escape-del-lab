@@ -3,10 +3,10 @@ import { World } from './world.js';
 import { UI } from './ui.js';
 import { Input } from './input.js';
 import { INTERACTABLES, START, buildColliders, roomAt } from './lab.js';
-import { GAME_TITLE, LINES } from './content.js';
+import { GAME_TITLE, LINES, ENDING } from './content.js';
 import {
   SAVE_KEY, freshState, loadSave, interact, finishHeating, isPresent, currentStep,
-  PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks,
+  PH_START, phColor, addDrop, resetSample, reactCopper, runTests, assignFlask, checkFlasks, tryCode, breakLock,
   blocked, moveCircle, pickTarget,
 } from './core.js';
 
@@ -35,7 +35,7 @@ let lastFrame = performance.now();
 
 const ui = new UI({ onClose: () => { input.lockPointer(); updateCaptureHint(); } });
 const input = new Input(canvas, {
-  isActive: () => playing && !ui.isOpen,
+  isActive: () => playing && !ui.isOpen && $('ending').hidden,
   onLockChange: updateCaptureHint,
 });
 
@@ -77,6 +77,8 @@ function refresh() {
   for (const item of INTERACTABLES) world.setPresent(item.id, isPresent(state, item.id));
   world.setSampleColors((state.ph || PH_START).map(phColor));
   world.setAcidCabinetOpen(Boolean(state.flags.mision2));
+  world.setVitrinaOpen(Boolean(state.flags.vitrinaAbierta));
+  world.setExitOpen(Boolean(state.flags.escapado));
   world.setCopperBench({ acids: Boolean(state.flags.acidos), crystals: Boolean(state.flags.mision3) });
 }
 
@@ -121,7 +123,26 @@ function use() {
       onCheck: () => { const check = checkFlasks(state); afterChange(check.newNotes); return check; },
     }));
   }
+  if (result.panel === 'vitrina') {
+    openWindow(() => ui.openVitrina({
+      onCode: (code) => { const attempt = tryCode(state, code); afterChange(attempt.newNotes); return attempt; },
+    }));
+  }
+  if (result.panel === 'salida') {
+    openWindow(() => ui.openExit({
+      onBreak: () => { breakLock(state); afterChange([]); },
+      onLeave: showEnding,
+    }));
+  }
   afterChange(result.newNotes);
+}
+
+function showEnding() {
+  input.release();
+  input.unlockPointer();
+  $('ending-text').innerHTML = ENDING;
+  $('ending').hidden = false;
+  updateCaptureHint();
 }
 
 function openNotebook() {
@@ -136,7 +157,7 @@ function openHint() {
 
 /** En computadora, recuerda que hay que hacer clic para mirar con el ratón. */
 function updateCaptureHint() {
-  $('capture').hidden = !playing || input.touch || ui.isOpen || input.pointerLocked;
+  $('capture').hidden = !playing || input.touch || ui.isOpen || input.pointerLocked || !$('ending').hidden;
   $('touch').hidden = !input.touch;
 }
 
@@ -179,7 +200,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
   if (playing) {
-    if (!ui.isOpen) step(dt);
+    if (!ui.isOpen && $('ending').hidden) step(dt);
     const bob = Math.sin(walkTime) * 0.018;
     world.setCamera(pos, yaw, pitch, bob);
     world.update(now / 1000);
@@ -213,13 +234,16 @@ function setup() {
   $('continue').addEventListener('click', () => begin(readSave()));
   $('start').addEventListener('click', () => begin(null));
 
+  $('ending-explore').addEventListener('click', () => { $('ending').hidden = true; input.lockPointer(); updateCaptureHint(); });
+  $('ending-restart').addEventListener('click', () => { $('ending').hidden = true; begin(null); save(); });
+
   $('btn-notebook').addEventListener('click', openNotebook);
   $('btn-hint').addEventListener('click', openHint);
   $('use-btn').addEventListener('click', use);
   $('capture').addEventListener('click', () => input.lockPointer());
 
   window.addEventListener('keydown', (event) => {
-    if (!playing || event.repeat) return;
+    if (!playing || event.repeat || !$('ending').hidden) return;
     if (ui.isOpen) {
       if (['Escape', 'KeyC', 'KeyP'].includes(event.code)) ui.closeModal();
       return;
@@ -235,7 +259,7 @@ function setup() {
   // Con ?test=1 se exponen los controles para las pruebas automáticas.
   if (new URLSearchParams(location.search).has('test')) {
     window.__game = {
-      world, ui, input, begin, use, step, save,
+      world, ui, input, begin, use, step, save, refresh,
       get state() { return state; },
       get target() { return target; },
       get pos() { return pos; },

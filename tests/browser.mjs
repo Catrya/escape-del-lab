@@ -142,7 +142,12 @@ async function main() {
   assert.equal(await lookAt(13.33, 2), 'vitrina');
   await shot('06-vitrina');
   await key('KeyE');
-  assert.match(await text('subtitle'), /sala de análisis/);
+  assert.match(await text('modal-body'), /terminal de la sala de análisis/);
+  for (const digit of '1234') await evaluate(`document.querySelector('[data-key="${digit}"]').click()`);
+  assert.match(await text('vt-result'), /Código incorrecto/);
+  assert.equal(await evaluate('!!__game.state.flags.vitrinaAbierta'), false);
+  await shot('06b-vitrina-cerrada');
+  await key('Escape');
   await walkTo(11, 2); await walkTo(9.4, 2); await walkTo(9.4, 6); await walkTo(11.5, 6); await walkTo(12.6, 6);
   assert.equal(await text('room'), 'Sala de análisis');
   assert.equal(await lookAt(13.5, 6), 'terminal');
@@ -333,16 +338,73 @@ async function main() {
   await delay(600);
   await shot('37-terminal-codigo');
   await click('#an-done');
-  assert.match(await text('mission'), /Fin de esta parte/);
+  assert.match(await text('mission'), /Misión 5/);
   await key('KeyE');
   assert.match(await text('subtitle'), /2976/);
-  await walkTo(11.5, 6); await walkTo(9.4, 6); await walkTo(2.6, 6.8);
+
+  // --- Misión 5
+  await walkTo(11.5, 6); await walkTo(9.4, 6); await walkTo(9.4, 2); await walkTo(11, 2); await walkTo(12.6, 2);
+  assert.equal(await lookAt(13.33, 2), 'vitrina');
+  await key('KeyE');
+  assert.match(await text('modal-title'), /Vitrina del galio/);
+  // Tecleando en el teclado de la computadora, con un fallo y una corrección
+  const type = (k) => evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', code: 'Digit${k}' }))`);
+  await type('2'); await type('9'); await type('8');
+  await evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', code: 'Backspace' }))`);
+  await type('7');
+  await shot('38-vitrina-codigo');
+  await type('6');
+  assert.equal(await evaluate('__game.state.flags.vitrinaAbierta && __game.state.inventory.includes("galio")'), true);
+  assert.match(await text('vt-result'), /29,76 °C/);
+  await delay(300);
+  await shot('39-vitrina-abierta');
+  await click('#vt-done');
+  assert.equal(await evaluate(`__game.world.furniture.get('vitrina').userData.sample.visible`), false, 'el frasco ya no está en la vitrina');
+  assert.match(await text('objective'), /puerta de salida/);
+  await walkTo(11, 2); await walkTo(9.4, 2); await walkTo(5.6, 1.2);
+  assert.equal(await lookAt(5.95, 0.12), 'puerta');
+  await key('KeyE');
+  assert.match(await text('modal-title'), /Puerta de salida/);
+  await shot('40-salida-inicio');
+  // Cerrar a medias no gasta el galio
+  await click('#ex-use');
+  await delay(1200);
+  await key('Escape');
+  assert.equal(await evaluate('__game.state.inventory.includes("galio") && !__game.state.flags.escapado'), true);
+  await key('KeyE');
+  await click('#ex-use');
+  await delay(6500);
+  assert.match(await text('ex-steps'), /Ahora, a esperar un momento/);
+  assert.equal(await evaluate('!!__game.state.flags.escapado'), false, 'todavía esperando');
+  await shot('41-salida-esperando');
+  await delay(7500);
+  assert.match(await text('ex-steps'), /se quiebra con un chasquido/);
+  assert.match(await text('ex-result'), /Lo conseguiste/);
+  assert.equal(await evaluate('__game.state.flags.escapado'), true);
+  await delay(500);
+  await shot('42-salida-rota');
+  await click('#ex-open');
+  assert.equal(await hidden('ending'), false);
+  assert.match(await text('ending-text'), /Saliste usando química/);
+  await shot('43-final');
+  await click('#ending-explore');
+  assert.equal(await hidden('ending'), true);
+  assert.equal(await evaluate('__game.world.exitOutside.visible && __game.world.exitLeaf.rotation.y > 1'), true);
+  assert.equal(await evaluate(`__game.world.objects.get('puerta').group.userData.open.visible`), true, 'la pantalla de la puerta dice ABIERTO');
+  await evaluate('__game.setPose(5, 2.4, Math.PI)');
+  await shot('44-puerta-abierta');
+  // La salida abierta no deja caer al jugador fuera del plano
+  await evaluate(`(() => { const g = __game; g.input.keys.KeyW = true; for (let n = 0; n < 80; n++) g.step(0.04); g.input.keys.KeyW = false; })()`);
+  assert.ok(await evaluate('__game.pos[1] > 0.2'), 'no se sale del laboratorio');
+  await key('KeyE');
+  assert.match(await text('mission'), /Fuera/);
+  await walkTo(5.6, 2.5); await walkTo(2.6, 5.2); await walkTo(2.6, 6.8);
 
   // --- Cuaderno y pista
   await key('KeyC');
   assert.match(await text('modal-tag'), /Cuaderno/);
-  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 11);
-  assert.match(await text('modal-body'), /Llevas contigo: cristales de sulfato de cobre/);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-note]').length`), 12);
+  assert.match(await text('modal-body'), /Llevas contigo: cristales de sulfato de cobre \(CuSO₄\)/);
   await shot('15-cuaderno');
   await evaluate(`document.querySelector('[data-note="galio"]').click()`);
   assert.match(await text('modal-title'), /Galio y aluminio/);
@@ -357,7 +419,8 @@ async function main() {
   await load();
   assert.equal(await hidden('continue'), false);
   await evaluate(`document.getElementById('continue').click()`);
-  assert.equal(await evaluate('__game.state.flags.mision4 && __game.state.notes.length'), 11);
+  assert.equal(await evaluate('__game.state.flags.escapado && __game.state.notes.length'), 12);
+  assert.equal(await evaluate('__game.world.exitOutside.visible'), true, 'al continuar, la puerta sigue abierta');
   assert.ok(await evaluate('Math.hypot(__game.pos[0] - 2.6, __game.pos[1] - 6.8) < 0.3'), 'conserva la posición');
 
   // --- Móvil: controles táctiles con eventos reales
@@ -425,6 +488,18 @@ async function main() {
   await shot('19c-movil-terminal');
   await evaluate(`document.querySelector('.assign').scrollIntoView()`);
   await shot('19d-movil-asignar');
+  await evaluate(`document.getElementById('modal-close').click()`);
+  // Móvil: teclado de la vitrina con el dedo y pantalla final
+  await evaluate('__game.setPose(12.6, 2, -Math.PI / 2)');
+  await tap('#use-btn');
+  for (const digit of '2976') await tap(`[data-key="${digit}"]`);
+  assert.equal(await evaluate('__game.state.inventory.includes("galio")'), true, 'código marcado con el dedo');
+  await shot('19e-movil-vitrina');
+  await evaluate(`document.getElementById('vt-done').click()`);
+  await evaluate('__game.setPose(5.6, 1.2, Math.atan2(-(5.95 - 5.6), 0.12 - 1.2))');
+  await tap('#use-btn');
+  assert.match(await text('modal-title'), /Puerta de salida/);
+  await shot('19f-movil-salida');
   await evaluate(`document.getElementById('modal-close').click()`);
   await evaluate(`document.getElementById('btn-notebook').click()`);
   await shot('19-movil-cuaderno');
