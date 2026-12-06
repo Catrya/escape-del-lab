@@ -120,6 +120,15 @@ async function main() {
   await evaluate(`document.getElementById('btn-music').click()`);
   assert.equal(await evaluate('__game.music.enabled'), true);
   assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-musica')`), 'on');
+  // Los efectos tienen su propio botón y tecla, aparte de la música
+  await key('KeyN');
+  assert.equal(await evaluate('__game.music.sfxEnabled'), false);
+  assert.equal(await evaluate('__game.music.enabled'), true, 'la música no cambia');
+  assert.equal(await evaluate(`document.getElementById('btn-sfx').getAttribute('aria-pressed')`), 'false');
+  assert.equal(await evaluate(`localStorage.getItem('escape-del-lab-efectos')`), 'off');
+  await shot('02a-sonido-botones');
+  await evaluate(`document.getElementById('btn-sfx').click()`);
+  assert.equal(await evaluate('__game.music.sfxEnabled'), true);
   await delay(1200);
   assert.ok(await evaluate('__game.music.chordIndex >= 1 || __game.music.ctx.state !== "running"'), 'la música programa acordes');
   // Todos los efectos que usa el juego existen y suenan sin errores

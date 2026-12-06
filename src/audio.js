@@ -3,6 +3,7 @@
 // con algo de ritmo, un pulso suave y un colchón de acordes por debajo.
 
 const PREF_KEY = 'escape-del-lab-musica';
+const SFX_PREF_KEY = 'escape-del-lab-efectos';
 const VOLUME = 0.55;
 const BEAT = 0.6; // segundos por pulso (100 por minuto)
 const EIGHTH = BEAT / 2;
@@ -24,7 +25,11 @@ export class Music {
     this.ctx = null;
     this.started = false;
     this.enabled = true;
-    try { this.enabled = localStorage.getItem(PREF_KEY) !== 'off'; } catch { /* sin almacenamiento: activada */ }
+    this.sfxEnabled = true;
+    try {
+      this.enabled = localStorage.getItem(PREF_KEY) !== 'off';
+      this.sfxEnabled = localStorage.getItem(SFX_PREF_KEY) !== 'off';
+    } catch { /* sin almacenamiento: todo activado */ }
     this.chordIndex = 0;
     this.nextChordAt = 0;
   }
@@ -48,7 +53,7 @@ export class Music {
     limiter.threshold.value = -14;
     limiter.ratio.value = 6;
     this.master.connect(tone).connect(limiter).connect(ctx.destination);
-    // Los efectos van por su propia vía: el botón de música no los silencia
+    // Los efectos van por su propia vía: cada uno tiene su botón
     this.sfx = ctx.createGain();
     this.sfx.gain.value = 0.8;
     this.sfx.connect(limiter);
@@ -203,9 +208,17 @@ export class Music {
 
   /** Suena un efecto por su nombre. Si el sonido aún no arrancó, no hace nada. */
   play(name) {
-    if (!this.ctx || this.ctx.state !== 'running') return;
+    if (!this.sfxEnabled || !this.ctx || this.ctx.state !== 'running') return;
     const effect = EFFECTS[name];
     if (effect) effect(this, this.ctx.currentTime + 0.01);
+  }
+
+  /** Activa o silencia los efectos y recuerda la elección. */
+  toggleSfx() {
+    this.sfxEnabled = !this.sfxEnabled;
+    try { localStorage.setItem(SFX_PREF_KEY, this.sfxEnabled ? 'on' : 'off'); } catch { /* no se recuerda */ }
+    if (!this.sfxEnabled) this.silence();
+    return this.sfxEnabled;
   }
 
   /** Corta los sonidos largos (la placa calentando, la efervescencia). */

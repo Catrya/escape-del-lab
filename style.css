@@ -145,8 +145,12 @@ body:not(.touch) .touch-only { display: none !important; }
   gap: 0.5rem;
 }
 .hud-buttons button { background: rgba(14, 20, 24, 0.82); font-size: 0.92rem; }
-#btn-music .note { display: inline-block; min-width: 0.9em; font-size: 1.1em; line-height: 1; }
-#btn-music[aria-pressed='false'] .note { opacity: 0.35; text-decoration: line-through; }
+.sound-toggle .note { display: inline-block; min-width: 0.9em; font-size: 1.1em; line-height: 1; vertical-align: -0.2em; }
+#btn-music .note { vertical-align: baseline; }
+.sound-toggle[aria-pressed='false'] { color: var(--muted); }
+#btn-music[aria-pressed='false'] .note { text-decoration: line-through; }
+#btn-sfx .cross, #btn-sfx[aria-pressed='false'] .waves { display: none; }
+#btn-sfx[aria-pressed='false'] .cross { display: inline; }
 .badge {
   display: inline-block;
   min-width: 1.5em;

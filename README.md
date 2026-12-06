@@ -13,7 +13,7 @@ objetos que se usen, así que se puede cambiar sin tocar el plano de `src/lab.js
 
 La música de fondo y los efectos de sonido se generan con Web Audio en
 `src/audio.js` (sin archivos de sonido). La música se silencia con la tecla M o
-con el botón ♪; los efectos siguen sonando.
+con el botón ♪, y los efectos con la tecla N o el botón del altavoz.
 
 ## Jugar
 

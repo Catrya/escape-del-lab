@@ -163,6 +163,11 @@ function toggleMusic() {
   $('btn-music').setAttribute('aria-pressed', String(music.toggle()));
 }
 
+function toggleSfx() {
+  $('btn-sfx').setAttribute('aria-pressed', String(music.toggleSfx()));
+  music.play('ok'); // si se acaban de activar, se oye que funcionan
+}
+
 function openNotebook() {
   if (!playing) return;
   openWindow(() => ui.openNotebook(state));
@@ -262,12 +267,15 @@ function setup() {
   $('btn-hint').addEventListener('click', openHint);
   $('btn-music').addEventListener('click', toggleMusic);
   $('btn-music').setAttribute('aria-pressed', String(music.enabled));
+  $('btn-sfx').addEventListener('click', toggleSfx);
+  $('btn-sfx').setAttribute('aria-pressed', String(music.sfxEnabled));
   $('use-btn').addEventListener('click', use);
   $('capture').addEventListener('click', () => input.lockPointer());
 
   window.addEventListener('keydown', (event) => {
     if (!playing || event.repeat) return;
     if (event.code === 'KeyM') { toggleMusic(); return; }
+    if (event.code === 'KeyN') { toggleSfx(); return; }
     if (!$('ending').hidden) return;
     if (ui.isOpen) {
       if (['Escape', 'KeyC', 'KeyP'].includes(event.code)) ui.closeModal();
