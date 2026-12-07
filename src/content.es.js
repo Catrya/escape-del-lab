@@ -149,9 +149,9 @@ cerradura de aleación de aluminio</div>
     tag: 'Resultados',
     title: 'Frascos identificados y código de la vitrina',
     html: `
-      ${explanationHtml()}
       <p class="code-line">Código de la vitrina de reactivos especiales: <b>${VITRINA_CODE}</b></p>
-      <p class="thought">Con ese código puedo abrir la vitrina del almacén.</p>`,
+      <p class="thought">Con ese código puedo abrir la vitrina del almacén.</p>
+      <details class="more"><summary>Explicación del experimento</summary>${explanationHtml()}</details>`,
   },
   'ficha-galio': {
     tag: 'Sustancias',

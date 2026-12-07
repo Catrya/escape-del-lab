@@ -400,6 +400,10 @@ async function main() {
   await choose('A', 'Na2CO3'); await choose('E', 'NaOH');
   await click('#an-check');
   assert.match(await text('an-result'), /2976/);
+  assert.equal(await evaluate(`document.querySelector('#an-result .success').firstElementChild.className`), 'code-line', 'el código va lo primero');
+  assert.equal(await evaluate(`document.querySelector('#an-explain').open`), false, 'la explicación empieza plegada');
+  assert.equal(await evaluate(`document.querySelector('#an-explain > :not(summary)').checkVisibility()`), false);
+  assert.match(await evaluate(`document.querySelector('#an-explain summary').textContent`), /Explicación del experimento/);
   assert.equal(await evaluate('__game.state.flags.mision4'), true);
   await delay(600);
   await shot('37-terminal-codigo');

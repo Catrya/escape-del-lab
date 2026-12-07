@@ -142,9 +142,9 @@ aluminum alloy lock</div>
     tag: 'Results',
     title: 'Identified flasks and case code',
     html: `
-      ${explanationHtml()}
       <p class="code-line">Code for the special reagents case: <b>${VITRINA_CODE}</b></p>
-      <p class="thought">With that code I can open the case in the storeroom.</p>`,
+      <p class="thought">With that code I can open the case in the storeroom.</p>
+      <details class="more"><summary>Explanation of the experiment</summary>${explanationHtml()}</details>`,
   },
   'ficha-galio': {
     tag: 'Substances',

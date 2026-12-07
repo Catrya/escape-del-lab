@@ -505,10 +505,11 @@ export class UI {
       body.querySelector('#an-check').remove();
       for (const select of body.querySelectorAll('select[data-flask]')) select.disabled = true;
       result.innerHTML = `
-        <div class="success">${MISSION_4_DONE}
-          ${explanationHtml()}
+        <div class="success">
           <p class="code-line">${t('El terminal emite el código de la vitrina de reactivos especiales', 'The terminal issues the code for the special reagents case')}: <b>${VITRINA_CODE}</b></p>
-          <p>${t('Ya está apuntado en el cuaderno.', 'It is already written down in the notebook.')}</p>
+          ${MISSION_4_DONE}
+          <p>${t('El código ya está apuntado en el cuaderno.', 'The code is already written down in the notebook.')}</p>
+          <details class="more" id="an-explain"><summary>${t('Explicación del experimento', 'Explanation of the experiment')}</summary>${explanationHtml()}</details>
           <div class="panel-actions"><button id="an-done" class="primary">${NEXT}</button></div>
         </div>`;
       body.querySelector('#an-done').addEventListener('click', () => this.closeModal());
