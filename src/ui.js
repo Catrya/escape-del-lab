@@ -173,7 +173,7 @@ export class UI {
   /**
    * getSound(): { music, sfx }. onMusic() y onSfx() los alternan. onLanguage(código) cambia el idioma.
    */
-  openSettings({ getSound, onMusic, onSfx, onLanguage }) {
+  openSettings({ getSound, onMusic, onSfx, onLanguage, onHome }) {
     const body = this.showModal(t('Juego', 'Game'), t('Ajustes', 'Settings'), `
       <div class="settings">
         <div class="setting"><span>${t('Música de fondo', 'Background music')}</span><button id="set-music" class="switch" role="switch" aria-label="${t('Música de fondo', 'Background music')}"><i></i></button></div>
@@ -184,6 +184,8 @@ export class UI {
           </div>
         </div>
         <p class="micro">${t('Al cambiar el idioma el juego se recarga. Tu partida se conserva.', 'Changing the language reloads the game. Your progress is kept.')}</p>
+        ${onHome ? `<div class="panel-actions"><button id="set-home">${t('Volver al inicio', 'Back to the start screen')}</button></div>
+        <p class="micro">${t('La partida queda guardada: en el inicio pulsa «Continuar» para seguir.', 'Your game stays saved: press “Continue” on the start screen to carry on.')}</p>` : ''}
       </div>`);
     this.renderSound = () => {
       const sound = getSound();
@@ -192,6 +194,7 @@ export class UI {
     };
     body.querySelector('#set-music').addEventListener('click', onMusic);
     body.querySelector('#set-sfx').addEventListener('click', onSfx);
+    body.querySelector('#set-home')?.addEventListener('click', onHome);
     for (const button of body.querySelectorAll('[data-lang]')) {
       button.addEventListener('click', () => { if (button.dataset.lang !== LANG) onLanguage(button.dataset.lang); });
     }

@@ -199,6 +199,8 @@ function openSettings() {
       if (playing) { save(); try { sessionStorage.setItem(RESUME_KEY, '1'); } catch { /* se vuelve al inicio */ } }
       setLang(lang);
     },
+    // Volver a la pantalla de inicio: se guarda y se recarga; allí «Continuar» retoma la partida
+    onHome: playing ? () => { save(); location.reload(); } : null,
   }));
 }
 

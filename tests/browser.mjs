@@ -80,7 +80,7 @@ async function main() {
     await send('Page.navigate', { url: URL });
     for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
     assert.equal(await evaluate('!!window.__game'), true, 'el juego carga');
-    assert.match(await text('real-note'), /La química de este juego es real[\s\S]*No lo repitas en casa|The chemistry in this game is real[\s\S]*Do not try it at home/);
+    assert.match(await text('real-note'), /La química de este juego es real[\s\S]*puede hacerse en un laboratorio[\s\S]*No lo repitas en casa|The chemistry in this game is real[\s\S]*can be done in a laboratory[\s\S]*Do not try it at home/);
   };
   const text = (id) => evaluate(`document.getElementById('${id}').textContent`);
   const hidden = (id) => evaluate(`document.getElementById('${id}').hidden`);
@@ -781,6 +781,22 @@ async function main() {
   await evaluate(`localStorage.setItem('escape-del-lab-idioma', 'en')`);
   await load();
   assert.equal(await text('game-title'), 'Escape the Lab');
+
+  // Volver al inicio desde Ajustes: solo durante la partida, y la partida queda guardada
+  await evaluate(`localStorage.setItem('escape-del-lab-idioma', 'es')`);
+  await load();
+  await evaluate(`document.getElementById('title-settings').click()`);
+  assert.equal(await evaluate(`!document.getElementById('set-home')`), true, 'en el inicio no hace falta');
+  await key('Escape');
+  await evaluate(`document.getElementById('start').click()`);
+  await delay(400);
+  await evaluate(`document.getElementById('btn-settings').click()`);
+  await shot('60-ajustes-volver');
+  await evaluate('delete window.__game');
+  await evaluate(`document.getElementById('set-home').click()`);
+  for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
+  assert.equal(await hidden('title'), false, 'vuelve a la pantalla de inicio');
+  assert.equal(await hidden('continue'), false, 'y se puede continuar');
 
   assert.deepEqual(errors, [], 'sin errores en la consola');
   console.log('Prueba de navegador: todo correcto. Capturas en tests/artifacts/');
