@@ -188,6 +188,13 @@ function toggleSfx() {
   ui.refreshSettings();
 }
 
+/** Pausa: guarda y vuelve a la pantalla de inicio; allí «Continuar» retoma la partida. */
+function goHome() {
+  if (!playing) return;
+  save();
+  location.reload();
+}
+
 /** Ajustes: sonido e idioma. Se abre con la tuerca, también desde la pantalla de inicio. */
 function openSettings() {
   openWindow(() => ui.openSettings({
@@ -199,8 +206,6 @@ function openSettings() {
       if (playing) { save(); try { sessionStorage.setItem(RESUME_KEY, '1'); } catch { /* se vuelve al inicio */ } }
       setLang(lang);
     },
-    // Volver a la pantalla de inicio: se guarda y se recarga; allí «Continuar» retoma la partida
-    onHome: playing ? () => { save(); location.reload(); } : null,
   }));
 }
 
@@ -323,6 +328,7 @@ async function setup() {
   $('btn-notebook').addEventListener('click', openNotebook);
   $('btn-hint').addEventListener('click', openHint);
   $('btn-settings').addEventListener('click', openSettings);
+  $('btn-pause').addEventListener('click', goHome);
   $('title-settings').addEventListener('click', openSettings);
   $('use-btn').addEventListener('click', use);
   $('capture').addEventListener('click', () => input.lockPointer());

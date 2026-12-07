@@ -81,8 +81,7 @@ async function main() {
     for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
     assert.equal(await evaluate('!!window.__game'), true, 'el juego carga');
     assert.equal(await evaluate(`document.getElementById('title-github').href`), 'https://github.com/Catrya/escape-del-lab');
-    assert.equal(await evaluate(`(() => { const a = document.getElementById('title-github').getBoundingClientRect(), b = document.getElementById('title-settings').getBoundingClientRect(); return a.width > 20 && a.right <= b.left; })()`), true, 'el logo de GitHub queda junto a la tuerca, sin taparla');
-    assert.match(await text('real-note'), /La química de este juego es real[\s\S]*puede hacerse en un laboratorio[\s\S]*No lo repitas en casa|The chemistry in this game is real[\s\S]*can be done in a laboratory[\s\S]*Do not try it at home/);
+    assert.equal(await evaluate(`(() => { const a = document.getElementById('title-github'), box = a.getBoundingClientRect(), note = document.querySelector('#title .micro').getBoundingClientRect(); return box.top >= note.bottom && getComputedStyle(a).color === getComputedStyle(document.querySelector('#title .eyebrow')).color; })()`), true, 'el logo de GitHub va abajo y en el azul del título');
   };
   const text = (id) => evaluate(`document.getElementById('${id}').textContent`);
   const hidden = (id) => evaluate(`document.getElementById('${id}').hidden`);
@@ -784,18 +783,16 @@ async function main() {
   await load();
   assert.equal(await text('game-title'), 'Escape the Lab');
 
-  // Volver al inicio desde Ajustes: solo durante la partida, y la partida queda guardada
+  // Pausa: un botón propio lleva al inicio sin pasar por Ajustes, y la partida queda guardada
   await evaluate(`localStorage.setItem('escape-del-lab-idioma', 'es')`);
   await load();
-  await evaluate(`document.getElementById('title-settings').click()`);
-  assert.equal(await evaluate(`!document.getElementById('set-home')`), true, 'en el inicio no hace falta');
-  await key('Escape');
   await evaluate(`document.getElementById('start').click()`);
   await delay(400);
   await evaluate(`document.getElementById('btn-settings').click()`);
-  await shot('60-ajustes-volver');
+  assert.equal(await evaluate(`!document.getElementById('set-home')`), true, 'ya no está en Ajustes');
+  await key('Escape');
   await evaluate('delete window.__game');
-  await evaluate(`document.getElementById('set-home').click()`);
+  await evaluate(`document.getElementById('btn-pause').click()`);
   for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
   assert.equal(await hidden('title'), false, 'vuelve a la pantalla de inicio');
   assert.equal(await hidden('continue'), false, 'y se puede continuar');

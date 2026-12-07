@@ -148,16 +148,9 @@ body:not(.touch) .touch-only { display: none !important; }
 /* Botón de la tuerca (ajustes) */
 .gear-button { display: inline-flex; align-items: center; justify-content: center; padding: 0.45em 0.6em; }
 .gear-button .gear { display: block; }
-#title-github {
-  position: absolute;
-  top: calc(0.9rem + var(--safe-top, 0px));
-  right: calc(4rem + var(--safe-right, 0px));
-  border: 1px solid var(--panel-edge);
-  border-radius: 10px;
-  color: inherit;
-  background: rgba(14, 20, 24, 0.82);
-}
-#title-github:hover, #title-github:focus-visible { border-color: var(--accent); color: var(--accent); }
+#title-github { display: inline-flex; margin-top: 1rem; padding: 0.4rem; border-radius: 50%; color: var(--accent); opacity: 0.9; }
+#title-github svg { width: 28px; height: 28px; }
+#title-github:hover, #title-github:focus-visible { opacity: 1; background: rgba(127, 224, 255, 0.12); }
 #title-settings {
   position: absolute;
   top: calc(0.9rem + var(--safe-top, 0px));
