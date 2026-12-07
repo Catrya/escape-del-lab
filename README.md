@@ -104,3 +104,15 @@ partida sigue donde estaba.
   cambiarlo en los dos.
 - `src/signs.js`: traducción de los rótulos y carteles pintados en el 3D.
 - El resto (ventanas, tabla periódica, etiquetas) usa `t()` en su sitio.
+
+## Licencia
+
+Copyright © 2026 Catrya.
+
+Este juego es software libre: puedes redistribuirlo y modificarlo bajo los términos de
+la [GNU Affero General Public License, versión 3](LICENSE) (AGPL-3.0). Si lo usas o lo
+adaptas, también ofrecido por red, tu versión tiene que publicarse con su código bajo
+esta misma licencia. Se distribuye sin ninguna garantía.
+
+Lo que hay en `vendor/` conserva su propia licencia: Three.js (MIT) y la letra Comic
+Relief (SIL Open Font License).
