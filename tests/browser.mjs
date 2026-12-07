@@ -80,6 +80,8 @@ async function main() {
     await send('Page.navigate', { url: URL });
     for (let i = 0; i < 60 && !(await evaluate('!!window.__game').catch(() => false)); i++) await delay(250);
     assert.equal(await evaluate('!!window.__game'), true, 'el juego carga');
+    assert.equal(await evaluate(`document.getElementById('title-github').href`), 'https://github.com/Catrya/escape-del-lab');
+    assert.equal(await evaluate(`(() => { const a = document.getElementById('title-github').getBoundingClientRect(), b = document.getElementById('title-settings').getBoundingClientRect(); return a.width > 20 && a.right <= b.left; })()`), true, 'el logo de GitHub queda junto a la tuerca, sin taparla');
     assert.match(await text('real-note'), /La química de este juego es real[\s\S]*puede hacerse en un laboratorio[\s\S]*No lo repitas en casa|The chemistry in this game is real[\s\S]*can be done in a laboratory[\s\S]*Do not try it at home/);
   };
   const text = (id) => evaluate(`document.getElementById('${id}').textContent`);
