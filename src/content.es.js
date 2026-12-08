@@ -106,11 +106,12 @@ cerradura de aleación de aluminio</div>
     tag: 'Documentos',
     title: 'Nota sobre las cinco muestras',
     html: `
-      <p class="hand">Las cinco muestras llevan un tinte que cambia de color: <b>rojo, naranja o amarillo</b> es ácido; <b>verde</b> es neutro; <b>azul o violeta</b> es básico.</p>
-      <p class="hand">Deja las cinco en verde: a la que sea ácida añádele base, y a la básica, ácido. El armario de los ácidos no se abre hasta entonces.</p>
+      <p class="hand">Las cinco muestras llevan un tinte que delata cómo son: <b>rojo, naranja o amarillo</b>, ácida; <b>verde</b>, neutra; <b>azul o violeta</b>, básica.</p>
+      <p class="hand">Hay que <b>neutralizarlas</b>: una muestra ácida se neutraliza añadiéndole base, y una básica, añadiéndole ácido. Al lograrlo, el tinte queda verde. Hasta entonces no se abre el armario de los ácidos.</p>
       ${more(`
+        <p class="hand">Neutralizar es dejar la muestra en el punto medio, ni ácida ni básica. Se puede porque un ácido y una base se contrarrestan.</p>
         <p class="hand">El tinte se llama <b>indicador universal</b>. Lo ácido o lo básico que es un líquido se mide con el <b>pH</b>, una escala que va de 0 a 14: por debajo de 7 es ácido, 7 es neutro (como el agua) y por encima es básico.</p>
-        <p class="hand">Un ácido y una base se contrarrestan. Los dos frascos están muy diluidos, así que cada gota cambia el color solo un poco.</p>`)}`,
+        <p class="hand">Lo ácido se debe a unos <b>iones</b> (partes sueltas que quedan libres en el líquido), los H⁺, y lo básico a otros, los OH⁻. Cuando se encuentran, se juntan y forman agua: por eso uno anula al otro. Los dos frascos están muy diluidos, así que cada gota cambia el pH solo un poco.</p>`)}`,
   },
   'nota-sal': {
     tag: 'Documentos',
@@ -181,7 +182,7 @@ export const LINES = {
   papelRecogido: 'Un papel en blanco. Qué raro: algunas zonas están rígidas, como si se hubiera mojado y secado.',
   placaSinPapel: 'Una placa calefactora. Funciona, pero no tengo nada que calentar.',
   placaHecha: 'La placa ya está fría. El mensaje que reveló está en el cuaderno.',
-  muestrasHechas: 'Las cinco muestras están en verde. No hace falta tocarlas más.',
+  muestrasHechas: 'Las cinco muestras están neutralizadas, en verde. No hace falta tocarlas más.',
   armarioAcidos: 'Armario de ácidos, cerrado. Un letrero en la puerta: «Se desbloquea al neutralizar las cinco muestras del mesón central».',
   armarioAbierto: 'El armario se abre. Saco los cuatro frascos: ácido clorhídrico, sulfúrico, nítrico y fosfórico, y los dejo en el mesón norte, junto al sólido azul.',
   armarioVacio: 'El armario de ácidos está abierto y vacío: los cuatro frascos ya están en el mesón norte.',
@@ -349,10 +350,10 @@ export const STEPS = [
   {
     when: (s) => !s.flags.mision2,
     mission: 'Misión 2 · Cinco soluciones',
-    objective: 'Deja las cinco muestras en verde (pH cercano a 7) añadiendo gotas de ácido o de base.',
+    objective: 'Neutraliza las cinco muestras (pH cercano a 7) añadiendo gotas de ácido o de base.',
     hints: [
       'La nota del mesón central lo explica: el color dice si una muestra es ácida o básica, y el verde es el punto medio. Fíjate en el color de cada frasco.',
-      'Un ácido y una base se contrarrestan. A una muestra ácida hay que añadirle base, y a una básica, ácido, gota a gota, hasta que quede verde.',
+      'Neutralizar es dejar la muestra en el punto medio. Un ácido y una base se contrarrestan: a una muestra ácida hay que añadirle base, y a una básica, ácido, gota a gota, hasta que quede verde.',
       'Usa las cinco muestras del mesón central y elige un frasco. Si está rojo, naranja o amarillo es ácido: añade gotas de base hasta que se ponga verde. Si está azul o violeta es básico: añade gotas de ácido. El que ya está verde no se toca. Si te pasas, añade unas gotas del contrario o pulsa «Reiniciar esta muestra».',
     ],
   },

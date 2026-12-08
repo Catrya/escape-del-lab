@@ -624,7 +624,7 @@ test('pistas: cada paso ayuda por partes, la primera orienta sin dar la solució
   assert.doesNotMatch(first(/qué hay en cada frasco/), /A = |B = /);
   assert.doesNotMatch(first(/Ve al almacén y ábrela/), /2976/);
   assert.doesNotMatch(first(/Coge el frasco de galio/), /«Ga»/);
-  assert.doesNotMatch(first(/Deja las cinco muestras/), /añade gotas de base/);
+  assert.doesNotMatch(first(/Neutraliza las cinco muestras/), /añade gotas de base/);
 });
 
 test('pistas: se piden de una en una, sin límite, y cada paso empieza de nuevo', () => {
@@ -692,9 +692,9 @@ test('las notas largas muestran lo imprescindible y dejan el resto en «Leer má
   const hidden = (html) => (html.match(/<details[\s\S]*?<\/details>/g) || []).join(' ');
 
   const ph = NOTES.indicador.html;
-  assert.match(visible(ph), /rojo, naranja o amarillo es ácido; verde es neutro; azul o violeta es básico/);
-  assert.match(visible(ph), /Deja las cinco en verde/);
-  assert.match(hidden(ph), /Leer más[\s\S]*indicador universal[\s\S]*pH[\s\S]*0 a 14/);
+  assert.match(visible(ph), /rojo, naranja o amarillo , ácida; verde , neutra; azul o violeta , básica/);
+  assert.match(visible(ph), /Hay que neutralizarlas[\s\S]*una muestra ácida se neutraliza añadiéndole base, y una básica, añadiéndole ácido/);
+  assert.match(hidden(ph), /Leer más[\s\S]*indicador universal[\s\S]*pH[\s\S]*0 a 14[\s\S]*iones[\s\S]*H⁺[\s\S]*OH⁻/);
 
   const sal = NOTES['nota-sal'].html;
   assert.match(visible(sal), /sulfato de cobre\(II\), CuSO₄/);

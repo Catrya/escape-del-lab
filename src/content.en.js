@@ -99,11 +99,12 @@ aluminum alloy lock</div>
     tag: 'Documents',
     title: 'Note about the five samples',
     html: `
-      <p class="hand">The five samples contain a dye that changes color: <b>red, orange or yellow</b> is acidic; <b>green</b> is neutral; <b>blue or violet</b> is basic.</p>
-      <p class="hand">Get all five to green: add base to the acidic ones, and acid to the basic ones. The acid cabinet will not open until then.</p>
+      <p class="hand">The five samples contain a dye that gives away what they are like: <b>red, orange or yellow</b>, acidic; <b>green</b>, neutral; <b>blue or violet</b>, basic.</p>
+      <p class="hand">They have to be <b>neutralized</b>: an acidic sample is neutralized by adding base, and a basic one by adding acid. When you get there, the dye turns green. The acid cabinet will not open until then.</p>
       ${more(`
+        <p class="hand">Neutralizing means bringing the sample to the midpoint, neither acidic nor basic. It works because an acid and a base cancel each other out.</p>
         <p class="hand">The dye is called <b>universal indicator</b>. How acidic or basic a liquid is gets measured with <b>pH</b>, a scale from 0 to 14: below 7 is acidic, 7 is neutral (like water) and above 7 is basic.</p>
-        <p class="hand">An acid and a base cancel each other out. Both bottles are very dilute, so each drop changes the color only a little.</p>`)}`,
+        <p class="hand">Acidity comes from one kind of <b>ion</b> (loose pieces that float free in the liquid), H⁺, and basicity from another, OH⁻. When they meet, they join and form water: that is why one cancels the other. Both bottles are very dilute, so each drop changes the pH only a little.</p>`)}`,
   },
   'nota-sal': {
     tag: 'Documents',
@@ -174,7 +175,7 @@ export const LINES = {
   papelRecogido: 'A blank sheet of paper. Odd: some areas are stiff, as if it had been wet and then dried.',
   placaSinPapel: 'A hot plate. It works, but I have nothing to heat.',
   placaHecha: 'The hot plate is cold now. The message it revealed is in the notebook.',
-  muestrasHechas: 'All five samples are green. No need to touch them again.',
+  muestrasHechas: 'All five samples are neutralized, green. No need to touch them again.',
   armarioAcidos: 'Acid cabinet, locked. A sign on the door: “Unlocks when the five samples on the central bench are neutralized”.',
   armarioAbierto: 'The cabinet opens. I take out the four bottles: hydrochloric, sulfuric, nitric and phosphoric acid, and leave them on the north bench, next to the blue solid.',
   armarioVacio: 'The acid cabinet is open and empty: the four bottles are already on the north bench.',
@@ -333,10 +334,10 @@ export const STEPS = [
   {
     when: (s) => !s.flags.mision2,
     mission: 'Mission 2 · Five solutions',
-    objective: 'Get all five samples to green (pH close to 7) by adding drops of acid or base.',
+    objective: 'Neutralize all five samples (pH close to 7) by adding drops of acid or base.',
     hints: [
       'The note on the central bench explains it: the color tells you whether a sample is acidic or basic, and green is the midpoint. Look at the color of each flask.',
-      'An acid and a base cancel each other out. An acidic sample needs base, and a basic one needs acid, drop by drop, until it turns green.',
+      'Neutralizing means bringing the sample to the midpoint. An acid and a base cancel each other out: an acidic sample needs base, and a basic one needs acid, drop by drop, until it turns green.',
       'Use the five samples on the central bench and choose a flask. If it is red, orange or yellow it is acidic: add drops of base until it turns green. If it is blue or violet it is basic: add drops of acid. Leave the one that is already green alone. If you overshoot, add a few drops of the opposite or press “Reset this sample”.',
     ],
   },

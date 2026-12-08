@@ -274,7 +274,7 @@ export class UI {
    */
   openSamples({ getPh, onDrop, onReset }) {
     const body = this.showModal(t('Misión 2 · Cinco soluciones', 'Mission 2 · Five solutions'), t('Cinco muestras', 'Five samples'), `
-      <p>${t('Elige un frasco y añade gotas hasta que quede <b>verde</b>.', 'Choose a flask and add drops until it turns <b>green</b>.')}</p>
+      <p>${t('<b>Neutraliza cada muestra:</b> elige un frasco y añade gotas de ácido o de base hasta que el tinte quede <b>verde</b>.', '<b>Neutralize each sample:</b> choose a flask and add drops of acid or base until the dye turns <b>green</b>.')}</p>
       <div class="ph-scale">
         <div class="ph-gradient"></div>
         <div class="ph-labels"><span>${t('ácido', 'acidic')}<br><small>${t('rojo · naranja · amarillo', 'red · orange · yellow')}</small></span><span>${t('neutro', 'neutral')}<br><small>${t('verde', 'green')}</small></span><span>${t('básico', 'basic')}<br><small>${t('azul · violeta', 'blue · violet')}</small></span></div>
@@ -310,20 +310,33 @@ export class UI {
       }
       body.querySelector('#ph-count')?.remove();
       const green = values.filter(isNeutral).length;
-      row.insertAdjacentHTML('afterend', `<p id="ph-count" class="saved">${green} ${t('de 5 en verde', 'of 5 green')}</p>`);
+      row.insertAdjacentHTML('afterend', `<p id="ph-count" class="saved">${green} ${t('de 5 neutras', 'of 5 neutral')}</p>`);
     };
 
     const describe = (ph) => {
       const name = phColorName(ph);
       if (isNeutral(ph)) return t(`Muestra ${selected + 1}: verde. Está neutra; no hace falta tocarla.`, `Sample ${selected + 1}: green. It is neutral; no need to touch it.`);
+      // Dice cómo es la muestra, no qué echarle: esa decisión es del jugador
       const acidic = ph < 7;
-      return t(`Muestra ${selected + 1}: ${name}. Es ${acidic ? 'ácida: le falta base' : 'básica: le falta ácido'}.`,
-        `Sample ${selected + 1}: ${name}. It is ${acidic ? 'acidic: it needs base' : 'basic: it needs acid'}.`);
+      return t(`Muestra ${selected + 1}: ${name}. Es ${acidic ? 'ácida' : 'básica'}. ¿Qué le añades para neutralizarla?`,
+        `Sample ${selected + 1}: ${name}. It is ${acidic ? 'acidic' : 'basic'}. What do you add to neutralize it?`);
+    };
+
+    /** Qué le hizo la gota a la muestra: el jugador aprende de la consecuencia. */
+    const effect = (phBefore, ph) => {
+      if (isNeutral(ph)) return isNeutral(phBefore) ? t('Sigue neutra.', 'It is still neutral.') : t('¡Neutralizada!', 'Neutralized!');
+      const kindNow = ph < 7 ? t('ácida', 'acidic') : t('básica', 'basic');
+      if (isNeutral(phBefore)) return t(`Estaba neutra y te pasaste: ahora es ${kindNow}.`, `It was neutral and you overshot: now it is ${kindNow}.`);
+      if (ph === phBefore) return t(`No puede ser más ${kindNow}.`, `It cannot get any more ${kindNow}.`);
+      return Math.abs(ph - 7) < Math.abs(phBefore - 7)
+        ? t('Se acerca al neutro.', 'It is getting closer to neutral.')
+        : t(`Ahora es más ${kindNow}: se aleja del neutro.`, `Now it is more ${kindNow}: it is moving away from neutral.`);
     };
 
     const drop = (kind) => {
-      const before = phColorName(getPh()[selected]);
-      const wasNeutral = isNeutral(getPh()[selected]);
+      const phBefore = getPh()[selected];
+      const before = phColorName(phBefore);
+      const wasNeutral = isNeutral(phBefore);
       const finished = onDrop(selected, kind);
       const ph = getPh()[selected];
       this.play('drop');
@@ -334,7 +347,7 @@ export class UI {
       const change = after === before
         ? t(`Sigue ${after}, pero el tono cambia un poco.`, `Still ${after}, but the shade changes a little.`)
         : t(`Pasa de ${before} a ${after}.`, `It goes from ${before} to ${after}.`);
-      status.textContent = `${t(`Una gota de ${what} en la muestra ${selected + 1}.`, `A drop of ${what} in sample ${selected + 1}.`)} ${change}${isNeutral(ph) ? t(' ¡Neutra!', ' Neutral!') : ''}`;
+      status.textContent = `${t(`Una gota de ${what} en la muestra ${selected + 1}.`, `A drop of ${what} in sample ${selected + 1}.`)} ${change} ${effect(phBefore, ph)}`;
       render();
       if (finished) finish();
     };
