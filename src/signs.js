@@ -52,6 +52,8 @@ const EN = {
   'antes de irse!': 'before you leave!',
   'Pedido de reactivos: jueves': 'Reagent order: Thursday',
   'Calibrar balanza ✓': 'Calibrate balance ✓',
+  '(ac)': '(aq)', // estado «acuoso» en las reacciones
+  '6,022': '6.022', // número de Avogadro: coma decimal en español, punto en inglés
   // Secretos
   'n.º 47': 'no. 47',
   'otra vez…': 'again…',

@@ -143,17 +143,45 @@ export function buildDecor(kit) {
       g.fillText(tr(text), 0, 0);
       g.restore();
     };
-    write('pH = −log [H⁺]', 50, 70, 46, '#1f3f8a', -0.02);
-    write('C₁·V₁ = C₂·V₂', 50, 160, 44, '#1f3f8a', 0.01);
-    write('n = m / M', 50, 245, 44, '#1f3f8a', -0.01);
-    write('2 H₂ + O₂ → 2 H₂O', 470, 80, 42, '#23272b', 0.015);
-    write('P·V = n·R·T', 560, 170, 42, '#23272b', -0.02);
-    write('ácido + base → sal + agua', 440, 265, 36, '#1d6b3c', 0.01);
+    // Fórmula con subíndices y exponentes: cada parte es un texto, { sub: 'pequeño y bajo' } o { sup: 'pequeño y alto' }.
+    // Si no cabe en maxWidth, la letra se encoge hasta que quepa.
+    const formula = (parts, x, y, size, color, angle = 0, maxWidth = Infinity) => {
+      const family = '"Comic Sans MS", "Comic Relief", "Segoe Print", cursive, sans-serif';
+      const pieces = parts.map((part) => {
+        if (typeof part === 'string') return { text: part, scale: 1, drop: 0 };
+        return part.sup ? { text: part.sup, scale: 0.58, drop: -0.36 } : { text: tr(part.sub), scale: 0.58, drop: 0.3 };
+      });
+      const widthAt = (px) => pieces.reduce((sum, piece) => {
+        g.font = `${px * piece.scale}px ${family}`;
+        return sum + g.measureText(piece.text).width;
+      }, 0);
+      const fitted = Math.min(size, size * (maxWidth / widthAt(size)));
+      g.save();
+      g.translate(x, y);
+      g.rotate(angle);
+      g.fillStyle = color;
+      let cursor = 0;
+      for (const piece of pieces) {
+        g.font = `${fitted * piece.scale}px ${family}`;
+        g.fillText(piece.text, cursor, fitted * piece.drop);
+        cursor += g.measureText(piece.text).width;
+      }
+      g.restore();
+    };
+    write('pH = −log [H⁺]', 50, 62, 46, '#1f3f8a', -0.02);
+    write('C₁·V₁ = C₂·V₂', 50, 142, 44, '#1f3f8a', 0.01);
+    write('n = m / M', 50, 218, 44, '#1f3f8a', -0.01);
+    write('ΔG° = −RT ln K', 50, 298, 42, '#1f3f8a', 0.01);
+    // A la derecha, entre y = 104 y 226, queda libre el sitio del gato (uno de los secretos)
+    formula(['Zn', { sub: '(s)' }, ' + 2 AgNO₃', { sub: '(ac)' }, ' → Zn(NO₃)₂', { sub: '(ac)' }, ' + 2 Ag', { sub: '(s)' }], 425, 58, 34, '#23272b', 0.008, 570);
+    write('P·V = n·R·T', 560, 150, 42, '#23272b', -0.02);
+    formula(['N', { sub: 'A' }, ` = ${tr('6,022')} × 10`, { sup: '23' }], 470, 228, 42, '#1d6b3c', 0.01, 370);
+    write('ácido + base → sal + agua', 440, 305, 34, '#1d6b3c', 0.01);
     g.strokeStyle = '#b3261e';
-    g.lineWidth = 4;
-    g.strokeRect(40, 330, 500, 140);
-    write('¡Lavar el material', 62, 375, 36, '#b3261e');
-    write('antes de irse!', 62, 428, 36, '#b3261e');
+    g.lineWidth = 3;
+    g.strokeRect(40, 378, 300, 96);
+    write('¡Lavar el material', 56, 408, 26, '#b3261e');
+    write('antes de irse!', 56, 446, 26, '#b3261e');
     write('Pedido de reactivos: jueves', 590, 400, 30, '#23272b', -0.015);
     write('Calibrar balanza ✓', 590, 455, 30, '#23272b', 0.01);
   });
